@@ -138,6 +138,7 @@ CISP 400 will not meet on October 27, October 29, November 10, or November 17, 2
 | Homework 5 | Resource management, deep copy, move operations, and stream operators | Sunday, November 15, 2026 | [Homework 5](https://9mytmh5z4p-sketch.github.io/CISP400/hw/Programming%20Homework%205.html) |
 | Homework 6 | Aggregation, inheritance, abstract classes, polymorphism, and exceptions | Sunday, December 6, 2026 | [Homework 6](https://9mytmh5z4p-sketch.github.io/CISP400/hw/Programming%20Homework%206.html) |
 | Final Project | Genetic Algorithm Robots; introduced in late October | December 17, 2026 — last day of class | [Final Project](https://9mytmh5z4p-sketch.github.io/CISP400/hw/Programming%20Homework%20Final.html) |
+| Extra Credit Assignment | Inheritance, polymorphism, deep copy with `clone()`, and file persistence | Thursday, December 17, 2026 — last day of finals | [Extra Credit](https://9mytmh5z4p-sketch.github.io/CISP400/hw/Extra%20Credit%20Assignment.html) |
 
 ### Grade Plan
 
