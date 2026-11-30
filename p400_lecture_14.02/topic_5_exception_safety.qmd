@@ -1,0 +1,266 @@
+<!-- Topic 5: Exception Safety -->
+<!-- Slides 32–38 -->
+
+# Exception Safety
+<!-- Slide 31 -->
+
+## Big Idea {.smaller}
+
+- An exception skips every line between the `throw` and the `catch`.
+- Including your `delete`.
+
+::: notes
+Slides 32–38
+
+Topic 4's Clean Up and Pass It On worked but was clumsy. This topic starts from the problem that catch (...) was solving.
+:::
+
+<!-- Slide 32 -->
+
+---
+
+## The Leak
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class Toy {
+private:
+    string text;
+public:
+    Toy(const string& t) : text(t) { }
+    ~Toy() { cout << "~Toy: " << text << endl; }
+};
+
+void process(const string& text) {
+    Toy* t = new Toy(text);
+    if (text.size() > 5) {
+        throw runtime_error("text too long");
+    }
+    cout << "Processed: " << text << endl;
+    delete t;
+}
+
+int main() {
+    try {
+        process("Hi");
+        process("Semper Fi");
+    }
+    catch (const exception& e) {
+        cout << "main caught: " << e.what() << endl;
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Processed: Hi
+~Toy: Hi
+main caught: text too long
+~~~
+:::
+
+- No `~Toy: Semper Fi`. The `throw` jumped right over `delete t`.
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict the output. The throw leaves process() immediately; delete t is one of the lines it skips. The Toy is still on the heap, and nothing points at it any more.
+
+Full program: cpp/leak.cpp
+:::
+
+<!-- Slide 33 -->
+
+---
+
+## Let a Destructor Do It
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+void process(const string& text) {
+    Toy t(text);                    // a local object, not new
+    if (text.size() > 5) {
+        throw runtime_error("text too long");
+    }
+    cout << "Processed: " << text << endl;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Processed: Hi
+~Toy: Hi
+~Toy: Semper Fi
+main caught: text too long
+~~~
+:::
+
+- No `try`. No `delete`. Unwinding destroyed `t` on the way out.
+:::
+:::
+
+::::
+
+::: notes
+Stack unwinding from 11.01: every local object finished before the throw is destroyed on the way to the catch. So the cleanup belongs in a destructor, not in a line of code the throw can skip.
+
+The name for this is RAII, Resource Acquisition Is Initialization: an object gets the resource when it is built and gives it back in its destructor. Students met the term in 05.02.
+
+Full program: cpp/raii.cpp
+:::
+
+<!-- Slide 34 -->
+
+---
+
+## When You Need new: Let an Owner Hold It
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+int main() {
+    try {
+        HashList list(2);
+        list.add(new Toy("Hello World"));
+        list.add(new SHA256("Semper Fi"));
+        throw runtime_error("something failed");    // before any cleanup code
+    }
+    catch (const exception& e) {
+        cout << "Caught: " << e.what() << endl;
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+~Toy
+~SHA256
+Caught: something failed
+~~~
+:::
+
+- `list` is a local object, so unwinding runs its destructor. It deletes every object it holds.
+:::
+:::
+
+::::
+
+::: notes
+Polymorphic objects need new, so they can't simply be locals. The fix is the same idea one level up: hand each new object straight to an owner whose destructor deletes it. Tuesday's HashList is that owner; its destructor runs during unwinding, before the catch.
+
+For a single object, the standard library's owner is unique_ptr: see the appendix.
+
+Full program: cpp/list_owner.cpp, using cpp/hash_list.h from 14.01
+:::
+
+<!-- Slide 35 -->
+
+---
+
+## A Destructor That Throws
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+class Bad {
+public:
+    ~Bad() {
+        throw runtime_error("from a destructor");
+    }
+};
+
+int main() {
+    try {
+        Bad b;
+        throw runtime_error("first problem");
+    }
+    catch (const exception& e) {
+        cout << "Caught: " << e.what() << endl;
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+::: {style="font-size: 55%;"}
+~~~
+terminate called after throwing an
+instance of 'std::runtime_error'
+  what():  from a destructor
+Aborted
+~~~
+:::
+
+- Nothing is caught. The program is killed.
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict which message is caught. Neither: unwinding runs ~Bad(), ~Bad() throws, and C++ calls terminate(). g++ warned: 'throw' will always call 'terminate'.
+
+Destructors are noexcept automatically: a promise not to throw. Break the promise and the program ends. That is also why what() is declared noexcept: it runs while an exception is being handled, so it must not throw another.
+
+Full program: cpp/throwing_dtor.cpp
+:::
+
+<!-- Slide 36 -->
+
+---
+
+## Exception Safety Algorithm
+
+- Let an object own everything you allocate: a local object, or an owner like HashList.
+- Never let a bare `new` and its `delete` straddle code that can throw.
+- Never throw from a destructor. Destructors are `noexcept`.
+- Catch only where you can actually handle the problem.
+
+::: notes
+Homework 6 says to verify object cleanup and confirm that all dynamic memory is released, including when an exception is thrown. This algorithm is how: if every new object belongs to an owner with a destructor, an exception can't leak it.
+:::
+
+<!-- Slide 37 -->
+
+---
+
+## Point
+
+- Cleanup in a line of code can be skipped. Cleanup in a destructor can't.
+
+**Bottom Line: Let destructors clean up. Then an exception can't leak.**
+
+::: notes
+
+:::
+
+<!-- Slide 38 -->

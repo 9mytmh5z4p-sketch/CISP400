@@ -1,0 +1,218 @@
+<!-- Topic 5: Dynamic Casting -->
+<!-- Slides 41–47 -->
+
+# Dynamic Casting
+<!-- Slide 40 -->
+
+## Big Idea {.smaller}
+
+- Sometimes you need the child back.
+- A Toy can report a number. A `Hash*` can't ask for it.
+
+::: notes
+Slides 41–47
+
+Optional topic: skip if time is short. 13.02's How? slide said the Parent Class can be cast to the Child Class, and promised the safe way here.
+:::
+
+<!-- Slide 41 -->
+
+---
+
+## The Problem
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class Toy : public Hash {
+public:
+    Toy(const string& s) : Hash(s) { }
+    unsigned int value() const {             // only Toy has this
+        unsigned int hash = 0;
+        for (char c : plainText)
+            hash = hash * 31 + c;
+        return hash;
+    }
+    void Display() override {
+        cout << "Toy Hash of '" << plainText << "': " << value() << endl;
+    }
+};
+
+int main() {
+    Hash* h = new Toy("Hello World");
+    cout << h->value() << endl;            // error
+    delete h;
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+- A report needs the numeric value of every Toy. Only Toys have one.
+- g++: `'class Hash' has no member named 'value'`
+:::
+
+::::
+
+::: notes
+The compiler only sees Hash*, and Hash has no value(). h really does point at a Toy, but the compiler never looks. We need to get a Toy* back.
+
+Full program: cpp/no_member.cpp
+:::
+
+<!-- Slide 42 -->
+
+---
+
+## static_cast Will Let You
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+int main() {
+    Hash* h = new SHA256("Semper Fi");
+    Toy* t = static_cast<Toy*>(h);         // h is NOT a Toy
+    cout << t->value() << endl;
+    delete h;
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+1492142785
+~~~
+:::
+
+- That's the Toy hash of "Semper Fi". It looks right. It isn't.
+- `static_cast` trusted you. It never checked.
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict: compile error, crash, or a number? It compiles and prints a perfectly believable number, the same one a Toy("Semper Fi") would give, because SHA256 happens to store plainText in the same place. That is luck. It is undefined behavior, and a believable wrong answer is the worst kind.
+
+Tested with g++ 11, with and without -O2.
+
+Full program: cpp/static_cast_trusts.cpp
+:::
+
+<!-- Slide 43 -->
+
+---
+
+## dynamic_cast Anatomy
+
+~~~cpp
+Toy* t = dynamic_cast<Toy*>(h);
+~~~
+
+| Part | Meaning |
+|---|---|
+| `dynamic_cast<Toy*>` | "Check that `h` really points at a Toy." |
+| If it is a Toy | `t` points at it |
+| If it is not | `t` is `nullptr` |
+| Requirement | The BASE class needs a virtual function |
+
+::: notes
+dynamic_cast does its check while the program runs, using the same information that makes virtual functions work. That is why the base must have at least one virtual function; Hash has Display() and a virtual destructor.
+
+A Toy is still found when it is a child of Toy, for example a BigToy.
+:::
+
+<!-- Slide 44 -->
+
+---
+
+## Check for nullptr
+
+:::: {.columns}
+
+::: {.column width="60%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+int main() {
+    Hash* myToys[3];
+    myToys[0] = new Toy("Hello World");
+    myToys[1] = new SHA256("Semper Fi");
+    myToys[2] = new Toy("Welcome");
+
+    for (auto h : myToys) {
+        Toy* t = dynamic_cast<Toy*>(h);    // nullptr if h is not a Toy
+        if (t != nullptr) {
+            cout << "Toy value: " << t->value() << endl;
+        } else {
+            cout << "Not a Toy" << endl;
+        }
+    }
+
+    for (auto h : myToys) delete h;
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="40%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Toy value: 3432422020
+Not a Toy
+Toy value: 2897752898
+~~~
+:::
+:::
+:::
+
+::::
+
+::: notes
+This time the SHA256 is caught: dynamic_cast returns nullptr and the report skips it. Always check before using the pointer; calling value() through a nullptr crashes.
+
+Full program: cpp/dynamic_cast_check.cpp
+:::
+
+<!-- Slide 45 -->
+
+---
+
+## Should You?
+
+| The question | Do this |
+|---|---|
+| EVERY child can answer it | Make it a virtual function in the BASE |
+| Only ONE child can answer it | `dynamic_cast` and check for `nullptr` |
+
+- Reaching for `dynamic_cast` a lot? The base class is probably missing a virtual function.
+
+::: notes
+Display() is the first row: every hash can display itself, so it is virtual in Hash and the loop never needs a cast. value() is the second row: only a Toy has a number, so forcing it into Hash would mean SHA256 returning a fake value.
+:::
+
+<!-- Slide 46 -->
+
+---
+
+## Point
+
+- `dynamic_cast` asks the object what it really is. `static_cast` takes your word for it.
+
+**Bottom Line: dynamic_cast checks; static_cast trusts. If you cast down, check.**
+
+::: notes
+Bridge to Thursday: dynamic_cast to a reference, dynamic_cast<Toy&>(*h), can't return nullptr, so when the object isn't a Toy it throws std::bad_cast, an exception class from the standard library. See cpp/bad_cast.cpp; it prints Caught: std::bad_cast.
+:::
+
+<!-- Slide 47 -->

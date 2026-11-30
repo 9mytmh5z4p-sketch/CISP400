@@ -1,0 +1,141 @@
+<!-- Topic 5x: Syntax Sprint -->
+<!-- Slides 49–54 -->
+
+# Syntax Sprint
+<!-- Slide 48 -->
+
+## Syntax Sprint
+
+- Five quick rounds. About two minutes each.
+- Write it, compile it, then check your answer.
+- New classes on purpose: Shape, Circle, and Square. No copying the Hash code.
+
+::: notes
+Slides 49–54
+
+The goal is the feel of the syntax: = 0, override, a virtual destructor, base pointers, and the delete loop. Reveal each answer only after most of the room has compiled. Students keep one file and add to it each round.
+
+Full solution: cpp/syntax_sprint_solution.cpp
+:::
+
+<!-- Slide 49 -->
+
+---
+
+## Round 1: The Abstract Base
+
+- Write a class `Shape` with:
+    - a pure virtual `double area() const`
+    - a pure virtual `string name() const`
+    - a virtual destructor
+
+::: {.fragment style="font-size: 70%;"}
+~~~cpp
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+    virtual string name() const = 0;
+};
+~~~
+:::
+
+::: notes
+Common slips: forgetting = 0, writing = 0 on the destructor, leaving off const.
+:::
+
+<!-- Slide 50 -->
+
+---
+
+## Round 2: A Child
+
+- Write `Circle`, a public child of Shape with a `double radius`.
+- Override both functions. Use `override`.
+
+::: {.fragment style="font-size: 65%;"}
+~~~cpp
+class Circle : public Shape {
+private:
+    double radius;
+public:
+    Circle(double r) : radius(r) { }
+    double area() const override { return 3.14159 * radius * radius; }
+    string name() const override { return "Circle"; }
+};
+~~~
+:::
+
+::: notes
+If override reports "does not override," compare the signature with Shape's, const included.
+:::
+
+<!-- Slide 51 -->
+
+---
+
+## Round 3: Try to Break It
+
+- In `main`, write `Shape s;` and compile.
+- Write down the first line of the error. Then delete the line.
+
+::: {.fragment}
+- g++: `cannot declare variable 's' to be of abstract type 'Shape'`
+- Also try it with a Circle that is missing `name()`. Which class does the error blame?
+:::
+
+::: notes
+The second try blames Circle: a child that misses a pure virtual function is abstract too, and g++'s note names the missing function.
+:::
+
+<!-- Slide 52 -->
+
+---
+
+## Round 4: A Polymorphic Array
+
+- Write `Square`, with a `double side`.
+- In `main`, build `Shape* shapes[2]` holding a `new Circle(1.0)` and a `new Square(2.0)`.
+- Loop over the array and print each name and area.
+
+::: {.fragment style="font-size: 65%;"}
+~~~cpp
+Shape* shapes[2];
+shapes[0] = new Circle(1.0);
+shapes[1] = new Square(2.0);
+
+for (auto s : shapes) {
+    cout << s->name() << " area: " << s->area() << endl;
+}
+~~~
+:::
+
+::: notes
+Expected output:
+Circle area: 3.14159
+Square area: 4
+:::
+
+<!-- Slide 53 -->
+
+---
+
+## Round 5: Clean Up
+
+- Give Circle and Square destructors that print `~Circle` and `~Square`.
+- Delete every shape. Do both destructor lines print?
+- Bonus: make Square `final`, and try to derive a `BigSquare` from it.
+
+::: {.fragment style="font-size: 65%;"}
+~~~cpp
+for (auto s : shapes) delete s;
+~~~
+
+- `~Circle` and `~Square` both print, because `~Shape()` is virtual.
+:::
+
+::: notes
+If a destructor line is missing, check that Shape's destructor is virtual. The bonus error: cannot derive from 'final' base 'Square' in derived type 'BigSquare'.
+:::
+
+<!-- Slide 54 -->

@@ -1,4 +1,4 @@
-<!-- Topic 6: Abstract Operators -->
+<!-- Topic 9: Abstract Operators -->
 <!-- Slides 66–78 -->
 # Abstract Operators
 

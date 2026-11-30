@@ -13,6 +13,8 @@
 - STL Preview
 - Vectors of Vectors
 - Next Time
+- Enumerations Review
+- Abstract Operators
 
 {{< include topic_1_course_framing.qmd >}}
 {{< include topic_2_stl_preview.qmd >}}
@@ -21,6 +23,8 @@
 {{< include topic_5_stl_preview.qmd >}}
 {{< include topic_6_vectors_of_vectors.qmd >}}
 {{< include topic_7_next_time.qmd >}}
+{{< include topic_8_enumerations_review.qmd >}}
+{{< include topic_9_abstract_operators.qmd >}}
 
 ---
 # Key Takeaways

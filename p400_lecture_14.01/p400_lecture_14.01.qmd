@@ -7,40 +7,405 @@
 + **Virtual Functions**
 :::
 
+::: notes
+Last week a mixed array of Hashes printed Base text four times. Object slicing explained the array of objects, and the array of Hash* pointers still failed until virtual turned polymorphism on. It ended on a loose end: the pointer array never deleted its objects.
+:::
+
+<!-- Slide 2 -->
+
 # Today's Agenda
 
 - Abstract Base Classes
 - Virtual Destructors
-- Inheritance Versus Composition
-- Practice and Review
-- Polymorphism Design
-- Enumerations Review
-- Abstract Operators
-- The override Keyword
-- Sealing Classes and Functions
-- Abstract Class Applications
+- override and final
+- Polymorphic Data Structures
 - Dynamic Casting
 
+::: notes
+Reading: textbook section 15.3, Abstract Base Classes and Pure Virtual Functions; learncpp lessons 25.4 to 25.6 and 25.10, on virtual destructors, override and final, pure virtual functions, and dynamic_cast.
+
+Dynamic Casting is optional if time runs short.
+:::
+
+<!-- Slide 3 -->
+
 {{< include topic_1_abstract_base_classes.qmd >}}
-{{< include topic_1b_virtual_destructors.qmd >}}
-{{< include topic_2_inheritance_versus_composition.qmd >}}
-{{< include topic_3_practice_and_review.qmd >}}
-{{< include topic_7_polymorphism_design.qmd >}}
-{{< include topic_6_enumerations_review.qmd >}}
-{{< include topic_6_abstract_operators.qmd >}}
-{{< include topic_7a_the_override_keyword.qmd >}}
-{{< include topic_7_sealing_classes_and_functions.qmd >}}
-{{< include topic_8_abstract_class_applications.qmd >}}
-{{< include topic_9_dynamic_casting.qmd >}}
+
+{{< include topic_2_virtual_destructors.qmd >}}
+
+{{< include topic_3_override_and_final.qmd >}}
+
+{{< include topic_4_polymorphic_data_structures.qmd >}}
+
+{{< include topic_5_dynamic_casting.qmd >}}
+
+{{< include topic_5x_syntax_sprint.qmd >}}
 
 ---
+
 # Key Takeaways
 
-- Abstract interfaces enforce the behavior a hierarchy requires.
-- Exceptions separate error detection from the code that handles an unusual event.
+- A pure virtual function, `= 0`, makes a class abstract: you can't make one, but you can point at its children.
+- If a class has a virtual function, give it a virtual destructor.
+- Write `override` every time you override; write `final` when changing it would break a promise.
+- A polymorphic list holds pointers: delete the objects, then the array.
+
+<!-- Slide 55 -->
 
 ---
+
 # Next Time
 
+- Exception Hierarchies and Safety (Thursday, December 3)
+- `dynamic_cast<Toy&>` on a SHA256 throws `std::bad_cast`. Where do exception classes like that come from?
+
+<!-- Slide 56 -->
+
 ---
+
 # Appendix
+
+<!-- Slide 57 -->
+
+## Abstract Base Classes: Good Practices
+
+- Make a base class abstract when a plain object of it would make no sense.
+- Keep the shared data and constructor in the abstract base; only the missing behavior is pure virtual.
+- Hold children through base pointers or references, never base objects.
+
+<!-- Slide 58 -->
+
+---
+
+## Abstract Base Classes: Common Mistakes
+
+- Reading `= 0` as "returns zero."
+- Forgetting to override one pure virtual function, so the child is abstract too.
+- Declaring an array or vector of the abstract class itself.
+
+<!-- Slide 59 -->
+
+---
+
+## Abstract Base Classes: More Examples
+
+~~~cpp
+class Shape {
+public:
+    virtual double area() const = 0;
+    virtual string name() const = 0;
+};
+
+class Circle : public Shape {
+    double r;
+public:
+    Circle(double radius) : r(radius) { }
+    double area() const { return 3.14159 * r * r; }
+    string name() const { return "Circle"; }
+};
+~~~
+
+- Shape has two pure virtual functions; Circle must write both.
+
+<!-- Slide 60 -->
+
+---
+
+## Abstract Base Classes: Practice Problems
+
+1. Add an MD5 class to `cpp/abstract_hash.h` and put it in the pointer array.
+2. Remove `Display()` from SHA3 and explain why it still compiles.
+3. Add a Square to the Shape example and store a Circle and a Square through `Shape*` pointers.
+
+<!-- Slide 61 -->
+
+---
+
+## Abstract Base Classes: AI Search Terms
+
+- C++ pure virtual function
+- C++ abstract base class
+- C++ cannot declare variable to be of abstract type
+- C++ abstract class with constructor and data members
+
+<!-- Slide 62 -->
+
+---
+
+## Abstract Base Classes: Questions for Reflection
+
+- Why would `Hash h` be dangerous if the compiler allowed it?
+- Why does SHA3 compile without its own `Display()` when SHA256 has one?
+
+<!-- Slide 63 -->
+
+---
+
+## Virtual Destructors: Good Practices
+
+- Give every base class with a virtual function a virtual destructor.
+- Write it as `virtual ~Base() = default;` unless the base has something to clean up.
+- Compile with `-Wall` so g++ can warn about non-virtual destructors.
+
+<!-- Slide 64 -->
+
+---
+
+## Virtual Destructors: Common Mistakes
+
+- Deleting through a base pointer when the base destructor is not virtual.
+- Making the child's destructor virtual instead of the base's.
+- Forgetting the `delete` loop for an array of `new`ed objects.
+
+<!-- Slide 65 -->
+
+---
+
+## Virtual Destructors: More Examples
+
+~~~cpp
+Hash* myToys[2];
+myToys[0] = new Toy("Hello World");
+myToys[1] = new SHA256("Semper Fi");
+
+for (auto h : myToys) h->Display();
+for (auto h : myToys) delete h;    // ~Toy, then ~SHA256
+~~~
+
+- With `virtual ~Hash() = default;`, each object's own destructor runs.
+
+<!-- Slide 66 -->
+
+---
+
+## Virtual Destructors: Practice Problems
+
+1. Remove `virtual` from `~Hash()` in `cpp/array_cleanup.cpp` and compile with `-Wall`. Read the warning.
+2. Give SHA256 in `cpp/array_cleanup.cpp` a buffer, and make sure it is freed.
+3. Add a destructor to Person in 12.01's `cpp/override_print.cpp` and delete a Student through a `Person*`.
+
+<!-- Slide 67 -->
+
+---
+
+## Virtual Destructors: AI Search Terms
+
+- C++ virtual destructor
+- C++ delete through base class pointer
+- C++ Wdelete-non-virtual-dtor
+- C++ virtual destructor equals default
+
+<!-- Slide 68 -->
+
+---
+
+## Virtual Destructors: Questions for Reflection
+
+- Why does the pointer's type pick the destructor, just as it picked `Display()`?
+- Why is a virtual destructor needed even when the child has nothing to clean up?
+
+<!-- Slide 69 -->
+
+---
+
+## override and final: Good Practices
+
+- Write `override` on every function that overrides a virtual function.
+- Leave `virtual` off the child when you write `override`; the function is already virtual.
+- Use `final` only when changing the behavior below would break a promise.
+
+<!-- Slide 70 -->
+
+---
+
+## override and final: Common Mistakes
+
+- Writing `override` in the base class.
+- Expecting `override` to catch slicing; it only checks the function's signature.
+- Putting `override` before `const` instead of after it.
+
+<!-- Slide 71 -->
+
+---
+
+## override and final: More Examples
+
+~~~cpp
+class Student : public Person {
+    ...
+    void print() const override {     // 12.01's override, checked
+        Person::print();
+        cout << ", " << major << endl;
+    }
+};
+~~~
+
+- Since `Person::print()` is virtual, `override` confirms Student's version matches it.
+
+<!-- Slide 72 -->
+
+---
+
+## override and final: Practice Problems
+
+1. Add `override` to every child in your 13.02 Programming Activity, then repeat Break It changes 1, 3, and 4.
+2. Mark `Toy` in `cpp/abstract_hash.h` as `final` and try to derive a `BigToy` from it.
+3. Misspell `Display` as `display` in a child marked `override` and read the error.
+
+<!-- Slide 73 -->
+
+---
+
+## override and final: AI Search Terms
+
+- C++ override specifier
+- C++ marked override but does not override
+- C++ final class and final function
+- C++ hides overloaded virtual function warning
+
+<!-- Slide 74 -->
+
+---
+
+## override and final: Questions for Reflection
+
+- Why can't `override` catch the array of objects in Break It change 2?
+- When would a class designer want to forbid inheritance with `final`?
+
+<!-- Slide 75 -->
+
+---
+
+## Polymorphic Data Structures: Good Practices
+
+- Keep `size` and `capacity` separate: how many are used, and how many fit.
+- Grow by doubling, and copy pointers, never objects.
+- Delete the objects before the array of pointers.
+
+<!-- Slide 76 -->
+
+---
+
+## Polymorphic Data Structures: Common Mistakes
+
+- Deleting only the array with `delete[]` and leaking every object.
+- Using `delete` on the array or `delete[]` on one object.
+- Copying a list whose destructor deletes the objects, so two lists delete the same objects.
+
+<!-- Slide 77 -->
+
+---
+
+## Polymorphic Data Structures: More Examples
+
+~~~cpp
+void removeLast() {
+    if (size == 0) {
+        throw runtime_error("the list is empty");
+    }
+    size--;
+    delete items[size];     // the object
+    items[size] = nullptr;  // the slot is empty again
+}
+~~~
+
+- Removing deletes the object but keeps the array; the capacity stays the same.
+
+<!-- Slide 78 -->
+
+---
+
+## Polymorphic Data Structures: Practice Problems
+
+1. Add `removeLast()` to `cpp/hash_list.h` and test it on an empty list.
+2. Add a `shrink()` that halves the capacity when the list is less than a quarter full.
+3. Replace Hash with your Homework 6 abstract class and make HashList hold it.
+
+<!-- Slide 79 -->
+
+---
+
+## Polymorphic Data Structures: AI Search Terms
+
+- C++ dynamic array of base class pointers
+- C++ pointer to pointer double pointer
+- C++ grow dynamic array copy pointers
+- C++ delete versus delete[]
+
+<!-- Slide 80 -->
+
+---
+
+## Polymorphic Data Structures: Questions for Reflection
+
+- Why can the old array be deleted while the objects it pointed at are still in use?
+- What would go wrong if two HashLists shared the same objects?
+
+<!-- Slide 81 -->
+
+---
+
+## Dynamic Casting: Good Practices
+
+- Prefer a virtual function in the base when every child can answer the question.
+- Check every `dynamic_cast` pointer result for `nullptr` before using it.
+- Use `static_cast` downward only when you know the type for certain.
+
+<!-- Slide 82 -->
+
+---
+
+## Dynamic Casting: Common Mistakes
+
+- Using `static_cast` to cast down and trusting a believable result.
+- Calling through a `dynamic_cast` result without checking for `nullptr`.
+- Using `dynamic_cast` on a class with no virtual functions.
+
+<!-- Slide 83 -->
+
+---
+
+## Dynamic Casting: More Examples
+
+~~~cpp
+Hash* h = new SHA256("Semper Fi");
+try {
+    Toy& t = dynamic_cast<Toy&>(*h);   // a reference can't be nullptr
+    cout << t.value() << endl;
+}
+catch (const bad_cast& e) {
+    cout << "Caught: " << e.what() << endl;    // Caught: std::bad_cast
+}
+~~~
+
+<!-- Slide 84 -->
+
+---
+
+## Dynamic Casting: Practice Problems
+
+1. Add a `BigToy` child of Toy and check that `dynamic_cast<Toy*>` still finds it.
+2. Count the Toys in a HashList using `dynamic_cast`.
+3. Decide whether `value()` should be virtual in Hash, and defend the answer.
+
+<!-- Slide 85 -->
+
+---
+
+## Dynamic Casting: AI Search Terms
+
+- C++ dynamic_cast downcast
+- C++ static_cast versus dynamic_cast
+- C++ dynamic_cast returns nullptr
+- C++ std::bad_cast
+
+<!-- Slide 86 -->
+
+---
+
+## Dynamic Casting: Questions for Reflection
+
+- Why did `static_cast` print a believable number for a SHA256?
+- When does needing `dynamic_cast` point to a missing virtual function?
+
+<!-- Slide 87 -->

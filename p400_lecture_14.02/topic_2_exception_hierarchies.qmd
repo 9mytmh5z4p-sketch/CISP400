@@ -1,0 +1,208 @@
+<!-- Topic 2: Exception Hierarchies -->
+<!-- Slides 10–15 -->
+
+# Exception Hierarchies
+<!-- Slide 9 -->
+
+## Big Idea {.smaller}
+
+- Exceptions are objects, and their classes form an inheritance hierarchy.
+- Sound familiar? It's polymorphism again.
+
+::: notes
+Slides 10–15
+
+The answer to The Question: runtime_error and bad_cast are both classes, and both are children of the same parent, std::exception.
+:::
+
+<!-- Slide 10 -->
+
+---
+
+## The std::exception Family
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 55%;"}
+~~~
+exception
+ |
+ +-- logic_error
+ |     +-- invalid_argument
+ |     +-- out_of_range
+ |
+ +-- runtime_error
+ |
+ +-- bad_cast
+ |
+ +-- bad_alloc
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {style="font-size: 70%;"}
+| Class | Who throws it |
+|---|---|
+| `invalid_argument` | `stoi("abc")` |
+| `out_of_range` | `word.at(10)` past the end |
+| `runtime_error` | Your code: `throw runtime_error(...)` |
+| `bad_cast` | Tuesday's `dynamic_cast<Toy&>` |
+| `bad_alloc` | `new` when memory runs out |
+:::
+:::
+
+::::
+
+::: notes
+The headers: exception is in <exception>; logic_error, invalid_argument, out_of_range, and runtime_error are in <stdexcept>; bad_cast is in <typeinfo>; bad_alloc is in <new>. There are more children than these, such as length_error and overflow_error; these are the ones students will meet.
+:::
+
+<!-- Slide 11 -->
+
+---
+
+## One Catch for the Family
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 50%;"}
+~~~cpp
+void fail(int which) {
+    if (which == 0) {
+        int n = stoi("abc");                     // invalid_argument
+        cout << n << endl;
+    }
+    if (which == 1) {
+        string word = "Hash";
+        cout << word.at(10) << endl;             // out_of_range
+    }
+    if (which == 2) {
+        throw runtime_error("nothing to hash");  // runtime_error
+    }
+}
+
+int main() {
+    for (int i = 0; i < 3; i++) {
+        try {
+            fail(i);
+        }
+        catch (const exception& e) {             // the base class
+            cout << "Caught: " << e.what() << endl;
+        }
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 50%;"}
+~~~
+Caught: stoi
+Caught: basic_string::at: __n (which is 10)
+>= this->size() (which is 4)
+Caught: nothing to hash
+~~~
+:::
+
+- One `catch`. Three different exceptions. Each says what went wrong in its own words.
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict: does one catch (const exception& e) catch all three? Yes: an invalid_argument is an exception, exactly as a Toy is a Hash. The library's messages are terse and differ between compilers; these are from g++ 11.
+
+Full program: cpp/family_catch.cpp
+:::
+
+<!-- Slide 12 -->
+
+---
+
+## Catch by Value?
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+for (int i = 0; i < 3; i++) {
+    try {
+        fail(i);
+    }
+    catch (exception e) {                    // by value
+        cout << "Caught: " << e.what() << endl;
+    }
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Caught: std::exception
+Caught: std::exception
+Caught: std::exception
+~~~
+:::
+
+- Every message is gone.
+- g++ tried to warn us: `catching polymorphic type 'class std::exception' by value`
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict. The only change is removing const and &. The warning comes from -Wall (-Wcatch-value).
+
+Full program: cpp/catch_by_value.cpp
+:::
+
+<!-- Slide 13 -->
+
+---
+
+## Why? what() Is Virtual
+
+~~~cpp
+class exception {
+public:
+    virtual const char* what() const noexcept;   // every child overrides it
+    ...
+};
+~~~
+
+- `catch (const exception& e)`: a reference to the real object, so its own `what()` runs.
+- `catch (exception e)`: a COPY of just the `exception` part. The rest is sliced off.
+- Same as 13.02's Hash array: slicing wins, even with `virtual`.
+
+::: notes
+noexcept promises what() will never throw; Topic 5 comes back to it. The catch parameter works like a function parameter: by value makes a copy of the parameter's type, which slices a child down to the parent, exactly as Hash myToys[4] did to the Toys.
+:::
+
+<!-- Slide 14 -->
+
+---
+
+## Point
+
+- The standard exceptions are one inheritance hierarchy, with `exception` at the top.
+- Catching by reference is polymorphism; catching by value is slicing.
+
+**Bottom Line: Catch by `const` reference to a base class, and one catch handles the whole family.**
+
+::: notes
+
+:::
+
+<!-- Slide 15 -->

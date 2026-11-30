@@ -1,0 +1,214 @@
+<!-- Topic 4: Catch Order -->
+<!-- Slides 26–30 -->
+
+# Catch Order
+<!-- Slide 25 -->
+
+## Big Idea {.smaller}
+
+- When several catches could match, the FIRST one that fits wins.
+- Not the best one. The first one.
+
+::: notes
+Slides 26–30
+
+Topic 3 ended with a family of exceptions. A HashError catch also catches every EmptyTextError, so which catch runs when both could?
+:::
+
+<!-- Slide 26 -->
+
+---
+
+## Predict the Winner
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class HashError : public runtime_error {
+public:
+    HashError(const string& msg) : runtime_error(msg) { }
+};
+
+class EmptyTextError : public HashError {
+public:
+    EmptyTextError() : HashError("no text to hash") { }
+};
+
+int main() {
+    try {
+        makeHash("");                    // throws EmptyTextError
+    }
+    catch (const HashError& e) {
+        cout << "Some hash problem: " << e.what() << endl;
+    }
+    catch (const EmptyTextError& e) {
+        cout << "Please type some text first." << endl;
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Some hash problem: no text to hash
+~~~
+:::
+
+- The friendly message never prints.
+- g++ warned, even without `-Wall`: `exception of type 'EmptyTextError' will be caught by earlier handler`
+:::
+:::
+
+::::
+
+::: notes
+Ask students which message prints. An EmptyTextError is a HashError, so the first catch fits and wins. The second catch can never run for an EmptyTextError.
+
+Full program: cpp/catch_order_wrong.cpp
+:::
+
+<!-- Slide 27 -->
+
+---
+
+## Fixed
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+try {
+    makeHash("");
+}
+catch (const EmptyTextError& e) {           // most specific
+    cout << "Please type some text first." << endl;
+}
+catch (const HashError& e) {
+    cout << "Some hash problem: " << e.what() << endl;
+}
+catch (const exception& e) {                // most general
+    cout << "Something went wrong: " << e.what() << endl;
+}
+~~~
+:::
+
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Please type some text first.
+~~~
+:::
+:::
+:::
+
+::: {.column width="42%"}
+::: {style="font-size: 75%;"}
+| Order | Catch |
+|:-:|---|
+| 1 | `EmptyTextError` |
+| 2 | `HashError` |
+| 3 | `runtime_error` |
+| 4 | `exception` |
+| 5 | `...` |
+:::
+
+- The hierarchy, upside down.
+:::
+
+::::
+
+::: notes
+Children before parents, and the most general catch last. Each catch now has a job: the specific one gives the friendly message, HashError covers the rest of the family, and exception covers everything from the standard library.
+
+Full program: cpp/catch_order_fixed.cpp
+:::
+
+<!-- Slide 28 -->
+
+---
+
+## Clean Up and Pass It On
+
+:::: {.columns}
+
+::: {.column width="60%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+void process(const string& text) {
+    Toy* t = new Toy(text);
+    try {
+        if (text.size() > 5) {
+            throw runtime_error("text too long");
+        }
+        cout << "Processed: " << text << endl;
+    }
+    catch (...) {                   // anything at all
+        delete t;                   // clean up
+        throw;                      // and pass the same exception on
+    }
+    delete t;
+}
+
+int main() {
+    try {
+        process("Hi");
+        process("Semper Fi");
+    }
+    catch (const exception& e) {
+        cout << "main caught: " << e.what() << endl;
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="40%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Processed: Hi
+~Toy: Hi
+~Toy: Semper Fi
+main caught: text too long
+~~~
+:::
+
+- It works. It's clumsy: two `delete`s, and a `try` just to clean up.
+- Topic 5 has a better way.
+:::
+:::
+
+::::
+
+::: notes
+catch (...) catches anything that is thrown, with no name and no what(). Here it exists only to clean up. throw; with nothing after it rethrows the same exception, so main still sees the original runtime_error and its message.
+
+Without this catch, the throw would skip delete t and leak the Toy. Topic 5 starts from exactly that problem.
+
+Full program: cpp/cleanup_rethrow.cpp
+:::
+
+<!-- Slide 29 -->
+
+---
+
+## Point
+
+- Catches are tried top to bottom. The first one that fits wins.
+- `catch (...)` goes last. `throw;` passes the same exception on.
+
+**Bottom Line: Order your catches from most specific to most general. The first match wins.**
+
+::: notes
+
+:::
+
+<!-- Slide 30 -->

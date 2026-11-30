@@ -1,0 +1,282 @@
+<!-- Topic 1: Abstract Base Classes -->
+<!-- Slides 5–14 -->
+
+# Abstract Base Classes
+<!-- Slide 4 -->
+
+## Big Idea {.smaller}
+
+- Some classes are never meant to be objects.
+- What does a plain Hash actually display?
+
+::: notes
+Slides 5–14
+
+Last week every Hash child, Toy, SHA256, and SHA3, wrote its own Display(). Ask students what a plain Hash is for, then show them on the next slide.
+:::
+
+<!-- Slide 5 -->
+
+---
+
+## What Does a Hash Display?
+
+:::: {.columns}
+
+::: {.column width="60%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+class Hash {
+protected:
+    string plainText;
+public:
+    Hash(const string& str) { plainText = str; }
+    virtual void Display() { cout << "Base text: " << plainText << endl; }
+};
+
+int main() {
+    Hash h("Welcome");
+    h.Display();
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="40%"}
+::: {.fragment}
+~~~
+Base text: Welcome
+~~~
+
+- That isn't a hash.
+- Hash only exists to be a parent.
+:::
+:::
+
+::::
+
+::: notes
+This is last week's Hash, minus the cout << endl in the constructor. Its Display() prints the text back; it never hashes anything. Nobody should ever want a plain Hash. Can we make the compiler enforce that?
+
+Full program: cpp/plain_hash.cpp
+:::
+
+<!-- Slide 6 -->
+
+---
+
+## Pure Virtual Function
+
+~~~cpp
+virtual void Display() = 0;
+~~~
+
+| Part | Meaning |
+|---|---|
+| `virtual` | Polymorphism on, as in 13.02 |
+| `void Display()` | The signature every child must match |
+| `= 0` | **No body here.** Every child must write its own |
+
+::: notes
+= 0 is the whole new syntax. It does not mean the function returns zero; it means Hash has no version of Display() at all. The textbook calls this a pure virtual function.
+:::
+
+<!-- Slide 7 -->
+
+---
+
+## What Happens Now?
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+class Hash {
+protected:
+    string plainText;
+public:
+    Hash(const string& str) { plainText = str; }
+    virtual void Display() = 0;
+};
+
+int main() {
+    Hash h("Welcome");
+    h.Display();
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="45%" style="font-size: 70%;"}
+::: {.fragment}
+- g++: `cannot declare variable 'h' to be of abstract type 'Hash'`
+- `because the following virtual functions are pure within 'Hash'`
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict before revealing: compile error, crash, or nothing printed? It does not compile. If Hash h were allowed, h.Display() would have no code to run, so the compiler refuses to build a Hash at all.
+
+Full program: cpp/abstract_error.cpp
+:::
+
+<!-- Slide 8 -->
+
+---
+
+## Abstract Base Class
+
+- A class with at least one pure virtual function is an **abstract base class**.
+- You can't make one.
+- You CAN point at its children: `Hash* p = new Toy("Semper Fi");` is fine.
+
+::: notes
+Textbook section 15.3. A class you can make objects of is a concrete class: Toy, SHA256, and SHA3 are concrete. A Hash* or Hash& is still allowed, because it only ever refers to a concrete child.
+:::
+
+<!-- Slide 9 -->
+
+---
+
+## Abstract, But Not Empty
+
+::: {style="font-size: 75%;"}
+~~~cpp
+class Hash {
+protected:
+    string plainText;                      // data: still here
+public:
+    Hash(const string& str) { plainText = str; }    // constructor: still here
+    virtual void Display() = 0;
+};
+
+class Toy : public Hash {
+public:
+    Toy(const string& s) : Hash(s) { }    // Toy still builds its Hash part
+    ...
+};
+~~~
+:::
+
+- Abstract means you can't make one. It doesn't mean there's nothing in it.
+
+::: notes
+A common misconception: an abstract class must be all pure virtual functions. Hash keeps its data and its constructor, and every Toy still contains a Hash part, built first, as in 11.02. Only the plain Hash object is forbidden.
+:::
+
+<!-- Slide 10 -->
+
+---
+
+## Forget to Override?
+
+~~~cpp
+class SHA256 : public Hash {
+public:
+    SHA256(const string& s) : Hash(s) { }
+    // forgot Display()
+};
+
+SHA256 sha("More text");      // error
+~~~
+
+- g++: `cannot declare variable 'sha' to be of abstract type 'SHA256'`
+- g++'s note names what's missing: `'virtual void Hash::Display()'`
+
+::: notes
+A child that doesn't override every pure virtual function inherits the = 0 and is abstract too. This is the Homework 6 bug. The fix is in the note: write the function it names.
+
+Full program: cpp/forgot_override.cpp
+:::
+
+<!-- Slide 11 -->
+
+---
+
+## Slicing, Blocked
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+int main() {
+    Hash myToys[3]{Toy("Hello World"), SHA256("Semper Fi"),
+                   SHA3("Done!")};
+
+    for (auto h : myToys) h.Display();
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="45%" style="font-size: 65%;"}
+::: {.fragment}
+- g++: `cannot allocate an object of abstract type 'Hash'`
+:::
+:::
+
+::::
+
+::: {.fragment style="font-size: 55%;"}
+~~~cpp
+Hash* myToys[3];
+myToys[0] = new Toy("Hello World");
+myToys[1] = new SHA256("Semper Fi");
+myToys[2] = new SHA3("Done!");
+for (auto h : myToys) h->Display();
+~~~
+
+~~~
+Toy Hash of 'Hello World': 3432422020
+SHA-256 Hash of 'Semper Fi': ***SHA-256***
+SHA-3 Hash of 'Done!': ***SHA-3***
+~~~
+:::
+
+::: notes
+Ask students to predict first. This is last week's slicing bug. With an abstract Hash, an array of Hash objects would need Hash objects, which can't exist, so the silent bug becomes a compile error. The pointer array still works, because pointers never make a Hash.
+
+The pointer array never deletes its objects. Topic 2 fixes that.
+
+Full programs: cpp/slicing_blocked.cpp and cpp/abstract_pointer_array.cpp
+:::
+
+<!-- Slide 12 -->
+
+---
+
+## Abstract Base Class Algorithm
+
+- Determine what every child MUST do.
+- Declare it in the BASE class as pure virtual: `= 0`.
+- Override it in every child.
+    - Miss one, and that child is abstract too.
+- Build objects of the children only. Use BASE pointers to hold them.
+
+::: notes
+Homework 6 asks for a base class with this shape. Walk through the steps with the Hash classes on the board.
+:::
+
+<!-- Slide 13 -->
+
+---
+
+## Point
+
+- An abstract base class is a promise: every child WILL have this function.
+- The compiler keeps the promise for you.
+
+**Bottom Line: Make it pure virtual when the base class has no sensible version of its own.**
+
+::: notes
+
+:::
+
+<!-- Slide 14 -->

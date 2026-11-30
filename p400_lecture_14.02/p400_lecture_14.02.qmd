@@ -1,44 +1,419 @@
 # Last Time
 
 ::: {.incremental}
-+ **Polymorphism**
-+ **Inheritance design**
++ **Abstract Base Classes**
++ **Virtual Destructors**
++ **override and final**
++ **Polymorphic Data Structures**
++ **Dynamic Casting**
 :::
+
+::: notes
+Tuesday made Hash abstract with = 0, gave it a virtual destructor, let override check every override, built HashList by hand, and got a Toy back out with dynamic_cast. It ended on a question: dynamic_cast to a reference throws std::bad_cast. Where do exception classes like that come from?
+:::
+
+<!-- Slide 2 -->
 
 # Today's Agenda
 
-- Exceptions Overview
-- Why Exceptions
-- Try Catch and Throw
-- Exception Design
-- Abstract Classes and Exceptions
-- Exception and Class Keywords
-- Practice and Exercise
-- Exception Handling Details
-- Peer Review
-- Programming Exercise
+- Exception Review
 - Exception Hierarchies
+- Custom Exception Classes
+- Catch Order
+- Exception Safety
+- Copying Polymorphic Objects with clone()
 
-{{< include topic_1_exceptions_overview.qmd >}}
-{{< include topic_2_why_exceptions.qmd >}}
-{{< include topic_3_try_catch_and_throw.qmd >}}
-{{< include topic_4_exception_design.qmd >}}
-{{< include topic_5_abstract_classes_and_exceptions.qmd >}}
-{{< include topic_6_exception_and_class_keywords.qmd >}}
-{{< include topic_7_practice_and_exercise.qmd >}}
-{{< include topic_8_exception_handling_details.qmd >}}
-{{< include topic_9_peer_review.qmd >}}
-{{< include topic_10_programming_exercise.qmd >}}
-{{< include topic_11_exception_hierarchies.qmd >}}
+::: notes
+Reading: textbook Chapter 16, section 16.1, on exceptions; learncpp lessons 27.5 to 27.9 on exceptions, classes, and inheritance, rethrowing, and exception safety; and lesson 25.7 on virtual copy.
+
+Homework 6 is due Sunday; Task 7 asks for exceptions.
+:::
+
+<!-- Slide 3 -->
+
+{{< include topic_1_exception_review.qmd >}}
+
+{{< include topic_2_exception_hierarchies.qmd >}}
+
+{{< include topic_3_custom_exception_classes.qmd >}}
+
+{{< include topic_4_catch_order.qmd >}}
+
+{{< include topic_5_exception_safety.qmd >}}
+
+{{< include topic_5x_coding_lab.qmd >}}
+
+{{< include topic_6_copying_polymorphic_objects_with_clone.qmd >}}
 
 ---
+
 # Key Takeaways
 
-- Abstract interfaces enforce the behavior a hierarchy requires.
-- Exceptions separate error detection from the code that handles an unusual event.
+- The standard exceptions are one inheritance hierarchy: catch by `const` reference to a base class.
+- Derive your own exceptions from `runtime_error` or `logic_error`, and pass the message up.
+- Order catches from most specific to most general; the first match wins.
+- Let destructors clean up, and never throw from one.
+- When you can't know an object's type, let it copy itself with `clone()`.
+
+<!-- Slide 53 -->
 
 ---
+
 # Next Time
 
+- Function Templates (Tuesday, December 8)
+
+<!-- Slide 54 -->
+
 ---
+
 # Appendix
+
+<!-- Slide 55 -->
+
+## Exception Hierarchies: Good Practices
+
+- Catch by `const` reference: `catch (const exception& e)`.
+- Catch the most general class only where every exception is handled the same way.
+- Include the right header: `<stdexcept>` for `runtime_error` and its relatives.
+
+<!-- Slide 56 -->
+
+---
+
+## Exception Hierarchies: Common Mistakes
+
+- Catching by value and losing the real `what()` message.
+- Expecting the library's `what()` text to be the same on every compiler.
+- Forgetting `#include <stdexcept>` and relying on another header to bring it in.
+
+<!-- Slide 57 -->
+
+---
+
+## Exception Hierarchies: More Examples
+
+~~~cpp
+try {
+    Hash* h = new SHA256("Semper Fi");
+    Toy& t = dynamic_cast<Toy&>(*h);
+    cout << t.value() << endl;
+}
+catch (const exception& e) {         // catches bad_cast too
+    cout << "Caught: " << e.what() << endl;
+}
+~~~
+
+- `bad_cast` is an `exception`, so the same catch handles it. (This short example leaks `h`; Topic 5 shows why.)
+
+<!-- Slide 58 -->
+
+---
+
+## Exception Hierarchies: Practice Problems
+
+1. Add a fourth failure to `cpp/family_catch.cpp` that throws `out_of_range` yourself.
+2. Catch `invalid_argument` separately from everything else and print a different message.
+3. Explain, using 13.02, why `catch (exception e)` loses the message.
+
+<!-- Slide 59 -->
+
+---
+
+## Exception Hierarchies: AI Search Terms
+
+- C++ std::exception hierarchy
+- C++ logic_error versus runtime_error
+- C++ catch exception by reference
+- C++ Wcatch-value warning
+
+<!-- Slide 60 -->
+
+---
+
+## Exception Hierarchies: Questions for Reflection
+
+- How is `catch (const exception& e)` like an array of `Hash*`?
+- Why would anyone want to catch only `invalid_argument`?
+
+<!-- Slide 61 -->
+
+---
+
+## Custom Exception Classes: Good Practices
+
+- Derive from `runtime_error` or `logic_error`, not directly from `exception`.
+- Pass the message up to the parent's constructor.
+- Name the class for the problem: `EmptyTextError`, not `Error2`.
+
+<!-- Slide 62 -->
+
+---
+
+## Custom Exception Classes: Common Mistakes
+
+- Recognizing an error by comparing its `what()` text.
+- Forgetting `public` in `class HashError : runtime_error`, so `catch (const runtime_error&)` cannot catch it.
+- Throwing a pointer, `throw new HashError(...)`, instead of an object.
+
+<!-- Slide 63 -->
+
+---
+
+## Custom Exception Classes: More Examples
+
+~~~cpp
+class FullListError : public runtime_error {
+private:
+    int cap;
+public:
+    FullListError(int capacity)
+        : runtime_error("list is full"), cap(capacity) { }
+    int capacity() const { return cap; }
+};
+~~~
+
+- A HashList with a fixed maximum could throw this from `add()`.
+
+<!-- Slide 64 -->
+
+---
+
+## Custom Exception Classes: Practice Problems
+
+1. Add a `BadAlgorithmError` to `cpp/hash_family.cpp` and throw it for text containing a digit.
+2. Give `TooLongError` a `length()` getter and print it in the catch.
+3. Write a custom exception for your Homework 6 theme and throw it from one function.
+
+<!-- Slide 65 -->
+
+---
+
+## Custom Exception Classes: AI Search Terms
+
+- C++ custom exception class derived from runtime_error
+- C++ exception class with extra data members
+- C++ logic_error versus runtime_error which to inherit
+- C++ override what() noexcept
+
+<!-- Slide 66 -->
+
+---
+
+## Custom Exception Classes: Questions for Reflection
+
+- Why is comparing `what()` text a fragile way to recognize an error?
+- What information would your Homework 6 exception need to carry?
+
+<!-- Slide 67 -->
+
+---
+
+## Catch Order: Good Practices
+
+- List catches from the most specific class to the most general.
+- Put `catch (const exception& e)` last among the named catches, and `catch (...)` after it.
+- Use `throw;` to rethrow, never `throw e;`.
+
+<!-- Slide 68 -->
+
+---
+
+## Catch Order: Common Mistakes
+
+- Putting a parent's catch before a child's, so the child's never runs.
+- Ignoring g++'s "will be caught by earlier handler" warning.
+- Rethrowing with `throw e;`, which throws a sliced copy instead of the original.
+
+<!-- Slide 69 -->
+
+---
+
+## Catch Order: More Examples
+
+~~~cpp
+try {
+    int n = stoi(text);
+    cout << n << endl;
+}
+catch (const invalid_argument& e) {     // not a number at all
+    cout << "Type digits only." << endl;
+}
+catch (const out_of_range& e) {         // a number, but too big for int
+    cout << "That number is too large." << endl;
+}
+~~~
+
+<!-- Slide 70 -->
+
+---
+
+## Catch Order: Practice Problems
+
+1. Swap the catches in `cpp/catch_order_fixed.cpp` and read g++'s warning.
+2. Add a `TooLongError` catch to the fixed program in the right place.
+3. Change `throw;` to `throw runtime_error("again");` in `cpp/cleanup_rethrow.cpp` and compare the message main prints.
+
+<!-- Slide 71 -->
+
+---
+
+## Catch Order: AI Search Terms
+
+- C++ order of catch blocks
+- C++ will be caught by earlier handler
+- C++ catch all exceptions catch (...)
+- C++ rethrow throw; versus throw e;
+
+<!-- Slide 72 -->
+
+---
+
+## Catch Order: Questions for Reflection
+
+- Why does C++ use the first matching catch instead of the best one?
+- What is lost when `catch (...)` catches an exception?
+
+<!-- Slide 73 -->
+
+---
+
+## Exception Safety: Good Practices
+
+- Prefer local objects to `new` whenever the object doesn't need to outlive the function.
+- Hand every `new` object straight to an owner whose destructor deletes it.
+- Keep destructors simple enough that they cannot throw.
+
+<!-- Slide 74 -->
+
+---
+
+## Exception Safety: Common Mistakes
+
+- Putting `delete` after code that can throw.
+- Writing a `catch (...)` in every function just to clean up.
+- Throwing from a destructor, which ends the program.
+
+<!-- Slide 75 -->
+
+---
+
+## Exception Safety: More Examples
+
+~~~cpp
+#include <memory>
+
+void process(const string& text) {
+    unique_ptr<Toy> t = make_unique<Toy>(text);    // the owner
+    if (text.size() > 5) {
+        throw runtime_error("text too long");
+    }
+    cout << "Processed: " << text << endl;
+}                                                  // no delete needed
+~~~
+
+- `unique_ptr`'s destructor deletes the Toy, even when the function throws.
+
+<!-- Slide 76 -->
+
+---
+
+## Exception Safety: Practice Problems
+
+1. Fix `cpp/leak.cpp` with `unique_ptr` and confirm `~Toy: Semper Fi` prints.
+2. Add a third `add()` to `cpp/list_owner.cpp` after the throw, and explain why it never runs.
+3. Find every `new` in your Homework 6 program and name its owner.
+
+<!-- Slide 77 -->
+
+---
+
+## Exception Safety: AI Search Terms
+
+- C++ exception safety
+- C++ RAII resource acquisition is initialization
+- C++ destructor noexcept terminate
+- C++ unique_ptr make_unique
+
+<!-- Slide 78 -->
+
+---
+
+## Exception Safety: Questions for Reflection
+
+- Why can't a `throw` skip a destructor the way it skips a `delete`?
+- Why would C++ end the program instead of handling two exceptions at once?
+
+<!-- Slide 79 -->
+
+---
+
+## Copying Polymorphic Objects with clone(): Good Practices
+
+- Give the base class `virtual Base* clone() const = 0;` whenever objects must be copied through base pointers.
+- Implement `clone()` in every child with its own copy constructor: `return new Child(*this);`.
+- Give a class that owns pointers a real copy constructor, or `= delete` it.
+
+<!-- Slide 80 -->
+
+---
+
+## Copying Polymorphic Objects with clone(): Common Mistakes
+
+- Letting the compiler copy a class that owns pointers, so two objects delete the same memory.
+- Copying through a base pointer with `new Base(*p)`.
+- Forgetting that the caller owns every clone.
+
+<!-- Slide 81 -->
+
+---
+
+## Copying Polymorphic Objects with clone(): More Examples
+
+~~~cpp
+HashList& operator=(const HashList& other) {
+    if (this != &other) {
+        for (int i = 0; i < size; i++) delete items[i];
+        delete[] items;
+        size = other.size;
+        capacity = other.capacity;
+        items = new Hash*[capacity];
+        for (int i = 0; i < size; i++) items[i] = other.items[i]->clone();
+    }
+    return *this;
+}
+~~~
+
+- Copy assignment: clean up what this list holds, then clone the other list's objects.
+
+<!-- Slide 82 -->
+
+---
+
+## Copying Polymorphic Objects with clone(): Practice Problems
+
+1. Add SHA3 to `cpp/clone_hash.h` and run `cpp/cast_chain.cpp` on a SHA3. What comes back?
+2. Replace `= delete` on HashList's assignment operator with the version above and test `b = a;`.
+3. Give your Homework 6 abstract class a `clone()` and copy one object through a base pointer.
+
+<!-- Slide 83 -->
+
+---
+
+## Copying Polymorphic Objects with clone(): AI Search Terms
+
+- C++ virtual copy constructor clone
+- C++ copy constructor for a class with pointers
+- C++ double free shallow copy
+- C++ covariant return type
+
+<!-- Slide 84 -->
+
+---
+
+## Copying Polymorphic Objects with clone(): Questions for Reflection
+
+- Why can't C++ make a constructor virtual?
+- Why does the default copy of a HashList crash at the end of `main`?
+
+<!-- Slide 85 -->

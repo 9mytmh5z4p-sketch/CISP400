@@ -1,4 +1,4 @@
-<!-- Topic 6: Enumerations Review -->
+<!-- Topic 8: Enumerations Review -->
 <!-- Slides 35–43 -->
 # Enumerations Review
 

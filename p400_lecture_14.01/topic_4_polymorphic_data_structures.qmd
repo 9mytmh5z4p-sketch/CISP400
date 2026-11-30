@@ -1,0 +1,317 @@
+<!-- Topic 4: Polymorphic Data Structures -->
+<!-- Slides 31–39 -->
+
+# Polymorphic Data Structures
+<!-- Slide 30 -->
+
+## Big Idea {.smaller}
+
+- A fixed array of three pointers is a toy. Real programs don't know how many objects they'll have.
+- Homework 6: no `vector`. Build it yourself.
+
+::: notes
+Slides 31–39
+
+Homework 6, Tasks 4 and 8: a self-built dynamic collection of parent pointers that grows by copying pointers. This topic builds one, HashList, from the pieces of Topics 1 and 2.
+:::
+
+<!-- Slide 31 -->
+
+---
+
+## What Happens When It's Full?
+
+:::: {.columns}
+
+::: {.column width="60%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+int main() {
+    Hash* myToys[3];
+    int count = 0;
+
+    myToys[count++] = new Toy("Hello World");
+    myToys[count++] = new SHA256("Semper Fi");
+    myToys[count++] = new SHA3("Done!");
+    myToys[count++] = new Toy("Welcome");    // there is no myToys[3]
+
+    for (int i = 0; i < count; i++) myToys[i]->Display();
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="40%"}
+::: {.fragment}
+- It compiles. No warning.
+- Here it printed three lines, then: `Segmentation fault`.
+- It might do something else on your machine. Writing past the end of an array is **undefined behavior**.
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict. Tested with g++ 11, with and without -O2: three lines of output, then a crash. The fourth pointer was written past the end of the array, on top of whatever was stored there, here most likely count itself.
+
+A fixed array can't grow. We need an array we can replace with a bigger one, which means allocating the array itself with new.
+
+Full program: cpp/overflow.cpp
+:::
+
+<!-- Slide 32 -->
+
+---
+
+## Hash** Anatomy
+
+~~~cpp
+Hash** items = new Hash*[capacity];
+~~~
+
+:::: {.columns}
+
+::: {.column width="55%"}
+| Part | Meaning |
+|---|---|
+| `Hash*` | One pointer to a Hash child |
+| `Hash**` | A pointer to the first of many `Hash*` |
+| `new Hash*[capacity]` | An array of *pointers*, not objects |
+:::
+
+::: {.column width="45%"}
+::: {style="font-size: 60%;"}
+~~~
+items
+  |
+  v
+ [ * ][ * ][ * ][   ]
+   |    |    |
+   v    v    v
+  Toy SHA256 SHA3
+~~~
+:::
+:::
+
+::::
+
+::: notes
+Read Hash** right to left: a pointer to a pointer to a Hash. items points at the array; each slot points at one object. Two separate things live on the heap: the array of pointers, and the objects. The rest of this topic is about keeping track of both.
+
+The empty fourth slot is capacity not yet used: size is 3, capacity is 4.
+:::
+
+<!-- Slide 33 -->
+
+---
+
+## add() and Growing
+
+::: {style="font-size: 55%;"}
+~~~cpp
+void grow() {
+    int newCapacity = capacity * 2;
+    Hash** bigger = new Hash*[newCapacity];
+    for (int i = 0; i < size; i++) {
+        bigger[i] = items[i];       // copy the pointers, not the objects
+    }
+    delete[] items;                 // the old array of pointers
+    items = bigger;
+    capacity = newCapacity;
+    cout << "(growing to " << capacity << ")" << endl;
+}
+
+void add(Hash* h) {
+    if (size == capacity) {
+        grow();
+    }
+    items[size] = h;
+    size++;
+}
+~~~
+:::
+
+::: notes
+Ask: when the list grows, do the objects move? No. Only the pointers are copied into the bigger array; every Toy and SHA256 stays exactly where it was on the heap. That is why the old array can be deleted with delete[] without touching the objects, and it is Homework 6 Task 8.3.
+
+Doubling the capacity keeps the number of grows small.
+
+Full code: cpp/hash_list.h
+:::
+
+<!-- Slide 34 -->
+
+---
+
+## The Destructor, First Try
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+~HashList() {
+    delete[] items;                 // only the array of pointers
+}
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+(growing to 4)
+Toy Hash of 'Hello World': 3432422020
+SHA-256 Hash of 'Semper Fi': ***SHA-256***
+SHA-3 Hash of 'Done!': ***SHA-3***
+Toy Hash of 'Welcome': 2897752898
+~~~
+:::
+
+- Not one destructor line. All four objects leaked.
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict the end of the output for the main on the HashList in Action slide. delete[] items frees the array of pointers, the boxes in the anatomy picture, but never the objects they point at. The program ends without an error; the leak is silent.
+
+Full program: cpp/hash_list_leak_demo.cpp with cpp/hash_list_leak.h
+:::
+
+<!-- Slide 35 -->
+
+---
+
+## The Destructor, Fixed
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+~HashList() {
+    for (int i = 0; i < size; i++) {
+        delete items[i];            // each object: its own destructor runs
+    }
+    delete[] items;                 // then the array of pointers
+}
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+~Toy
+~SHA256
+~SHA3
+~SHA256
+~Toy
+~~~
+:::
+
+- Objects first, then the array.
+:::
+:::
+
+::::
+
+::: notes
+Two different deletes. delete items[i] deletes one object, and Topic 2's virtual destructor makes it run the right one. delete[] items deletes the array of pointers. Order matters: delete the array first and the pointers to the objects are gone.
+
+Why ~SHA256 twice? Deleting the SHA3 runs ~SHA3 and then its parent's ~SHA256: child first, then parent, from 11.02.
+
+Full code: cpp/hash_list.h
+:::
+
+<!-- Slide 36 -->
+
+---
+
+## HashList in Action
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+int main() {
+    HashList list(2);
+    list.add(new Toy("Hello World"));
+    list.add(new SHA256("Semper Fi"));
+    list.add(new SHA3("Done!"));          // full: the list grows
+    list.add(new Toy("Welcome"));
+
+    list.displayAll();
+    return 0;                             // the list's destructor cleans up
+}
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+::: {style="font-size: 50%;"}
+~~~
+(growing to 4)
+Toy Hash of 'Hello World': 3432422020
+SHA-256 Hash of 'Semper Fi': ***SHA-256***
+SHA-3 Hash of 'Done!': ***SHA-3***
+Toy Hash of 'Welcome': 2897752898
+~Toy
+~SHA256
+~SHA3
+~SHA256
+~Toy
+~~~
+:::
+:::
+:::
+
+::::
+
+::: notes
+The complete class is in cpp/hash_list.h: items, size, and capacity; a constructor that allocates the first array; grow(), add(), displayAll(), and the destructor.
+
+HashList also says HashList(const HashList&) = delete; and the same for assignment. Copying a list would copy the pointers, and then two lists would delete the same objects. Copying a whole list properly is 14.02's clone() topic.
+
+Full program: cpp/hash_list_demo.cpp
+:::
+
+<!-- Slide 37 -->
+
+---
+
+## HashList Algorithm
+
+- Hold the objects through BASE pointers: `Hash** items`, plus `size` and `capacity`.
+- `add()`: if the list is full, grow it first.
+- `grow()`: make a bigger array of pointers, copy the POINTERS, `delete[]` the old array.
+- Destructor: `delete` every object, THEN `delete[]` the array.
+    - The BASE class needs a virtual destructor, or the wrong destructor runs.
+
+::: notes
+This is the shape of Homework 6 Tasks 4 and 8 with your own abstract class in place of Hash.
+:::
+
+<!-- Slide 38 -->
+
+---
+
+## Point
+
+- The list owns two things on the heap: the array of pointers, and the objects.
+- Growing copies pointers. Cleaning up deletes both.
+
+**Bottom Line: The list holds pointers. You delete the objects, then the array.**
+
+::: notes
+
+:::
+
+<!-- Slide 39 -->

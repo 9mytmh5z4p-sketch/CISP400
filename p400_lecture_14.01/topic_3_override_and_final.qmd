@@ -1,0 +1,214 @@
+<!-- Topic 3: override and final -->
+<!-- Slides 24–29 -->
+
+# override and final
+<!-- Slide 23 -->
+
+## Big Idea {.smaller}
+
+- Last week, dropping one `const` broke polymorphism, and the compiler said nothing.
+- Can we make the compiler check our overrides?
+
+::: notes
+Slides 24–29
+
+This is Break It change 3 from 13.02's Programming Activity. Its notes promised that override would turn it into a compile error; this topic keeps that promise.
+:::
+
+<!-- Slide 24 -->
+
+---
+
+## The Silent Mistake
+
+:::: {.columns}
+
+::: {.column width="60%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class Instrument {
+public:
+    virtual void play() const {
+        cout << "An instrument makes a sound" << endl;
+    }
+};
+
+class Guitar : public Instrument {
+public:
+    void play() {                  // lost its const
+        cout << "Guitar strums: twang" << endl;
+    }
+};
+
+class Drum : public Instrument {
+public:
+    void play() const {
+        cout << "Drum beats: boom boom" << endl;
+    }
+};
+
+int main() {
+    Instrument horn;
+    Guitar guitar;
+    Drum drum;
+
+    Instrument* band[3] = {&horn, &guitar, &drum};
+
+    for (int i = 0; i < 3; i++) {
+        band[i]->play();
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="40%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+An instrument makes a sound
+An instrument makes a sound
+Drum beats: boom boom
+~~~
+:::
+
+- No error. No warning.
+- Guitar's `play()` is a brand-new function, not an override.
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict; some will remember it from last Tuesday. Tested with g++ 11 and -Wall -Wextra: no warning at all. clang warns that Guitar::play() hides the overloaded virtual function.
+
+Full program: cpp/silent_mistake.cpp
+:::
+
+<!-- Slide 25 -->
+
+---
+
+## override
+
+~~~cpp
+void play() override {        // Guitar, still missing const
+~~~
+
+| Part | Meaning |
+|---|---|
+| `override` | "This MUST override a virtual function in the base." |
+| Where | After the parameters and `const`, before the body |
+| Which class | The child only. Never the base. |
+
+- g++: `'void Guitar::play()' marked 'override', but does not override`
+
+::: {.fragment}
+~~~cpp
+void play() const override {  // fixed: matches the base, and the compiler checked
+~~~
+:::
+
+::: notes
+override asks the compiler to compare the child's function with the base's, using the 12.01 signature table: name, parameters, const, and return type. Mismatch, and it refuses to compile.
+
+In the child, override replaces repeating virtual: the function is already virtual, and override says so and checks it. Writing both is legal but redundant.
+
+Full programs: cpp/override_error.cpp and cpp/override_fixed.cpp
+:::
+
+<!-- Slide 26 -->
+
+---
+
+## What override Catches
+
+::: {style="font-size: 65%;"}
+| # | Break It change (13.02) | Without `override` | With `override` |
+|:-:|---|---|---|
+| 1 | No `virtual` in the base | Base line, silently | **Compile error** |
+| 2 | Array of objects | Base line, silently | Base line, silently |
+| 3 | Child loses `const` | That child prints the base line | **Compile error** |
+| 4 | `virtual` only in a child | Base line, silently | **Compile error** |
+| 5 | No `public` | Compile error | Compile error |
+| 6 | `.` instead of `->` | Compile error | Compile error |
+:::
+
+- One word turns three silent bugs into loud ones.
+
+::: notes
+Changes 1, 3, and 4 all give marked 'override', but does not override, because in each case there is no virtual base function that matches. Tested with g++ 11.
+
+Change 2 is still silent: slicing happens before any function is chosen. Topic 1 has the fix for that one: make the base class abstract, and an array of base objects will not compile.
+:::
+
+<!-- Slide 27 -->
+
+---
+
+## final
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class SHA256 : public Hash {
+public:
+    void Display() override final { ... }
+};
+
+class SHA3 : public SHA256 {
+public:
+    void Display() override { ... }   // error
+};
+~~~
+:::
+
+::: {style="font-size: 60%;"}
+- g++: `virtual function 'virtual void SHA3::Display()' overriding final function`
+:::
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class SHA3 final : public Hash {
+public:
+    void Display() override { ... }
+};
+
+class SHA512 : public SHA3 { ... };   // error
+~~~
+:::
+
+::: {style="font-size: 60%;"}
+- g++: `cannot derive from 'final' base 'SHA3' in derived type 'SHA512'`
+:::
+:::
+
+::::
+
+::: notes
+final on a function: no class below may override it again. final on a class: no class may inherit from it at all. Both are promises the compiler enforces. 14.01's old sealing classes topic is this slide.
+
+Full programs: cpp/final_function.cpp and cpp/final_class.cpp
+:::
+
+<!-- Slide 28 -->
+
+---
+
+## Point
+
+- `override`: on every function that overrides. Always.
+- `final`: rarely. Only when a child changing the behavior would break a promise, such as a subclass quietly changing SHA3's algorithm.
+
+**Bottom Line: Write `override` every time you override. Write `final` when changing it would break a promise.**
+
+::: notes
+Homework 6 asks for overridden virtual functions in two child classes. Expect override on every one of them.
+:::
+
+<!-- Slide 29 -->
