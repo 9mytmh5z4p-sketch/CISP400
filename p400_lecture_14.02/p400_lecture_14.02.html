@@ -1790,13 +1790,44 @@ Something else: no pet lives to 99</code></pre>
 </section>
 <section id="big-idea-5" class="slide level2 smaller">
 <h2>Big Idea</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<div style="font-size: 90%;">
 <ul>
 <li>Copying a Toy is easy. Copying whatever a <code>Hash*</code> points at is not: you don’t know its type.</li>
-<li>Tuesday’s HashList refused to be copied: <code>HashList(const HashList&amp;) = delete;</code> Why?</li>
+<li>Tuesday’s HashList <strong>REFUSED</strong> to be copied.</li>
+<li>Why?</li>
 </ul>
+</div>
+</div><div class="column" style="width:60%;">
+<div style="font-size: 60%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb35-1"><a href=""></a><span class="co">// 14.01's HashList, trimmed</span></span>
+<span id="cb35-2"><a href=""></a></span>
+<span id="cb35-3"><a href=""></a><span class="kw">class</span> HashList <span class="op">{</span></span>
+<span id="cb35-4"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb35-5"><a href=""></a>    Hash<span class="op">**</span> items<span class="op">;</span>       <span class="co">// array of Hash pointers</span></span>
+<span id="cb35-6"><a href=""></a>    <span class="dt">int</span> size<span class="op">;</span>           <span class="co">// how many are in use</span></span>
+<span id="cb35-7"><a href=""></a>    <span class="dt">int</span> capacity<span class="op">;</span>       <span class="co">// how many fit</span></span>
+<span id="cb35-8"><a href=""></a></span>
+<span id="cb35-9"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb35-10"><a href=""></a>    HashList<span class="op">(</span><span class="at">const</span> HashList<span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span>          <span class="co">// no copies!</span></span>
+<span id="cb35-11"><a href=""></a>    HashList<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><span class="at">const</span> HashList<span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
+<span id="cb35-12"><a href=""></a></span>
+<span id="cb35-13"><a href=""></a>    <span class="op">~</span>HashList<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb35-14"><a href=""></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb35-15"><a href=""></a>            <span class="kw">delete</span> items<span class="op">[</span>i<span class="op">];</span>       <span class="co">// the list owns every object</span></span>
+<span id="cb35-16"><a href=""></a>        <span class="op">}</span></span>
+<span id="cb35-17"><a href=""></a>        <span class="kw">delete</span><span class="op">[]</span> items<span class="op">;</span>            <span class="co">// then the array</span></span>
+<span id="cb35-18"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb35-19"><a href=""></a></span>
+<span id="cb35-20"><a href=""></a>    <span class="dt">void</span> add<span class="op">(</span>Hash<span class="op">*</span> h<span class="op">);</span>             <span class="co">// a.add(new Toy("Hello World"));</span></span>
+<span id="cb35-21"><a href=""></a>    <span class="dt">void</span> displayAll<span class="op">();</span></span>
+<span id="cb35-22"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
 <aside class="notes">
 <p>Slides 46–52</p>
-<p>14.01’s HashList deleted its copy constructor and promised this topic. First, what happens without the = delete.</p>
+<p>14.01’s HashList deleted its copy constructor and promised this topic. Point at the two = delete lines, then at the destructor: the list deletes every object it holds. Keep that destructor in mind; it is what goes wrong on the next slide. Full class: cpp/hash_list.h.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1815,17 +1846,17 @@ Something else: no pet lives to 99</code></pre>
 <div class="columns">
 <div class="column" style="width:58%;">
 <div style="font-size: 60%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb35-1"><a href=""></a><span class="co">// HashList without = delete: the compiler writes the copy</span></span>
-<span id="cb35-2"><a href=""></a></span>
-<span id="cb35-3"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb35-4"><a href=""></a>    HashList a<span class="op">(</span><span class="dv">2</span><span class="op">);</span></span>
-<span id="cb35-5"><a href=""></a>    a<span class="op">.</span>add<span class="op">(</span><span class="kw">new</span> Toy<span class="op">(</span><span class="st">"Hello World"</span><span class="op">));</span></span>
-<span id="cb35-6"><a href=""></a>    <span class="op">{</span></span>
-<span id="cb35-7"><a href=""></a>        HashList b <span class="op">=</span> a<span class="op">;</span>                   <span class="co">// copies the pointers</span></span>
-<span id="cb35-8"><a href=""></a>    <span class="op">}</span>                                     <span class="co">// b deletes the Toy</span></span>
-<span id="cb35-9"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"back in main"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb35-10"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                             <span class="co">// a deletes it again</span></span>
-<span id="cb35-11"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb36-1"><a href=""></a><span class="co">// HashList without = delete: the compiler writes the copy</span></span>
+<span id="cb36-2"><a href=""></a></span>
+<span id="cb36-3"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb36-4"><a href=""></a>    HashList a<span class="op">(</span><span class="dv">2</span><span class="op">);</span></span>
+<span id="cb36-5"><a href=""></a>    a<span class="op">.</span>add<span class="op">(</span><span class="kw">new</span> Toy<span class="op">(</span><span class="st">"Hello World"</span><span class="op">));</span></span>
+<span id="cb36-6"><a href=""></a>    <span class="op">{</span></span>
+<span id="cb36-7"><a href=""></a>        HashList b <span class="op">=</span> a<span class="op">;</span>                   <span class="co">// copies the pointers</span></span>
+<span id="cb36-8"><a href=""></a>    <span class="op">}</span>                                     <span class="co">// b deletes the Toy</span></span>
+<span id="cb36-9"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"back in main"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb36-10"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                             <span class="co">// a deletes it again</span></span>
+<span id="cb36-11"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:42%;">
 <div class="fragment">
@@ -1860,8 +1891,8 @@ Segmentation fault</code></pre>
 <div class="columns">
 <div class="column" style="width:45%;">
 <div style="font-size: 60%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb37-1"><a href=""></a>Hash<span class="op">*</span> h <span class="op">=</span> <span class="kw">new</span> Toy<span class="op">(</span><span class="st">"Hello World"</span><span class="op">);</span></span>
-<span id="cb37-2"><a href=""></a>Hash<span class="op">*</span> copy <span class="op">=</span> <span class="kw">new</span> Hash<span class="op">(*</span>h<span class="op">);</span>    <span class="co">// error</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb38-1"><a href=""></a>Hash<span class="op">*</span> h <span class="op">=</span> <span class="kw">new</span> Toy<span class="op">(</span><span class="st">"Hello World"</span><span class="op">);</span></span>
+<span id="cb38-2"><a href=""></a>Hash<span class="op">*</span> copy <span class="op">=</span> <span class="kw">new</span> Hash<span class="op">(*</span>h<span class="op">);</span>    <span class="co">// error</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div style="font-size: 65%;">
 <ul>
@@ -1871,15 +1902,15 @@ Segmentation fault</code></pre>
 </div>
 </div><div class="column" style="width:55%;">
 <div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb38-1"><a href=""></a>Hash<span class="op">*</span> copyHash<span class="op">(</span>Hash<span class="op">*</span> h<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb38-2"><a href=""></a>    <span class="cf">if</span> <span class="op">(</span>Toy<span class="op">*</span> t <span class="op">=</span> <span class="kw">dynamic_cast</span><span class="op">&lt;</span>Toy<span class="op">*&gt;(</span>h<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb38-3"><a href=""></a>        <span class="cf">return</span> <span class="kw">new</span> Toy<span class="op">(*</span>t<span class="op">);</span></span>
-<span id="cb38-4"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb38-5"><a href=""></a>    <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>SHA256<span class="op">*</span> s <span class="op">=</span> <span class="kw">dynamic_cast</span><span class="op">&lt;</span>SHA256<span class="op">*&gt;(</span>h<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb38-6"><a href=""></a>        <span class="cf">return</span> <span class="kw">new</span> SHA256<span class="op">(*</span>s<span class="op">);</span></span>
-<span id="cb38-7"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb38-8"><a href=""></a>    <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span>     <span class="co">// a new class lands here</span></span>
-<span id="cb38-9"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb39-1"><a href=""></a>Hash<span class="op">*</span> copyHash<span class="op">(</span>Hash<span class="op">*</span> h<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb39-2"><a href=""></a>    <span class="cf">if</span> <span class="op">(</span>Toy<span class="op">*</span> t <span class="op">=</span> <span class="kw">dynamic_cast</span><span class="op">&lt;</span>Toy<span class="op">*&gt;(</span>h<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb39-3"><a href=""></a>        <span class="cf">return</span> <span class="kw">new</span> Toy<span class="op">(*</span>t<span class="op">);</span></span>
+<span id="cb39-4"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb39-5"><a href=""></a>    <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>SHA256<span class="op">*</span> s <span class="op">=</span> <span class="kw">dynamic_cast</span><span class="op">&lt;</span>SHA256<span class="op">*&gt;(</span>h<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb39-6"><a href=""></a>        <span class="cf">return</span> <span class="kw">new</span> SHA256<span class="op">(*</span>s<span class="op">);</span></span>
+<span id="cb39-7"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb39-8"><a href=""></a>    <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span>     <span class="co">// a new class lands here</span></span>
+<span id="cb39-9"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div style="font-size: 65%;">
 <ul>
@@ -1905,15 +1936,15 @@ Segmentation fault</code></pre>
 </section>
 <section id="clone-anatomy" class="slide level2">
 <h2>clone() Anatomy</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb39-1"><a href=""></a><span class="kw">class</span> Hash <span class="op">{</span></span>
-<span id="cb39-2"><a href=""></a>    <span class="op">...</span></span>
-<span id="cb39-3"><a href=""></a>    <span class="kw">virtual</span> Hash<span class="op">*</span> clone<span class="op">()</span> <span class="at">const</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>          <span class="co">// every child copies itself</span></span>
-<span id="cb39-4"><a href=""></a><span class="op">};</span></span>
-<span id="cb39-5"><a href=""></a></span>
-<span id="cb39-6"><a href=""></a><span class="kw">class</span> Toy <span class="op">:</span> <span class="kw">public</span> Hash <span class="op">{</span></span>
-<span id="cb39-7"><a href=""></a>    <span class="op">...</span></span>
-<span id="cb39-8"><a href=""></a>    Hash<span class="op">*</span> clone<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="kw">new</span> Toy<span class="op">(*</span><span class="kw">this</span><span class="op">);</span> <span class="op">}</span></span>
-<span id="cb39-9"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb40-1"><a href=""></a><span class="kw">class</span> Hash <span class="op">{</span></span>
+<span id="cb40-2"><a href=""></a>    <span class="op">...</span></span>
+<span id="cb40-3"><a href=""></a>    <span class="kw">virtual</span> Hash<span class="op">*</span> clone<span class="op">()</span> <span class="at">const</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>          <span class="co">// every child copies itself</span></span>
+<span id="cb40-4"><a href=""></a><span class="op">};</span></span>
+<span id="cb40-5"><a href=""></a></span>
+<span id="cb40-6"><a href=""></a><span class="kw">class</span> Toy <span class="op">:</span> <span class="kw">public</span> Hash <span class="op">{</span></span>
+<span id="cb40-7"><a href=""></a>    <span class="op">...</span></span>
+<span id="cb40-8"><a href=""></a>    Hash<span class="op">*</span> clone<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="kw">new</span> Toy<span class="op">(*</span><span class="kw">this</span><span class="op">);</span> <span class="op">}</span></span>
+<span id="cb40-9"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -1961,27 +1992,27 @@ Segmentation fault</code></pre>
 <div class="columns">
 <div class="column" style="width:58%;">
 <div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb40-1"><a href=""></a>HashList<span class="op">(</span><span class="at">const</span> HashList<span class="op">&amp;</span> other<span class="op">)</span> <span class="op">{</span>                <span class="co">// copy: clone each object</span></span>
-<span id="cb40-2"><a href=""></a>    size <span class="op">=</span> other<span class="op">.</span>size<span class="op">;</span></span>
-<span id="cb40-3"><a href=""></a>    capacity <span class="op">=</span> other<span class="op">.</span>capacity<span class="op">;</span></span>
-<span id="cb40-4"><a href=""></a>    items <span class="op">=</span> <span class="kw">new</span> Hash<span class="op">*[</span>capacity<span class="op">];</span></span>
-<span id="cb40-5"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb40-6"><a href=""></a>        items<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> other<span class="op">.</span>items<span class="op">[</span>i<span class="op">]-&gt;</span>clone<span class="op">();</span></span>
-<span id="cb40-7"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb40-8"><a href=""></a><span class="op">}</span></span>
-<span id="cb40-9"><a href=""></a></span>
-<span id="cb40-10"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb40-11"><a href=""></a>    HashList a<span class="op">(</span><span class="dv">2</span><span class="op">);</span></span>
-<span id="cb40-12"><a href=""></a>    a<span class="op">.</span>add<span class="op">(</span><span class="kw">new</span> Toy<span class="op">(</span><span class="st">"Hello World"</span><span class="op">));</span></span>
-<span id="cb40-13"><a href=""></a>    a<span class="op">.</span>add<span class="op">(</span><span class="kw">new</span> SHA256<span class="op">(</span><span class="st">"Semper Fi"</span><span class="op">));</span></span>
-<span id="cb40-14"><a href=""></a>    <span class="op">{</span></span>
-<span id="cb40-15"><a href=""></a>        HashList b <span class="op">=</span> a<span class="op">;</span>                   <span class="co">// each object clones itself</span></span>
-<span id="cb40-16"><a href=""></a>        b<span class="op">.</span>displayAll<span class="op">();</span></span>
-<span id="cb40-17"><a href=""></a>    <span class="op">}</span>                                     <span class="co">// b deletes its copies</span></span>
-<span id="cb40-18"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"back in main"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb40-19"><a href=""></a>    a<span class="op">.</span>displayAll<span class="op">();</span></span>
-<span id="cb40-20"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                             <span class="co">// a deletes the originals</span></span>
-<span id="cb40-21"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb41-1"><a href=""></a>HashList<span class="op">(</span><span class="at">const</span> HashList<span class="op">&amp;</span> other<span class="op">)</span> <span class="op">{</span>                <span class="co">// copy: clone each object</span></span>
+<span id="cb41-2"><a href=""></a>    size <span class="op">=</span> other<span class="op">.</span>size<span class="op">;</span></span>
+<span id="cb41-3"><a href=""></a>    capacity <span class="op">=</span> other<span class="op">.</span>capacity<span class="op">;</span></span>
+<span id="cb41-4"><a href=""></a>    items <span class="op">=</span> <span class="kw">new</span> Hash<span class="op">*[</span>capacity<span class="op">];</span></span>
+<span id="cb41-5"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb41-6"><a href=""></a>        items<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> other<span class="op">.</span>items<span class="op">[</span>i<span class="op">]-&gt;</span>clone<span class="op">();</span></span>
+<span id="cb41-7"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb41-8"><a href=""></a><span class="op">}</span></span>
+<span id="cb41-9"><a href=""></a></span>
+<span id="cb41-10"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb41-11"><a href=""></a>    HashList a<span class="op">(</span><span class="dv">2</span><span class="op">);</span></span>
+<span id="cb41-12"><a href=""></a>    a<span class="op">.</span>add<span class="op">(</span><span class="kw">new</span> Toy<span class="op">(</span><span class="st">"Hello World"</span><span class="op">));</span></span>
+<span id="cb41-13"><a href=""></a>    a<span class="op">.</span>add<span class="op">(</span><span class="kw">new</span> SHA256<span class="op">(</span><span class="st">"Semper Fi"</span><span class="op">));</span></span>
+<span id="cb41-14"><a href=""></a>    <span class="op">{</span></span>
+<span id="cb41-15"><a href=""></a>        HashList b <span class="op">=</span> a<span class="op">;</span>                   <span class="co">// each object clones itself</span></span>
+<span id="cb41-16"><a href=""></a>        b<span class="op">.</span>displayAll<span class="op">();</span></span>
+<span id="cb41-17"><a href=""></a>    <span class="op">}</span>                                     <span class="co">// b deletes its copies</span></span>
+<span id="cb41-18"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"back in main"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb41-19"><a href=""></a>    a<span class="op">.</span>displayAll<span class="op">();</span></span>
+<span id="cb41-20"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span>                             <span class="co">// a deletes the originals</span></span>
+<span id="cb41-21"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:42%;">
 <div class="fragment">
@@ -2115,14 +2146,14 @@ SHA-256 Hash of 'Semper Fi'
 </section>
 <section id="exception-hierarchies-more-examples" class="slide level2">
 <h2>Exception Hierarchies: More Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb42-1"><a href=""></a><span class="cf">try</span> <span class="op">{</span></span>
-<span id="cb42-2"><a href=""></a>    Hash<span class="op">*</span> h <span class="op">=</span> <span class="kw">new</span> SHA256<span class="op">(</span><span class="st">"Semper Fi"</span><span class="op">);</span></span>
-<span id="cb42-3"><a href=""></a>    Toy<span class="op">&amp;</span> t <span class="op">=</span> <span class="kw">dynamic_cast</span><span class="op">&lt;</span>Toy<span class="op">&amp;&gt;(*</span>h<span class="op">);</span></span>
-<span id="cb42-4"><a href=""></a>    cout <span class="op">&lt;&lt;</span> t<span class="op">.</span>value<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb42-5"><a href=""></a><span class="op">}</span></span>
-<span id="cb42-6"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> exception<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span>         <span class="co">// catches bad_cast too</span></span>
-<span id="cb42-7"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Caught: "</span> <span class="op">&lt;&lt;</span> e<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb42-8"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb43-1"><a href=""></a><span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb43-2"><a href=""></a>    Hash<span class="op">*</span> h <span class="op">=</span> <span class="kw">new</span> SHA256<span class="op">(</span><span class="st">"Semper Fi"</span><span class="op">);</span></span>
+<span id="cb43-3"><a href=""></a>    Toy<span class="op">&amp;</span> t <span class="op">=</span> <span class="kw">dynamic_cast</span><span class="op">&lt;</span>Toy<span class="op">&amp;&gt;(*</span>h<span class="op">);</span></span>
+<span id="cb43-4"><a href=""></a>    cout <span class="op">&lt;&lt;</span> t<span class="op">.</span>value<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb43-5"><a href=""></a><span class="op">}</span></span>
+<span id="cb43-6"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> exception<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span>         <span class="co">// catches bad_cast too</span></span>
+<span id="cb43-7"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Caught: "</span> <span class="op">&lt;&lt;</span> e<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb43-8"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><code>bad_cast</code> is an <code>exception</code>, so the same catch handles it. (This short example leaks <code>h</code>; Topic 5 shows why.)</li>
 </ul>
@@ -2175,14 +2206,14 @@ SHA-256 Hash of 'Semper Fi'
 </section>
 <section id="custom-exception-classes-more-examples" class="slide level2">
 <h2>Custom Exception Classes: More Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb43-1"><a href=""></a><span class="kw">class</span> FullListError <span class="op">:</span> <span class="kw">public</span> runtime_error <span class="op">{</span></span>
-<span id="cb43-2"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb43-3"><a href=""></a>    <span class="dt">int</span> cap<span class="op">;</span></span>
-<span id="cb43-4"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb43-5"><a href=""></a>    FullListError<span class="op">(</span><span class="dt">int</span> capacity<span class="op">)</span></span>
-<span id="cb43-6"><a href=""></a>        <span class="op">:</span> runtime_error<span class="op">(</span><span class="st">"list is full"</span><span class="op">),</span> cap<span class="op">(</span>capacity<span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
-<span id="cb43-7"><a href=""></a>    <span class="dt">int</span> capacity<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> cap<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb43-8"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb44-1"><a href=""></a><span class="kw">class</span> FullListError <span class="op">:</span> <span class="kw">public</span> runtime_error <span class="op">{</span></span>
+<span id="cb44-2"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb44-3"><a href=""></a>    <span class="dt">int</span> cap<span class="op">;</span></span>
+<span id="cb44-4"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb44-5"><a href=""></a>    FullListError<span class="op">(</span><span class="dt">int</span> capacity<span class="op">)</span></span>
+<span id="cb44-6"><a href=""></a>        <span class="op">:</span> runtime_error<span class="op">(</span><span class="st">"list is full"</span><span class="op">),</span> cap<span class="op">(</span>capacity<span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
+<span id="cb44-7"><a href=""></a>    <span class="dt">int</span> capacity<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> cap<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb44-8"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>A HashList with a fixed maximum could throw this from <code>add()</code>.</li>
 </ul>
@@ -2235,16 +2266,16 @@ SHA-256 Hash of 'Semper Fi'
 </section>
 <section id="catch-order-more-examples" class="slide level2">
 <h2>Catch Order: More Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb44-1"><a href=""></a><span class="cf">try</span> <span class="op">{</span></span>
-<span id="cb44-2"><a href=""></a>    <span class="dt">int</span> n <span class="op">=</span> stoi<span class="op">(</span>text<span class="op">);</span></span>
-<span id="cb44-3"><a href=""></a>    cout <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb44-4"><a href=""></a><span class="op">}</span></span>
-<span id="cb44-5"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> invalid_argument<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span>     <span class="co">// not a number at all</span></span>
-<span id="cb44-6"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Type digits only."</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb44-7"><a href=""></a><span class="op">}</span></span>
-<span id="cb44-8"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> out_of_range<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span>         <span class="co">// a number, but too big for int</span></span>
-<span id="cb44-9"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"That number is too large."</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb44-10"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb45-1"><a href=""></a><span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb45-2"><a href=""></a>    <span class="dt">int</span> n <span class="op">=</span> stoi<span class="op">(</span>text<span class="op">);</span></span>
+<span id="cb45-3"><a href=""></a>    cout <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb45-4"><a href=""></a><span class="op">}</span></span>
+<span id="cb45-5"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> invalid_argument<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span>     <span class="co">// not a number at all</span></span>
+<span id="cb45-6"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Type digits only."</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb45-7"><a href=""></a><span class="op">}</span></span>
+<span id="cb45-8"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> out_of_range<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span>         <span class="co">// a number, but too big for int</span></span>
+<span id="cb45-9"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"That number is too large."</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb45-10"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <!-- Slide 70 -->
 </section>
 <section id="catch-order-practice-problems" class="slide level2">
@@ -2294,15 +2325,15 @@ SHA-256 Hash of 'Semper Fi'
 </section>
 <section id="exception-safety-more-examples" class="slide level2">
 <h2>Exception Safety: More Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb45-1"><a href=""></a><span class="pp">#include </span><span class="im">&lt;memory&gt;</span></span>
-<span id="cb45-2"><a href=""></a></span>
-<span id="cb45-3"><a href=""></a><span class="dt">void</span> process<span class="op">(</span><span class="at">const</span> string<span class="op">&amp;</span> text<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb45-4"><a href=""></a>    unique_ptr<span class="op">&lt;</span>Toy<span class="op">&gt;</span> t <span class="op">=</span> make_unique<span class="op">&lt;</span>Toy<span class="op">&gt;(</span>text<span class="op">);</span>    <span class="co">// the owner</span></span>
-<span id="cb45-5"><a href=""></a>    <span class="cf">if</span> <span class="op">(</span>text<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;</span> <span class="dv">5</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb45-6"><a href=""></a>        <span class="cf">throw</span> runtime_error<span class="op">(</span><span class="st">"text too long"</span><span class="op">);</span></span>
-<span id="cb45-7"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb45-8"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Processed: "</span> <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb45-9"><a href=""></a><span class="op">}</span>                                                  <span class="co">// no delete needed</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb46-1"><a href=""></a><span class="pp">#include </span><span class="im">&lt;memory&gt;</span></span>
+<span id="cb46-2"><a href=""></a></span>
+<span id="cb46-3"><a href=""></a><span class="dt">void</span> process<span class="op">(</span><span class="at">const</span> string<span class="op">&amp;</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb46-4"><a href=""></a>    unique_ptr<span class="op">&lt;</span>Toy<span class="op">&gt;</span> t <span class="op">=</span> make_unique<span class="op">&lt;</span>Toy<span class="op">&gt;(</span>text<span class="op">);</span>    <span class="co">// the owner</span></span>
+<span id="cb46-5"><a href=""></a>    <span class="cf">if</span> <span class="op">(</span>text<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;</span> <span class="dv">5</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb46-6"><a href=""></a>        <span class="cf">throw</span> runtime_error<span class="op">(</span><span class="st">"text too long"</span><span class="op">);</span></span>
+<span id="cb46-7"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb46-8"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Processed: "</span> <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb46-9"><a href=""></a><span class="op">}</span>                                                  <span class="co">// no delete needed</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><code>unique_ptr</code>’s destructor deletes the Toy, even when the function throws.</li>
 </ul>
@@ -2355,17 +2386,17 @@ SHA-256 Hash of 'Semper Fi'
 </section>
 <section id="copying-polymorphic-objects-with-clone-more-examples" class="slide level2">
 <h2>Copying Polymorphic Objects with clone(): More Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb46-1"><a href=""></a>HashList<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><span class="at">const</span> HashList<span class="op">&amp;</span> other<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb46-2"><a href=""></a>    <span class="cf">if</span> <span class="op">(</span><span class="kw">this</span> <span class="op">!=</span> <span class="op">&amp;</span>other<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb46-3"><a href=""></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">;</span> i<span class="op">++)</span> <span class="kw">delete</span> items<span class="op">[</span>i<span class="op">];</span></span>
-<span id="cb46-4"><a href=""></a>        <span class="kw">delete</span><span class="op">[]</span> items<span class="op">;</span></span>
-<span id="cb46-5"><a href=""></a>        size <span class="op">=</span> other<span class="op">.</span>size<span class="op">;</span></span>
-<span id="cb46-6"><a href=""></a>        capacity <span class="op">=</span> other<span class="op">.</span>capacity<span class="op">;</span></span>
-<span id="cb46-7"><a href=""></a>        items <span class="op">=</span> <span class="kw">new</span> Hash<span class="op">*[</span>capacity<span class="op">];</span></span>
-<span id="cb46-8"><a href=""></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">;</span> i<span class="op">++)</span> items<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> other<span class="op">.</span>items<span class="op">[</span>i<span class="op">]-&gt;</span>clone<span class="op">();</span></span>
-<span id="cb46-9"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb46-10"><a href=""></a>    <span class="cf">return</span> <span class="op">*</span><span class="kw">this</span><span class="op">;</span></span>
-<span id="cb46-11"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb47-1"><a href=""></a>HashList<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><span class="at">const</span> HashList<span class="op">&amp;</span> other<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb47-2"><a href=""></a>    <span class="cf">if</span> <span class="op">(</span><span class="kw">this</span> <span class="op">!=</span> <span class="op">&amp;</span>other<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb47-3"><a href=""></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">;</span> i<span class="op">++)</span> <span class="kw">delete</span> items<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb47-4"><a href=""></a>        <span class="kw">delete</span><span class="op">[]</span> items<span class="op">;</span></span>
+<span id="cb47-5"><a href=""></a>        size <span class="op">=</span> other<span class="op">.</span>size<span class="op">;</span></span>
+<span id="cb47-6"><a href=""></a>        capacity <span class="op">=</span> other<span class="op">.</span>capacity<span class="op">;</span></span>
+<span id="cb47-7"><a href=""></a>        items <span class="op">=</span> <span class="kw">new</span> Hash<span class="op">*[</span>capacity<span class="op">];</span></span>
+<span id="cb47-8"><a href=""></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">;</span> i<span class="op">++)</span> items<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> other<span class="op">.</span>items<span class="op">[</span>i<span class="op">]-&gt;</span>clone<span class="op">();</span></span>
+<span id="cb47-9"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb47-10"><a href=""></a>    <span class="cf">return</span> <span class="op">*</span><span class="kw">this</span><span class="op">;</span></span>
+<span id="cb47-11"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Copy assignment: clean up what this list holds, then clone the other list’s objects.</li>
 </ul>

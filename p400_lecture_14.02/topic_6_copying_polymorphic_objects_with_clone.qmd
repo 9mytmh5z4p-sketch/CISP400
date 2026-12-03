@@ -6,13 +6,51 @@
 
 ## Big Idea {.smaller}
 
+:::: {.columns}
+
+::: {.column width="40%"}
+::: {style="font-size: 90%;"}
 - Copying a Toy is easy. Copying whatever a `Hash*` points at is not: you don't know its type.
-- Tuesday's HashList refused to be copied: `HashList(const HashList&) = delete;` Why?
+- Tuesday's HashList **REFUSED** to be copied.
+- Why?
+:::
+:::
+
+::: {.column width="60%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+// 14.01's HashList, trimmed
+
+class HashList {
+private:
+    Hash** items;       // array of Hash pointers
+    int size;           // how many are in use
+    int capacity;       // how many fit
+
+public:
+    HashList(const HashList&) = delete;          // no copies!
+    HashList& operator=(const HashList&) = delete;
+
+    ~HashList() {
+        for (int i = 0; i < size; i++) {
+            delete items[i];       // the list owns every object
+        }
+        delete[] items;            // then the array
+    }
+
+    void add(Hash* h);             // a.add(new Toy("Hello World"));
+    void displayAll();
+};
+~~~
+:::
+:::
+
+::::
 
 ::: notes
 Slides 46–52
 
-14.01's HashList deleted its copy constructor and promised this topic. First, what happens without the = delete.
+14.01's HashList deleted its copy constructor and promised this topic. Point at the two = delete lines, then at the destructor: the list deletes every object it holds. Keep that destructor in mind; it is what goes wrong on the next slide. Full class: cpp/hash_list.h.
 :::
 
 <!-- Slide 46 -->

@@ -44,7 +44,7 @@ Slide Number,Topic,Subject,Title,Category,Filename
 43,Topic 5x: Coding Lab,Coding Lab,Part 2: What Can Go Wrong,Enumerate,
 44,Topic 5x: Coding Lab,Coding Lab,Part 2: What Happened,Trace,
 45,Topic 6: Copying Polymorphic Objects with clone(),,Copying Polymorphic Objects with clone(),Section Divider,
-46,Topic 6: Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(),Big Idea,Motivating Question,
+46,Topic 6: Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(),Big Idea,Motivating Question,hash_list.h
 47,Topic 6: Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(),Why HashList Refused,Predict,double_free.cpp
 48,Topic 6: Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(),Copy Each Object… How?,Error Example,cast_chain.cpp; copy_one.cpp
 49,Topic 6: Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(),clone() Anatomy,Anatomy,
