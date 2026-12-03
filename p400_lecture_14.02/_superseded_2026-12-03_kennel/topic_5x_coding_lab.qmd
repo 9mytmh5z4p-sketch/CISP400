@@ -1,0 +1,164 @@
+<!-- Topic 5x: Coding Lab -->
+<!-- Slides 40–44 -->
+
+# Coding Lab
+<!-- Slide 39 -->
+
+## Part 1: Build It
+
+1. Write `AgeError`, a public child of `runtime_error` that passes its message up.
+2. Write `checkAge(int age)`: throw `AgeError` if the age is negative, and `out_of_range` if it's over 50.
+3. Write a `Pet` class whose constructor and destructor each print a line.
+4. In `main`, loop over the ages {3, −1, 99}. Inside a `try`, build a Pet, then call `checkAge()`. Catch `AgeError` first, then `exception`.
+
+::: notes
+Slides 40–44
+
+About 10 minutes. Every piece comes from today: a custom exception (Topic 3), catch order (Topic 4), and a local object cleaned up by unwinding (Topic 5). The Pet makes unwinding visible.
+:::
+
+<!-- Slide 40 -->
+
+---
+
+## Part 1: Check Your Work
+
+- Age 3 prints `Age OK`, and the Pet is destroyed normally.
+- Age −1 lands in the `AgeError` catch. Age 99 lands in the `exception` catch.
+- Every `Pet built:` line has a matching `~Pet:` line, before the catch message.
+- Each catch takes a `const` reference.
+
+::: notes
+Walk the room. If ~Pet prints after the catch message, the Pet was built outside the try.
+:::
+
+<!-- Slide 41 -->
+
+---
+
+## Part 1: One Possible Answer
+
+:::: {.columns}
+
+::: {.column width="60%"}
+::: {style="font-size: 45%;"}
+~~~cpp
+class AgeError : public runtime_error {
+public:
+    AgeError(const string& msg) : runtime_error(msg) { }
+};
+
+class Pet {
+private:
+    string name;
+public:
+    Pet(const string& n) : name(n) { cout << "Pet built: " << name << endl; }
+    ~Pet() { cout << "~Pet: " << name << endl; }
+};
+
+void checkAge(int age) {
+    if (age < 0) {
+        throw AgeError("age can't be negative: " + to_string(age));
+    }
+    if (age > 50) {
+        throw out_of_range("no pet lives to " + to_string(age));
+    }
+    cout << "Age OK: " << age << endl;
+}
+
+int main() {
+    int ages[3] = {3, -1, 99};
+
+    for (int age : ages) {
+        try {
+            Pet p("Rex");
+            checkAge(age);
+        }
+        catch (const AgeError& e) {
+            cout << "Age problem: " << e.what() << endl;
+        }
+        catch (const exception& e) {
+            cout << "Something else: " << e.what() << endl;
+        }
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="40%"}
+::: {.fragment}
+::: {style="font-size: 55%;"}
+~~~
+Pet built: Rex
+Age OK: 3
+~Pet: Rex
+Pet built: Rex
+~Pet: Rex
+Age problem: age can't be negative: -1
+Pet built: Rex
+~Pet: Rex
+Something else: no pet lives to 99
+~~~
+:::
+:::
+:::
+
+::::
+
+::: notes
+Show this after students have tried their own. Students without a working program use this one for Part 2. Note ~Pet: Rex before each catch message: unwinding destroys the Pet on the way to the catch.
+
+Full program: cpp/lab_solution.cpp
+:::
+
+<!-- Slide 42 -->
+
+---
+
+## Part 2: What Can Go Wrong
+
+::: {style="font-size: 75%;"}
+One change at a time. Predict, compile and run, then put it back.
+
+| # | Change |
+|:-:|---|
+| 1 | Catch `exception` by value: `catch (exception e)` |
+| 2 | Swap the two catches |
+| 3 | Remove `public` from `class AgeError : public runtime_error` |
+| 4 | Remove the `try` and both catches |
+| 5 | Throw a pointer: `throw new AgeError(...)` |
+| 6 | Make `~Pet()` throw a `runtime_error` |
+:::
+
+::: notes
+About 15 minutes. Run these as a demonstration, or let students try them in pairs. Have them write each prediction first: compile error, wrong output, or crash.
+
+Every broken version is in cpp/lab_breaks/, and the answer sheet is assets/exceptions_lab_instructor.md.
+:::
+
+<!-- Slide 43 -->
+
+---
+
+## Part 2: What Happened
+
+::: {style="font-size: 60%;"}
+| # | Change | Result | Why |
+|:-:|---|---|---|
+| 1 | Catch by value | Age 99 prints `Something else: std::exception` | Slicing: the copy is just the `exception` part |
+| 2 | Catches swapped | Age −1 prints `Something else`; g++ warns | The first catch that fits wins |
+| 3 | No `public` | Compile error: `what()` is `inaccessible` | Private inheritance hides `runtime_error` from `main` |
+| 4 | No `try` | `terminate called after throwing an instance of 'AgeError'` | Nothing catches it, so the program ends |
+| 5 | Throw a pointer | `terminate called after throwing an instance of 'AgeError*'` | An `AgeError*` is not an `AgeError`; no catch fits |
+| 6 | `~Pet()` throws | `terminate` on the FIRST Pet, even age 3 | Destructors are `noexcept`; throwing ends the program |
+:::
+
+::: notes
+Two silent bugs (1 and 2), one compile error (3), and three crashes (4, 5, and 6). The silent ones are the dangerous ones: the program runs and prints the wrong thing. g++ warns about both of them; -Wall catches 1, and 2 is warned even without it.
+
+Change 6 surprises students: it terminates even when no other exception is in flight, because a destructor is noexcept by default, and throwing out of a noexcept function always calls terminate. g++ warns: 'throw' will always call 'terminate'.
+:::
+
+<!-- Slide 44 -->

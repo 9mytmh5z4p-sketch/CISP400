@@ -1,0 +1,113 @@
+<!-- Topic 1: Exception Review -->
+<!-- Slides 5–8 -->
+
+# Exception Review
+<!-- Slide 4 -->
+
+## Big Idea {.smaller}
+
+- A function that can't do its job shouldn't pretend it did.
+- Three weeks ago, a Roster refused −5 seats.
+
+::: notes
+Slides 5–8
+
+A quick review of 11.01's Exception Basics before the new material. Keep it to a few minutes.
+:::
+
+<!-- Slide 5 -->
+
+---
+
+## Predict It
+
+::: {style="font-size: 55%;"}
+~~~cpp
+class Hash {
+protected:
+    string plainText;
+public:
+    Hash(const string& str) {
+        if (str.empty()) {
+            throw runtime_error("nothing to hash");    // throw: refuse
+        }
+        plainText = str;
+    }
+    virtual ~Hash() = default;
+    virtual void Display() = 0;
+};
+
+class Toy : public Hash {
+public:
+    Toy(const string& s) : Hash(s) { cout << "Toy built: " << plainText << endl; }
+    ~Toy() { cout << "~Toy: " << plainText << endl; }
+    void Display() override { cout << "Toy Hash of '" << plainText << "'" << endl; }
+};
+
+int main() {
+    try {                                              // try: watch this block
+        Toy a("Hello");
+        Toy b("");                                     // throws
+        cout << "Both built" << endl;
+    }
+    catch (const runtime_error& e) {                   // catch: handle it
+        cout << "Caught: " << e.what() << endl;
+    }
+    return 0;
+}
+~~~
+:::
+
+::: notes
+Give students a minute to write the complete output. One program, four things to remember from 11.01.
+
+Full program: cpp/review_predict.cpp
+:::
+
+<!-- Slide 6 -->
+
+---
+
+## What Happened
+
+:::: {.columns}
+
+::: {.column width="45%"}
+::: {style="font-size: 65%;"}
+~~~
+Toy built: Hello
+~Toy: Hello
+Caught: nothing to hash
+~~~
+:::
+:::
+
+::: {.column width="55%"}
+::: {style="font-size: 85%;"}
+- `Both built` never printed: the code after a `throw` is skipped.
+- `~Toy: Hello` printed: unwinding destroys `a` on the way to the `catch`.
+- No `Toy built:` for `b`: a constructor that throws never builds its object.
+- The `catch` takes a `const runtime_error&`: catch by `const` reference.
+:::
+:::
+
+::::
+
+::: notes
+If anyone predicted ~Toy for b: b's Hash part threw before b existed, so there is nothing to destroy. a was finished, so unwinding destroys it.
+:::
+
+<!-- Slide 7 -->
+
+---
+
+## The Question
+
+- We keep writing `catch (const runtime_error& e)`. What *is* `runtime_error`?
+- And what does it have in common with Tuesday's `bad_cast`?
+
+::: notes
+Let students guess. Both are classes, and both come from the same standard library family. That is the next topic.
+:::
+
+<!-- Slide 8 -->

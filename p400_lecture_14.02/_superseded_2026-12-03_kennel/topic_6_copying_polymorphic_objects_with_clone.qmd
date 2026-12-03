@@ -1,0 +1,239 @@
+<!-- Topic 6: Copying Polymorphic Objects with clone() -->
+<!-- Slides 46–52 -->
+
+# Copying Polymorphic Objects with clone()
+<!-- Slide 45 -->
+
+## Big Idea {.smaller}
+
+- Copying a Toy is easy. Copying whatever a `Hash*` points at is not: you don't know its type.
+- Tuesday's HashList refused to be copied: `HashList(const HashList&) = delete;` Why?
+
+::: notes
+Slides 46–52
+
+14.01's HashList deleted its copy constructor and promised this topic. First, what happens without the = delete.
+:::
+
+<!-- Slide 46 -->
+
+---
+
+## Why HashList Refused
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+// HashList without = delete: the compiler writes the copy
+
+int main() {
+    HashList a(2);
+    a.add(new Toy("Hello World"));
+    {
+        HashList b = a;                   // copies the pointers
+    }                                     // b deletes the Toy
+    cout << "back in main" << endl;
+    return 0;                             // a deletes it again
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+~Toy: Hello World
+back in main
+Segmentation fault
+~~~
+:::
+
+- Two lists, one Toy. `b` deleted it, then `a` tried to delete it again.
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict. The compiler's copy constructor copies each member: size, capacity, and the pointer items. Copying a pointer copies the address, not the array it points at, so both lists share one array and one Toy. When b goes out of scope its destructor deletes the Toy and the array; at the end of main, a deletes them again. Tested with g++ 11: a segmentation fault. It is undefined behavior; other systems report a double free.
+
+Full program: cpp/double_free.cpp with cpp/hash_list_nodelete.h
+:::
+
+<!-- Slide 47 -->
+
+---
+
+## Copy Each Object… How?
+
+:::: {.columns}
+
+::: {.column width="45%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+Hash* h = new Toy("Hello World");
+Hash* copy = new Hash(*h);    // error
+~~~
+:::
+
+::: {style="font-size: 65%;"}
+- g++: `invalid new-expression of abstract class type 'Hash'`
+- Not abstract? Then it would slice, as in 13.02.
+:::
+:::
+
+::: {.column width="55%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+Hash* copyHash(Hash* h) {
+    if (Toy* t = dynamic_cast<Toy*>(h)) {
+        return new Toy(*t);
+    }
+    else if (SHA256* s = dynamic_cast<SHA256*>(h)) {
+        return new SHA256(*s);
+    }
+    return nullptr;     // a new class lands here
+}
+~~~
+:::
+
+::: {style="font-size: 65%;"}
+- Works today. Add SHA3, forget this function, and SHA3 copies come back as `nullptr`.
+:::
+:::
+
+::::
+
+::: notes
+Two wrong answers. On the left, the compiler can only copy the type it sees, Hash, and Hash is abstract. On the right, the dynamic_cast chain from Topic 5 of 14.01, used to find the type: it works, but every new class means editing this function, and nothing reminds you to.
+
+Full programs: cpp/copy_one.cpp and cpp/cast_chain.cpp
+:::
+
+<!-- Slide 48 -->
+
+---
+
+## clone() Anatomy
+
+~~~cpp
+class Hash {
+    ...
+    virtual Hash* clone() const = 0;          // every child copies itself
+};
+
+class Toy : public Hash {
+    ...
+    Hash* clone() const override { return new Toy(*this); }
+};
+~~~
+
+| Part | Meaning |
+|---|---|
+| `virtual ... = 0` | Every child MUST say how to copy itself |
+| `new Toy(*this)` | Toy knows it's a Toy, so it uses Toy's copy constructor |
+| `Hash*` | The caller gets a `Hash*`, and owns the new object |
+
+::: notes
+This is called the virtual copy constructor idiom. A constructor can't be virtual, so a virtual function does the job: through a Hash*, the call runs the real object's clone(), which knows its own type.
+
+Toy's clone() may return Toy* instead of Hash*; C++ allows a narrower return type for an override, called a covariant return type. Returning Hash* everywhere is simpler.
+:::
+
+<!-- Slide 49 -->
+
+---
+
+## Copy the List
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+HashList(const HashList& other) {                // copy: clone each object
+    size = other.size;
+    capacity = other.capacity;
+    items = new Hash*[capacity];
+    for (int i = 0; i < size; i++) {
+        items[i] = other.items[i]->clone();
+    }
+}
+
+int main() {
+    HashList a(2);
+    a.add(new Toy("Hello World"));
+    a.add(new SHA256("Semper Fi"));
+    {
+        HashList b = a;                   // each object clones itself
+        b.displayAll();
+    }                                     // b deletes its copies
+    cout << "back in main" << endl;
+    a.displayAll();
+    return 0;                             // a deletes the originals
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 55%;"}
+~~~
+Toy Hash of 'Hello World'
+SHA-256 Hash of 'Semper Fi'
+~Toy: Hello World
+~SHA256: Semper Fi
+back in main
+Toy Hash of 'Hello World'
+SHA-256 Hash of 'Semper Fi'
+~Toy: Hello World
+~SHA256: Semper Fi
+~~~
+:::
+
+- Two lists, two sets of objects. Each object is deleted once.
+:::
+:::
+
+::::
+
+::: notes
+b gets its own array and its own copies, so b's destructor deletes only b's objects and a is untouched. The copy assignment operator stays = delete here; writing it is a practice problem.
+
+Full program: cpp/clone_list.cpp with cpp/hash_list_clone.h
+:::
+
+<!-- Slide 50 -->
+
+---
+
+## clone() Algorithm
+
+- In the BASE class: `virtual Base* clone() const = 0;`
+- In EVERY child: `Base* clone() const override { return new Child(*this); }`
+- To copy through a base pointer, call `clone()`, never `new Base(*p)`.
+- The caller owns the clone. Hand it to an owner, or `delete` it.
+
+::: notes
+The last step is the one students forget: clone() calls new, so every clone is a new object someone must delete. In the list, the new list's destructor does it.
+:::
+
+<!-- Slide 51 -->
+
+---
+
+## Point
+
+- Only the object knows its own type, so only the object can copy itself correctly.
+
+**Bottom Line: When you can't know the type, let the object copy itself.**
+
+::: notes
+
+:::
+
+<!-- Slide 52 -->

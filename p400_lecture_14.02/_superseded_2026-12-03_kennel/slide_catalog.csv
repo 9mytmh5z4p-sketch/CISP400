@@ -1,0 +1,86 @@
+Slide Number,Topic,Subject,Title,Category,Filename
+1,Course Framing,,CISP 400 Object-Oriented Programming,Section Divider,
+2,Course Framing,,Last Time,Progression Map,
+3,Course Framing,,Today's Agenda,Agenda,
+4,Topic 1: Exception Review,,Exception Review,Section Divider,
+5,Topic 1: Exception Review,Exception Review,Big Idea,Motivating Question,
+6,Topic 1: Exception Review,Exception Review,Predict It,Predict,review_predict.cpp
+7,Topic 1: Exception Review,Exception Review,What Happened,Trace,
+8,Topic 1: Exception Review,Exception Review,The Question,Motivating Question,
+9,Topic 2: Exception Hierarchies,,Exception Hierarchies,Section Divider,
+10,Topic 2: Exception Hierarchies,Exception Hierarchies,Big Idea,Motivating Question,
+11,Topic 2: Exception Hierarchies,Exception Hierarchies,The std::exception Family,Model,
+12,Topic 2: Exception Hierarchies,Exception Hierarchies,One Catch for the Family,Predict,family_catch.cpp
+13,Topic 2: Exception Hierarchies,Exception Hierarchies,Catch by Value?,Predict,catch_by_value.cpp
+14,Topic 2: Exception Hierarchies,Exception Hierarchies,Why? what() Is Virtual,Trace,
+15,Topic 2: Exception Hierarchies,Exception Hierarchies,Point,Summary,
+16,Topic 3: Custom Exception Classes,,Custom Exception Classes,Section Divider,
+17,Topic 3: Custom Exception Classes,Custom Exception Classes,Big Idea,Motivating Question,
+18,Topic 3: Custom Exception Classes,Custom Exception Classes,Telling Errors Apart,Error Example,string_compare.cpp; string_compare_reworded.cpp
+19,Topic 3: Custom Exception Classes,Custom Exception Classes,Custom Exception Anatomy,Anatomy,
+20,Topic 3: Custom Exception Classes,Custom Exception Classes,"Throw It, Catch It",Code Block w/output,hash_error.cpp
+21,Topic 3: Custom Exception Classes,Custom Exception Classes,Carry More Than a Message,Code Block w/output,hash_error_algorithm.cpp
+22,Topic 3: Custom Exception Classes,Custom Exception Classes,Your Own Family,Model,hash_family.cpp
+23,Topic 3: Custom Exception Classes,Custom Exception Classes,Custom Exception Algorithm,Process Pattern,
+24,Topic 3: Custom Exception Classes,Custom Exception Classes,Point,Summary,
+25,Topic 4: Catch Order,,Catch Order,Section Divider,
+26,Topic 4: Catch Order,Catch Order,Big Idea,Motivating Question,
+27,Topic 4: Catch Order,Catch Order,Predict the Winner,Predict,catch_order_wrong.cpp
+28,Topic 4: Catch Order,Catch Order,Fixed,Before/After,catch_order_fixed.cpp
+29,Topic 4: Catch Order,Catch Order,Clean Up and Pass It On,Code Block w/output,cleanup_rethrow.cpp
+30,Topic 4: Catch Order,Catch Order,Point,Summary,
+31,Topic 5: Exception Safety,,Exception Safety,Section Divider,
+32,Topic 5: Exception Safety,Exception Safety,Big Idea,Motivating Question,
+33,Topic 5: Exception Safety,Exception Safety,The Leak,Predict,leak.cpp
+34,Topic 5: Exception Safety,Exception Safety,Let a Destructor Do It,Before/After,raii.cpp
+35,Topic 5: Exception Safety,Exception Safety,When You Need new: Let an Owner Hold It,Code Block w/output,list_owner.cpp
+36,Topic 5: Exception Safety,Exception Safety,A Destructor That Throws,Predict,throwing_dtor.cpp
+37,Topic 5: Exception Safety,Exception Safety,Exception Safety Algorithm,Process Pattern,
+38,Topic 5: Exception Safety,Exception Safety,Point,Summary,
+39,Topic 5x: Coding Lab,,Coding Lab,Section Divider,
+40,Topic 5x: Coding Lab,Coding Lab,Part 1: Build It,Transfer,
+41,Topic 5x: Coding Lab,Coding Lab,Part 1: Check Your Work,Checklist,
+42,Topic 5x: Coding Lab,Coding Lab,Part 1: One Possible Answer,Complete Example,lab_solution.cpp
+43,Topic 5x: Coding Lab,Coding Lab,Part 2: What Can Go Wrong,Enumerate,
+44,Topic 5x: Coding Lab,Coding Lab,Part 2: What Happened,Trace,
+45,Topic 6: Copying Polymorphic Objects with clone(),,Copying Polymorphic Objects with clone(),Section Divider,
+46,Topic 6: Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(),Big Idea,Motivating Question,
+47,Topic 6: Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(),Why HashList Refused,Predict,double_free.cpp
+48,Topic 6: Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(),Copy Each Object… How?,Error Example,cast_chain.cpp; copy_one.cpp
+49,Topic 6: Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(),clone() Anatomy,Anatomy,
+50,Topic 6: Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(),Copy the List,Code Block w/output,clone_list.cpp
+51,Topic 6: Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(),clone() Algorithm,Process Pattern,
+52,Topic 6: Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(),Point,Summary,
+53,Course Wrap-Up,,Key Takeaways,Summary,
+54,Course Wrap-Up,,Next Time,Text,
+55,Appendix,,Appendix,Section Divider,
+56,Appendix,Exception Hierarchies,Exception Hierarchies: Good Practices,Appendix - Good Practices,
+57,Appendix,Exception Hierarchies,Exception Hierarchies: Common Mistakes,Appendix - Common Mistakes,
+58,Appendix,Exception Hierarchies,Exception Hierarchies: More Examples,Appendix - More Examples,
+59,Appendix,Exception Hierarchies,Exception Hierarchies: Practice Problems,Appendix - Practice,
+60,Appendix,Exception Hierarchies,Exception Hierarchies: AI Search Terms,Appendix - AI Search Terms,
+61,Appendix,Exception Hierarchies,Exception Hierarchies: Questions for Reflection,Appendix - Reflection,
+62,Appendix,Custom Exception Classes,Custom Exception Classes: Good Practices,Appendix - Good Practices,
+63,Appendix,Custom Exception Classes,Custom Exception Classes: Common Mistakes,Appendix - Common Mistakes,
+64,Appendix,Custom Exception Classes,Custom Exception Classes: More Examples,Appendix - More Examples,
+65,Appendix,Custom Exception Classes,Custom Exception Classes: Practice Problems,Appendix - Practice,
+66,Appendix,Custom Exception Classes,Custom Exception Classes: AI Search Terms,Appendix - AI Search Terms,
+67,Appendix,Custom Exception Classes,Custom Exception Classes: Questions for Reflection,Appendix - Reflection,
+68,Appendix,Catch Order,Catch Order: Good Practices,Appendix - Good Practices,
+69,Appendix,Catch Order,Catch Order: Common Mistakes,Appendix - Common Mistakes,
+70,Appendix,Catch Order,Catch Order: More Examples,Appendix - More Examples,
+71,Appendix,Catch Order,Catch Order: Practice Problems,Appendix - Practice,
+72,Appendix,Catch Order,Catch Order: AI Search Terms,Appendix - AI Search Terms,
+73,Appendix,Catch Order,Catch Order: Questions for Reflection,Appendix - Reflection,
+74,Appendix,Exception Safety,Exception Safety: Good Practices,Appendix - Good Practices,
+75,Appendix,Exception Safety,Exception Safety: Common Mistakes,Appendix - Common Mistakes,
+76,Appendix,Exception Safety,Exception Safety: More Examples,Appendix - More Examples,
+77,Appendix,Exception Safety,Exception Safety: Practice Problems,Appendix - Practice,
+78,Appendix,Exception Safety,Exception Safety: AI Search Terms,Appendix - AI Search Terms,
+79,Appendix,Exception Safety,Exception Safety: Questions for Reflection,Appendix - Reflection,
+80,Appendix,Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(): Good Practices,Appendix - Good Practices,
+81,Appendix,Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(): Common Mistakes,Appendix - Common Mistakes,
+82,Appendix,Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(): More Examples,Appendix - More Examples,
+83,Appendix,Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(): Practice Problems,Appendix - Practice,
+84,Appendix,Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(): AI Search Terms,Appendix - AI Search Terms,
+85,Appendix,Copying Polymorphic Objects with clone(),Copying Polymorphic Objects with clone(): Questions for Reflection,Appendix - Reflection,

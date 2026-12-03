@@ -1,0 +1,181 @@
+<!-- Topic 0x: Kennel Warm-Up -->
+<!-- Slides 5–8 -->
+
+# Warm-Up: The Kennel
+<!-- Slide 4 -->
+
+## The Kennel {.smaller}
+
+::: {style="font-size: 60%;"}
+~~~cpp
+class Sign {
+private:
+    string text;
+
+public:
+    Sign(const string& t) : text(t) {
+        cout << "  Sign \"" << text << "\" built" << endl;
+    }
+    ~Sign() { cout << "  Sign \"" << text << "\" destroyed" << endl; }
+};
+
+class Kennel {
+private:
+    Sign sign;          // composition: built first, destroyed last
+    int runs;
+
+public:
+    Kennel(const string& name, int capacity) : sign(name) {
+        if (capacity <= 0) {
+            // A constructor cannot return an error code, so it throws
+            throw runtime_error("capacity must be positive");
+        }
+        runs = capacity;
+        cout << "  Kennel built with " << runs << " runs" << endl;
+    }
+    ~Kennel() { cout << "  Kennel destroyed" << endl; }
+};
+~~~
+:::
+
+::: notes
+Slides 5–8
+
+A warm-up review of 11.01's Exception Basics. Put this slide and the next one up as students arrive, and have them write the complete output on paper. Allow about 5 minutes, then reveal it one test at a time.
+
+Every constructor and destructor prints, so students can see exactly what gets built and what gets cleaned up.
+
+Full program: cpp/kennel_review.cpp
+:::
+
+<!-- Slide 5 -->
+
+---
+
+## Predict the Output {.smaller}
+
+::: {style="font-size: 60%;"}
+~~~cpp
+int main() {
+    cout << "Test 1: a good kennel" << endl;
+    try {
+        Kennel happy("Happy Tails", 12);
+        cout << "  Open for business" << endl;
+    } catch (const runtime_error& e) {
+        cout << "  Error: " << e.what() << endl;
+    }
+
+    cout << "\nTest 2: a kennel with no runs" << endl;
+    try {
+        Kennel empty("Empty Nest", 0);
+        cout << "  Open for business" << endl;
+    } catch (const runtime_error& e) {
+        cout << "  Error: " << e.what() << endl;
+    }
+
+    cout << "\nTest 3: throw from inside a function" << endl;
+    try {
+        openForBusiness(-3);
+        cout << "  Back in main" << endl;
+    } catch (const runtime_error& e) {
+        cout << "  Error: " << e.what() << endl;
+    }
+
+    cout << "\nProgram continues" << endl;
+    return 0;
+}
+
+void openForBusiness(int capacity) {
+    Sign banner("Grand Opening");   // local object
+    Kennel k("Paws Inn", capacity);
+    cout << "  Ribbon cut" << endl;
+}
+~~~
+:::
+
+::: notes
+The comments that mark skipped lines in cpp/kennel_review.cpp are removed here so the slide doesn't give the answer away.
+
+The most common wrong guess: "Kennel destroyed" in Test 2.
+:::
+
+<!-- Slide 6 -->
+
+---
+
+## Tests 1 and 2
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 60%;"}
+~~~
+Test 1: a good kennel
+  Sign "Happy Tails" built
+  Kennel built with 12 runs
+  Open for business
+  Kennel destroyed
+  Sign "Happy Tails" destroyed
+
+Test 2: a kennel with no runs
+  Sign "Empty Nest" built
+  Sign "Empty Nest" destroyed
+  Error: capacity must be positive
+~~~
+:::
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 75%;"}
+- **Test 1:** no throw. At the `}`, destruction runs in reverse: the Kennel first, then its Sign.
+- **Test 2:** the constructor throws, so `Open for business` is skipped.
+- The finished Sign member is destroyed.
+- `~Kennel` **NEVER** runs: the Kennel was never finished, so there's nothing to destroy.
+:::
+:::
+
+::::
+
+::: notes
+Members are built before the constructor body runs. When the body throws, every member that finished is destroyed, but the object's own destructor does not run. That is why member objects clean up for free and a raw new in a constructor leaks (11.01).
+:::
+
+<!-- Slide 7 -->
+
+---
+
+## Test 3
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 60%;"}
+~~~
+Test 3: throw from inside a function
+  Sign "Grand Opening" built
+  Sign "Paws Inn" built
+  Sign "Paws Inn" destroyed
+  Sign "Grand Opening" destroyed
+  Error: capacity must be positive
+
+Program continues
+~~~
+:::
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 75%;"}
+- The throw happens inside `openForBusiness`, and the nearest `catch` is in `main`.
+- **Stack unwinding:** on the way out, every finished local object is destroyed, newest first.
+- `Ribbon cut` and `Back in main` are skipped.
+- After the `catch`, the program keeps going.
+:::
+:::
+
+::::
+
+::: notes
+Order: the half-built Kennel's Sign goes first because it is newest, then banner. Then the catch in main runs, and the program recovers instead of crashing.
+:::
+
+<!-- Slide 8 -->

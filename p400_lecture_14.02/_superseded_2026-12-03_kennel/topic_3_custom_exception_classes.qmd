@@ -1,0 +1,321 @@
+<!-- Topic 3: Custom Exception Classes -->
+<!-- Slides 17–24 -->
+
+# Custom Exception Classes
+<!-- Slide 16 -->
+
+## Big Idea {.smaller}
+
+- `runtime_error("nothing to hash")` works, but every Hash problem looks like every other `runtime_error`.
+- Can a Hash problem be its own type?
+
+::: notes
+Slides 17–24
+
+Homework 6 Task 7 asks students to create and handle exceptions. This is the topic they will build that from.
+:::
+
+<!-- Slide 17 -->
+
+---
+
+## Telling Errors Apart
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+void makeHash(const string& text) {
+    if (text.empty()) {
+        throw runtime_error("nothing to hash");
+    }
+    cout << "Hashed: " << text << endl;
+}
+
+int main() {
+    try {
+        makeHash("");
+    }
+    catch (const runtime_error& e) {
+        if (string(e.what()) == "nothing to hash") {
+            cout << "Hash problem: " << e.what() << endl;
+        } else {
+            cout << "Some other problem: " << e.what() << endl;
+        }
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Hash problem: nothing to hash
+~~~
+:::
+:::
+
+::: {.fragment}
+- Now someone improves the message to `"no text to hash"`.
+
+::: {style="font-size: 60%;"}
+~~~
+Some other problem: no text to hash
+~~~
+:::
+
+- No error. No warning. The check just stopped matching.
+:::
+:::
+
+::::
+
+::: notes
+The only way to recognize a Hash problem here is to compare its message, and messages change. Rewording one string silently broke the error handling.
+
+Full programs: cpp/string_compare.cpp and cpp/string_compare_reworded.cpp
+:::
+
+<!-- Slide 18 -->
+
+---
+
+## Custom Exception Anatomy
+
+~~~cpp
+class HashError : public runtime_error {
+public:
+    HashError(const string& msg) : runtime_error(msg) { }
+};
+~~~
+
+| Part | Meaning |
+|---|---|
+| `HashError` | Your own exception type |
+| `: public runtime_error` | The parent. Pick `runtime_error` or `logic_error` |
+| `: runtime_error(msg)` | Pass the message up, as in 11.02 |
+| `what()` | Inherited. Nothing else to write |
+
+::: notes
+That is the whole class. The constructor passes the message to runtime_error's constructor, and runtime_error's what() returns it.
+
+Some textbooks override what() instead of passing a message up. That works too, but the override must be const and noexcept, as Topic 2's slide showed; Topic 5 explains noexcept.
+:::
+
+<!-- Slide 19 -->
+
+---
+
+## Throw It, Catch It
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+void makeHash(const string& text) {
+    if (text.empty()) {
+        throw HashError("no text to hash");
+    }
+    cout << "Hashed: " << text << endl;
+}
+
+int main() {
+    try {
+        makeHash("Hello World");
+        makeHash("");
+    }
+    catch (const HashError& e) {
+        cout << "Hash problem: " << e.what() << endl;
+    }
+    catch (const runtime_error& e) {
+        cout << "Some other problem: " << e.what() << endl;
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Hashed: Hello World
+Hash problem: no text to hash
+~~~
+:::
+
+- The type decides, not the message. Reword it all you like.
+:::
+:::
+
+::::
+
+::: notes
+Each catch names a type. A HashError lands in the first catch; any other runtime_error falls through to the second. Topic 4 explains why the order of these two catches matters.
+
+Full program: cpp/hash_error.cpp
+:::
+
+<!-- Slide 20 -->
+
+---
+
+## Carry More Than a Message
+
+:::: {.columns}
+
+::: {.column width="62%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class HashError : public runtime_error {
+private:
+    string algo;
+public:
+    HashError(const string& msg, const string& algorithmName)
+        : runtime_error(msg), algo(algorithmName) { }
+    string algorithm() const { return algo; }
+};
+
+class Hash {
+    ...
+    Hash(const string& str, const string& algorithmName) {
+        if (str.empty()) {
+            throw HashError("no text to hash", algorithmName);
+        }
+        plainText = str;
+    }
+};
+
+class SHA256 : public Hash {
+public:
+    SHA256(const string& s) : Hash(s, "SHA-256") { }
+};
+
+try {
+    SHA256 sha("");
+}
+catch (const HashError& e) {
+    cout << e.algorithm() << " failed: " << e.what() << endl;
+}
+~~~
+:::
+:::
+
+::: {.column width="38%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+SHA-256 failed: no text to hash
+~~~
+:::
+
+- A string says what went wrong. A class can carry what you need to handle it.
+:::
+:::
+
+::::
+
+::: notes
+HashError is an ordinary class: it can have data members and getters. Here it records which algorithm failed, so the catch can report it, log it, or retry with a different one.
+
+Full program: cpp/hash_error_algorithm.cpp
+:::
+
+<!-- Slide 21 -->
+
+---
+
+## Your Own Family
+
+:::: {.columns}
+
+::: {.column width="62%"}
+::: {style="font-size: 50%;"}
+~~~cpp
+class HashError : public runtime_error {
+public:
+    HashError(const string& msg) : runtime_error(msg) { }
+};
+
+class EmptyTextError : public HashError {
+public:
+    EmptyTextError() : HashError("no text to hash") { }
+};
+
+class TooLongError : public HashError {
+public:
+    TooLongError(int length)
+        : HashError("text too long: " + to_string(length) + " characters") { }
+};
+
+for (string t : tests) {
+    try {
+        makeHash(t);
+    }
+    catch (const HashError& e) {             // catches both children
+        cout << "Hash problem: " << e.what() << endl;
+    }
+}
+~~~
+:::
+:::
+
+::: {.column width="38%"}
+::: {.fragment}
+::: {style="font-size: 55%;"}
+~~~
+Hashed: Semper Fi
+Hash problem: no text to hash
+Hash problem: text too long:
+54 characters
+~~~
+:::
+
+- One `catch (const HashError&)` handles the whole family.
+:::
+:::
+
+::::
+
+::: notes
+The tests are "Semper Fi", an empty string, and a 54-character sentence; makeHash throws EmptyTextError or TooLongError. Your own exceptions form a hierarchy under runtime_error, which is under exception: Topic 2 again, with your classes at the bottom.
+
+Full program: cpp/hash_family.cpp
+:::
+
+<!-- Slide 22 -->
+
+---
+
+## Custom Exception Algorithm
+
+- Pick the parent: a preventable bug? `logic_error`. Something outside your control? `runtime_error`.
+- Derive your class from it, and pass the message up in the constructor.
+- Add members only if the catch needs more than the message.
+- `throw YourError(...)` where the problem is found. `catch (const YourError& e)` where it can be handled.
+
+::: notes
+Homework 6 Task 7 in four steps. Most student exceptions are runtime_error children: bad input, a full collection, a missing record.
+:::
+
+<!-- Slide 23 -->
+
+---
+
+## Point
+
+- A custom exception is a type, so the catch can recognize it without reading its message.
+
+**Bottom Line: Derive from a standard exception, pass the message up, and throw your own type.**
+
+::: notes
+
+:::
+
+<!-- Slide 24 -->
