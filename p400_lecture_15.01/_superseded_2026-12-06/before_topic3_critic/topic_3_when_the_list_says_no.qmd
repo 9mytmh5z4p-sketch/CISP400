@@ -1,0 +1,249 @@
+<!-- Topic 3: When the List Says No -->
+<!-- Slides 23–29 -->
+
+# When the List Says No
+<!-- Slide 22 -->
+
+## Big Idea {.smaller}
+
+- A list that can't do its job shouldn't pretend it did.
+- And a template can't know what "error" looks like for every `T`. It can always **THROW**.
+
+::: notes
+Slides 23–29
+
+The first line is 14.02's Big Idea, word for word on purpose. Topic 1 left two holes in List: get with a bad index, and add past CAPACITY. Today we fill them.
+:::
+
+<!-- Slide 23 -->
+
+---
+
+## What Does get(99) Return?
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+List<double> generations;
+generations.add(21.5);
+generations.add(27.3);
+generations.add(34.8);
+
+cout << "Generation 1: "
+     << generations.get(1) << endl;
+cout << "Generation 99: "
+     << generations.get(99) << endl;  // no such item
+cout << "Still running" << endl;
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Generation 1: 27.3
+Generation 99: 1.39067e-309
+Still running
+~~~
+:::
+
+- A number from somewhere past the end of the array.
+- No error. No crash. A wrong answer the robot will happily use.
+:::
+:::
+
+::::
+
+::: notes
+Undefined behavior: get(99) reads memory that isn't part of the list. This is the g++ 11 result; another run or another compiler can print something else, or crash. The quiet version is the dangerous one.
+
+Full program: cpp/get_out_of_range.cpp
+:::
+
+<!-- Slide 24 -->
+
+---
+
+## One Too Many
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+List<int> fitness;
+for (int i = 0; i < 11; i++) {      // CAPACITY is 10
+    fitness.add(i * 10);
+}
+cout << "Added " << fitness.size()
+     << " scores" << endl;
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Added 101 scores
+~~~
+:::
+
+- **101?** The 11th score, 100, landed just past the array, right on top of `count`.
+- Then `count++` made it 101.
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict before revealing; most will guess 11 or a crash. In memory, count sits right after items[9], so items[10] = 100 overwrote it. That layout is what g++ 11 did here; it isn't guaranteed. The point: an unchecked add corrupts the list itself.
+
+Full program: cpp/add_too_many.cpp
+:::
+
+<!-- Slide 25 -->
+
+---
+
+## Return an Error Value?
+
+- `IntList`: return `-1` from `get(99)`? A fitness score could be `-1`.
+- `List<string>`: return `""`? Maybe the robot has a move named `""`.
+- `List<Toy>`: return... what?
+- **No!** The template doesn't know what `T` is, so it can't pick a value that means "error."
+
+::: notes
+This is the strongest argument for exceptions in the whole course: with a template there is literally no return value that works for every type. Throwing works for every T.
+:::
+
+<!-- Slide 26 -->
+
+---
+
+## Throw It
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 50%;"}
+~~~cpp
+class ListFull : public std::runtime_error {
+public:
+    ListFull() : std::runtime_error("list is full") { }
+};
+
+template <typename T>
+class List {
+    ...
+    void add(const T& value) {
+        if (count == CAPACITY) {
+            throw ListFull();                    // our own
+        }
+        items[count] = value;
+        count++;
+    }
+
+    T get(int i) const {
+        if (i < 0 || i >= count) {
+            throw std::out_of_range("no item " + std::to_string(i));
+        }
+        return items[i];
+    }
+    ...
+};
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {style="font-size: 85%;"}
+- `add`: a custom exception, built the 14.02 way.
+- `get`: the standard `out_of_range`, the same one `string::at` throws.
+- Check **before** you touch the array.
+:::
+:::
+
+::::
+
+::: notes
+std:: is written out because this lives in a header, and headers shouldn't say using namespace std. Both checks run before the array is touched, so a refused add leaves the list exactly as it was.
+
+The complete header, with average(), is cpp/list_safe.h. It's a reasonable starting point for the final project.
+:::
+
+<!-- Slide 27 -->
+
+---
+
+## Catch It
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 50%;"}
+~~~cpp
+try {
+    double g = generations.get(99);         // throws
+    cout << "Generation 99: " << g << endl; // skipped
+}
+catch (const out_of_range& e) {
+    cout << "Refused: " << e.what() << endl;
+}
+
+List<int> fitness;
+try {
+    for (int i = 0; i < 11; i++) {
+        fitness.add(i * 10);
+    }
+}
+catch (const ListFull& e) {
+    cout << "Refused: " << e.what() << endl;
+}
+cout << "Kept " << fitness.size() << " scores" << endl;
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Refused: no item 99
+Refused: list is full
+Kept 10 scores
+~~~
+:::
+
+- No garbage. No 101.
+- The 11th score was refused, and the first 10 are safe.
+- That's Task 9.5's exception path.
+:::
+:::
+
+::::
+
+::: notes
+Task 9.5 of the final project asks for "at least one lambda or functor, one assertion, and one exception path in meaningful simulation or validation work." A List that refuses bad input is exactly that.
+
+Full program: cpp/list_says_no.cpp with cpp/list_safe.h
+:::
+
+<!-- Slide 28 -->
+
+---
+
+## Point
+
+- A template can't pick an error value for every type. An exception works for all of them.
+
+**Bottom Line: Check first, then throw. Never hand back garbage.**
+
+::: notes
+
+:::
+
+<!-- Slide 29 -->

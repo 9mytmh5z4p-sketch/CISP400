@@ -1201,7 +1201,7 @@
         },
         power: {
           title: "Raw Power",
-          subtitle: "This is why STL was invented.",
+          subtitle: "This is why templates were invented.",
           color: "#3d5964",
           bg: "#e2eaed",
           tint: "#6f8992"
@@ -1221,71 +1221,8 @@
         topics: window.P400_INVENTORY[id] || []
       });
 
-      const weeks = [
-        { n: 1, start: "2026-08-24", end: "2026-08-26", section: "foundations", label: "Introduction to C++", lectures: [
-          lecture("01.01", "Introduction to Structured Programming"),
-          lecture("01.02", "Variables, Types, and Arithmetic")
-        ]},
-        { n: 2, start: "2026-08-31", end: "2026-09-02", section: "foundations", label: "Variables and the Terminal", lectures: [
-          lecture("02.01", "Variable Details — Conversion, Overflow, and Memory"),
-          lecture("02.02", "Terminal Interactions and Colors")
-        ]},
-        { n: 3, start: "2026-09-07", end: "2026-09-09", section: "foundations", label: "Labor Day and Software Design", note: "Mon Sep 7 · Labor Day — no class", lectures: [
-          lecture("03.01", "Software Design")
-        ]},
-        { n: 4, start: "2026-09-14", end: "2026-09-16", section: "foundations", label: "Vectors and Modular Programs", lectures: [
-          lecture("03.02", "Vectors and Range-Based Loops"),
-          lecture("04.01", "Modular Programming")
-        ]},
-        { n: 5, start: "2026-09-21", end: "2026-09-23", section: "foundations", label: "Modular Design and Advanced Functions", lectures: [
-          lecture("04.02", "Modular Design"),
-          lecture("05.01", "Advanced Functions")
-        ]},
-        { n: 6, start: "2026-09-28", end: "2026-09-30", section: "foundations", label: "Object Relationships and Design Patterns", lectures: [
-          lecture("05.02", "Dependencies, Object Arrays, and RAII"),
-          lecture("06.01", "Design Patterns")
-        ]},
-        { n: 7, start: "2026-10-05", end: "2026-10-07", section: "control", label: "C-Strings and More OOP", lectures: [
-          lecture("06.02", "C-Strings and Conversions"),
-          lecture("07.01", "More OOP: The this Pointer, Static Members, Operators, and Friends")
-        ]},
-        { n: 8, start: "2026-10-12", end: "2026-10-14", section: "control", label: "More OOP and Object Semantics", lectures: [
-          lecture("07.02", "Operator Overloading, Friends, and Streams"),
-          lecture("08.01", "Nested Loops and Multi-Dimensional Vectors")
-        ]},
-        { n: 9, start: "2026-10-19", end: "2026-10-21", section: "control", label: "Menus and Reliable Loops", lectures: [
-          lecture("08.02", "Menu Driven Programming"),
-          lecture("09.01", "Functors, for_each, and Invariants")
-        ]},
-        { n: 10, start: "2026-10-26", end: "2026-10-28", section: "control", label: "Files and String Streams", lectures: [
-          lecture("10.01", "Type Conversion, Operator Chaining, and Unit Testing"),
-          lecture("11.01", "String Streams and Random Access")
-        ]},
-        { n: 11, start: "2026-11-02", end: "2026-11-04", section: "power", label: "Arrays and Algorithms", lectures: [
-          lecture("11.02", "Arrays and Indexing"),
-          lecture("12.01", "Array Functions, Algorithms, and Parallel Arrays")
-        ]},
-        { n: 12, start: "2026-11-09", end: "2026-11-11", section: "power", label: "Modern Arrays and Veterans Day", note: "Wed Nov 11 · Veterans Day — no class", lectures: [
-          lecture("13.01", "Week 13, Lecture 01 – Multidimensional and Modern Arrays")
-        ]},
-        { n: 13, start: "2026-11-16", end: "2026-11-18", section: "power", label: "Pointer Foundations", lectures: [
-          lecture("13.02", "Week 13, Lecture 02 – Pointer Foundations"),
-          lecture("14.01", "Week 14, Lecture 01 – Array Decay, Null Pointers, and Passing Pointers")
-        ]},
-        { n: 14, start: "2026-11-23", end: "2026-11-25", section: "power", label: "Dynamic Memory", note: "Thanksgiving Recess begins Thu Nov 26", lectures: [
-          lecture("14.02", "Dynamic Memory and Smart Pointers"),
-          lecture("15.01", "Pseudodynamic and Dynamic Memory")
-        ]},
-        { n: 15, start: "2026-11-30", end: "2026-12-02", section: "power", label: "Records and Classes", lectures: [
-          lecture("15.02", "Structures, Binary Records, and ADTs"),
-          lecture("16.01", "Classes & Member Functions")
-        ]},
-        { n: 16, start: "2026-12-07", end: "2026-12-09", section: "power", label: "Object Lifecycles and Collections", lectures: [
-          lecture("16.02", "Constructors & Destructors"),
-          lecture("17.01", "Arrays & Vectors of Objects")
-        ]},
-        { n: 17, start: "2026-12-14", end: "2026-12-16", section: "power", label: "Finals Period", note: "Exact CISP 400 final exam date and time are not yet assigned", lectures: [] }
-      ];
+      // Filled below from P400_SCHEDULE and P400_LECTURE_TITLES in p400_inventory.js.
+      const weeks = [];
 
       // CISP 400 meets Tuesdays and Thursdays. Oct 27, Oct 29, Nov 10, and Nov 17 are
       // instructor cancellations and Nov 26 is Thanksgiving; the remaining lectures move
@@ -1403,7 +1340,7 @@
       addEvent("2026-12-06", "homework", "Homework 6 due", "Due date.");
       addRange("2026-11-26", "2026-11-29", "recess", "Thanksgiving Recess", "No classes; offices closed November 26–29.");
       addRange("2026-12-11", "2026-12-17", "exam", "Final exams", "Final exams run December 11–17.");
-      addEvent("2026-12-17", "homework", "Final Project due", "Due on the last day of class.");
+      addEvent("2026-12-17", "homework", "Final Project due", "Due on the last day of the semester.");
       addEvent("2026-12-17", "deadline", "Pass/no-pass petition", "Last day to petition for pass/no pass.");
       addEvent("2026-12-17", "term", "Last day of classes", "The Fall 2026 Full Term ends today.");
       addEvent("2026-12-17", "deadline", "Refund request deadline", "Last day to submit a refund request to the Business Services Office.");

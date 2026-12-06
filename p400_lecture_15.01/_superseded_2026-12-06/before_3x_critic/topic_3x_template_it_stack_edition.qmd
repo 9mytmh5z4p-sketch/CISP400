@@ -1,0 +1,214 @@
+<!-- Topic 3x: Template It: Stack Edition -->
+<!-- Slides 31–35 -->
+
+# Template It: Stack Edition
+<!-- Slide 30 -->
+
+## Template It: Stack Edition
+
+- **Part 1:** turn a working `IntStack` into `Stack<T>`, then use it to undo a robot's moves. About 8 minutes.
+- **Part 2:** five lines. Does each one compile? If it does, what happens when it runs? About 7 minutes.
+- Work in pairs. Follow the Class Template Algorithm.
+
+::: notes
+Slides 31–35
+
+Starter file: cpp/stack_activity/stack_starter.cpp. The answer sheet is assets/stack_activity_instructor.md. Every answer was checked with g++ 11.4 and -Wall -Wextra.
+
+A stack is a list where you only touch the top: push puts an item on top, pop takes the top one off. Last in, first out, like a stack of plates. Undo in every program works this way.
+:::
+
+<!-- Slide 31 -->
+
+---
+
+## Part 1: The IntStack
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 50%;"}
+~~~cpp
+class IntStack {
+private:
+    int items[CAPACITY];
+    int count;              // the top is items[count - 1]
+
+public:
+    IntStack() : count(0) { }
+
+    void push(int value) {
+        if (count == CAPACITY) {
+            throw StackFull();
+        }
+        items[count] = value;
+        count++;
+    }
+
+    int pop() {             // remove and return the top item
+        if (count == 0) {
+            throw StackEmpty();
+        }
+        count--;
+        return items[count];
+    }
+
+    int size() const { return count; }
+};
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {style="font-size: 80%;"}
+- Make it `Stack<T>`.
+- Then in `main`: a `Stack<string>` of moves, "North", "East", "East".
+- Pop every move to undo it, until the stack says no.
+:::
+:::
+
+::::
+
+::: notes
+StackFull and StackEmpty are already in the starter, both children of runtime_error. No standard exception says "full" or "empty," so they're custom, by Topic 3's rule.
+
+Common slips: changing count to T; forgetting const T& on push; writing Stack moves; with no <string>.
+:::
+
+<!-- Slide 32 -->
+
+---
+
+## Part 1: Answer
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 50%;"}
+~~~cpp
+template <typename T>
+class Stack {
+private:
+    T items[CAPACITY];              // was: int
+    int count;                      // stays int
+public:
+    Stack() : count(0) { }
+    void push(const T& value) { ... }   // was: int value
+    T pop() { ... }                     // was: int pop()
+    int size() const { return count; }
+};
+
+int main() {
+    Stack<string> moves;
+    moves.push("North");
+    moves.push("East");
+    moves.push("East");
+    try {
+        while (true) {
+            string last = moves.pop();
+            cout << "Undo " << last << endl;
+        }
+    }
+    catch (const StackEmpty& e) {
+        cout << "Done: " << e.what() << endl;
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Undo East
+Undo East
+Undo North
+Done: stack is empty
+~~~
+:::
+
+- The bodies of `push` and `pop` don't change at all.
+- The exception ends the loop. That's using the stack's "no," not fighting it.
+:::
+:::
+
+::::
+
+::: notes
+Some students will write while (moves.size() > 0) instead of the try loop. That's better style for an ordinary loop: exceptions shouldn't be normal control flow (11.01's When to Throw). The try version is here to show the exception firing. Accept either, and ask which one they'd rather read.
+
+Full program: cpp/stack_activity/stack_solution.cpp
+:::
+
+<!-- Slide 33 -->
+
+---
+
+## Part 2: Will It Compile?
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+// 1
+Stack s;
+s.push(80);
+
+// 2
+Stack<string> moves;
+moves.push("North");
+cout << moves.pop() << endl;
+
+// 3: Toy has only Toy(const string& n)
+Stack<Toy> box;
+~~~
+:::
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+// 4
+Stack<double> energy;
+cout << energy.pop() << endl;
+
+// 5
+Stack<int> a;
+a.push(80);
+Stack<double> b = a;
+~~~
+:::
+:::
+
+::::
+
+::: notes
+For each: compiles or error; if it compiles, what happens when it runs. Each question is its own file in cpp/stack_activity/ (q1 to q5), using stack.h.
+:::
+
+<!-- Slide 34 -->
+
+---
+
+## Part 2: Answers
+
+| # | Compiles? | What happens |
+|:-:|:-:|---|
+| 1 | **No** | `couldn't deduce template parameter 'T'`: a class template must be named |
+| 2 | Yes | Prints `North`. `T` is `string`, so `"North"` becomes one on the way in |
+| 3 | **No** | `no matching function for call to 'Toy::Toy()'`: the array needs a default constructor |
+| 4 | **Yes!** | Then `terminate called after throwing an instance of 'StackEmpty'`. Compiling isn't working |
+| 5 | **No** | `conversion from 'Stack<int>' to non-scalar type 'Stack<double>' requested` |
+
+- `Stack<int>` and `Stack<double>` are two **different** classes. The compiler wrote both.
+
+::: notes
+Question 4 is the reminder that templates check types, not behavior: the throw is correct, but nobody caught it.
+
+Question 5 surprises people because an int converts to a double. But Stack<int> and Stack<double> are two separate classes the compiler wrote from one pattern, with no conversion between them, the way Guitar and Drum had none on Tuesday.
+:::
+
+<!-- Slide 35 -->

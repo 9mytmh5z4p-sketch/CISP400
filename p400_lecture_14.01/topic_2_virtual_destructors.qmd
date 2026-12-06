@@ -178,10 +178,13 @@ Full program: cpp/dtor_fixed.cpp
 
 - Does the BASE class have ANY virtual function?
 - Then give the BASE class a virtual destructor: `virtual ~Hash() = default;`
+    - `= default`: "Compiler, write the usual destructor for me." Hash has nothing extra to clean up, so the only thing you add is `virtual`.
     - Inheritable: the children's destructors are virtual automatically.
     - Children don't need to write one unless they own something.
 
 ::: notes
+= default asks the compiler for the destructor it would have written anyway, which destroys each member, here plainText. It is the same idea as = delete from 10.01, the other way around: = delete says "don't write this," = default says "write the usual one." Writing virtual ~Hash() { } with an empty body works too.
+
 An abstract base class always has a virtual function, so it always needs a virtual destructor. Homework 6's abstract base class needs one, and its cleanup loop depends on it.
 :::
 

@@ -106,7 +106,7 @@ Choose a theme that naturally supports a family of related record types with sha
 
 ## Submission Requirements
 
-Submit the completed C++ source file through Canvas by **Thursday, December 17, 2026**, the last day of finals. Before uploading, test the program with realistic and invalid input. Run it twice, to confirm that records saved in the first run load correctly in the second. Verify that all dynamic memory is released.
+Submit the completed C++ source file through Canvas by **Thursday, December 17, 2026**, the last day of the semester. Before uploading, test the program with realistic and invalid input. Run it twice, to confirm that records saved in the first run load correctly in the second. Verify that all dynamic memory is released.
 
 ## Final Reminder
 

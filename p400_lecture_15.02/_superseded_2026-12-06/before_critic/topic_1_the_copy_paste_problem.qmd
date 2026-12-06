@@ -1,0 +1,161 @@
+<!-- Topic 1: The Copy-Paste Problem -->
+<!-- Slides 5–9 -->
+
+# The Copy-Paste Problem
+<!-- Slide 4 -->
+
+## Big Idea {.smaller}
+
+- Same algorithm, different type. So we copy it.
+- Every copy is one more chance to be **WRONG**.
+
+::: notes
+Slides 5–9
+
+Open with pain. Students have written the same function for two types many times this semester; today they find out C++ has a tool so they never have to again.
+:::
+
+<!-- Slide 5 -->
+
+---
+
+## What Does This Print?
+
+::: {style="font-size: 65%;"}
+~~~cpp
+int maxInt(int a, int b) {
+    return (a > b) ? a : b;
+}
+
+double maxDouble(int a, int b) {
+    return (a > b) ? a : b;
+}
+
+string maxString(string a, string b) {
+    return (a > b) ? a : b;
+}
+
+int main() {
+    cout << "Bigger: " << maxInt(3, 7) << endl;
+    cout << "Bigger: " << maxDouble(2.5, 2.9) << endl;
+    cout << "Bigger: " << maxString("apple", "pear") << endl;
+    return 0;
+}
+~~~
+:::
+
+::: notes
+Ask students to predict all three lines. Don't point at the bug; let them find it.
+
+Full program: cpp/copy_paste_max.cpp
+:::
+
+<!-- Slide 6 -->
+
+---
+
+## The Copy-Paste Bug
+
+:::: {.columns}
+
+::: {.column width="45%"}
+::: {style="font-size: 65%;"}
+~~~
+Bigger: 7
+Bigger: 2
+Bigger: pear
+~~~
+:::
+
+::: {style="font-size: 65%;"}
+~~~cpp
+double maxDouble(int a, int b)
+//               ^^^    ^^^
+~~~
+:::
+:::
+
+::: {.column width="55%"}
+::: {style="font-size: 85%;"}
+- `maxDouble` was copied from `maxInt`. The return type changed. The parameters didn't.
+- 2.5 and 2.9 were chopped to 2 and 2 on the way in.
+- No error. No warning, even with `-Wall`.
+- Three copies of one idea means three places to be wrong, and three places to fix.
+:::
+:::
+
+::::
+
+::: notes
+g++ 11 with -Wall -Wextra compiles this silently; only -Wconversion would warn. The bodies are identical in all three functions. Only the types differ, and the types are exactly where the bug hid.
+:::
+
+<!-- Slide 7 -->
+
+---
+
+## Can't OOP Fix It?
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class Comparable {                    // the OOP way: a base class
+public:
+    virtual bool lessThan(const Comparable& other) const = 0;
+    virtual ~Comparable() = default;
+};
+
+const Comparable& maxOf(const Comparable& a,
+                        const Comparable& b) {
+    return a.lessThan(b) ? b : a;     // written ONCE
+}
+
+int main() {
+    cout << maxOf(3, 7) << endl;      // int is not a Comparable
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 55%;"}
+~~~
+error: invalid initialization of
+reference of type 'const Comparable&'
+from expression of type 'int'
+~~~
+:::
+
+::: {style="font-size: 85%;"}
+- `int` can't inherit from anything. Neither can `double`.
+- And `string` was written long before our `Comparable`.
+:::
+:::
+:::
+
+::::
+
+::: notes
+This is what three weeks of polymorphism suggests, and it is a reasonable first try. The only escape is wrapper classes (an IntBox that inherits from Comparable), plus a dynamic_cast inside every lessThan. That's more code than the three copies we started with.
+
+Full program: cpp/comparable_attempt.cpp (it does not compile, on purpose)
+:::
+
+<!-- Slide 8 -->
+
+---
+
+## The Question
+
+- The body is the same every time. Only the type changes.
+- What if we wrote the algorithm **ONCE**, and let the compiler fill in the type?
+
+::: notes
+That's a template. Next topic.
+:::
+
+<!-- Slide 9 -->

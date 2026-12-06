@@ -1,0 +1,252 @@
+<!-- Topic 2: One List, Every Type -->
+<!-- Slides 14–20 -->
+
+# One List, Every Type
+<!-- Slide 13 -->
+
+## Big Idea {.smaller}
+
+- A class template has a contract too.
+- But the compiler checks it one member function at a time, and only the ones you **USE**.
+
+::: notes
+Slides 14–20
+
+From here on, List<T> lives in cpp/list.h, the way it would in the final project. Every program in this topic includes it.
+:::
+
+<!-- Slide 14 -->
+
+---
+
+## The Average of "North"?
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+double average() const {           // in List<T>
+    double total = 0;
+    for (int i = 0; i < count; i++) {
+        total += items[i];
+    }
+    return total / count;
+}
+
+int main() {
+    List<string> moves;
+    moves.add("North");
+    moves.add("East");
+    cout << moves.get(0) << endl;
+    cout << moves.average() << endl;
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+::: {style="font-size: 50%;"}
+~~~
+In instantiation of 'double
+List<T>::average() const
+[with T = std::string]':
+string_average.cpp:12:26:
+  required from here
+error: no match for 'operator+='
+(operand types are 'double' and
+'const std::string')
+~~~
+:::
+
+- `total += items[i]` needs a `T` you can add to a `double`. A `string` isn't one.
+:::
+:::
+
+::::
+
+::: notes
+Ask: does this compile? Most students will say no, and they're right. The real surprise is the next slide.
+
+g++ prints std::__cxx11::basic_string<char> where the slide says std::string; it's the same type.
+
+Full program: cpp/string_average.cpp (it does not compile, on purpose)
+:::
+
+<!-- Slide 15 -->
+
+---
+
+## Only What You Use
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+List<string> moves;
+moves.add("North");
+moves.add("East");
+cout << moves.get(0) << endl;
+// no call to average()
+~~~
+:::
+
+::: {style="font-size: 60%;"}
+~~~
+North
+~~~
+:::
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 85%;"}
+- Delete the `average()` call and it compiles. `average()` is still in the class!
+- The compiler writes a member function of a class template only when something **CALLS** it.
+- So `List<string>` is fine, as long as nobody asks for its average.
+:::
+:::
+
+::::
+
+::: notes
+That's why slide 9 worked: it never called moves.average(). Each member function has its own contract, checked only when that function is used. This is different from an ordinary class, where every member function is compiled whether you call it or not.
+:::
+
+<!-- Slide 16 -->
+
+---
+
+## A List of Toys
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class Toy {
+private:
+    string name;
+public:
+    Toy(const string& n) : name(n) { }  // the only constructor
+};
+
+int main() {
+    List<Toy> box;                // nothing else, not even add
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+::: {style="font-size: 50%;"}
+~~~
+In instantiation of
+'List<T>::List() [with T = Toy]':
+error: no matching function for
+call to 'Toy::Toy()'
+~~~
+:::
+
+- `T items[CAPACITY]` builds 10 Toys the moment a List exists.
+- To build them, it needs `Toy()`, and there isn't one.
+:::
+:::
+
+::::
+
+::: notes
+Ask: we never called add, get, or average. Why does this fail? Because the storage isn't a member function: the array of 10 T objects is created by List's constructor. Every List<T> needs a T that can be built with no arguments.
+
+Two fixes: give Toy a default constructor, or store Toy* pointers instead (List<Toy*>), which is how 14.01's HashList did it.
+
+Full program: cpp/toy_list.cpp (it does not compile, on purpose)
+:::
+
+<!-- Slide 17 -->
+
+---
+
+## The List Contract
+
+| Part of `List<T>` | What `T` needs | Checked when? |
+|---|---|---|
+| `T items[CAPACITY]` | A default constructor | **Always**: every `List<T>` |
+| `add`, `get` | Copy assignment and copying | When you call them |
+| `average` | `total += item` works with a `double` | Only when you call it |
+
+- `int`, `double`: everything. `string`: everything but `average`. Toy: nothing yet.
+
+::: notes
+This is Tuesday's Hidden Contract, split up by member function. When students build their own lists for the final project, this is the checklist for what their T must support. A Robot class used in a List<Robot> needs a default constructor.
+:::
+
+<!-- Slide 18 -->
+
+---
+
+## Can We Copy a List?
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+List<int> original;
+original.add(12);
+original.add(40);
+
+List<int> backup = original;   // the compiler's copy
+backup.add(99);
+
+cout << "original: " << original.size()
+     << " items" << endl;
+cout << "backup:   " << backup.size()
+     << " items" << endl;
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+original: 2 items
+backup:   3 items
+~~~
+:::
+
+- Yes. The array is **INSIDE** the object, so the copy gets its own array.
+- HashList held a **pointer** to its array. Copying the pointer shared it, and that's what crashed.
+:::
+:::
+
+::::
+
+::: notes
+No new syntax here: the compiler's copy constructor copies the array element by element because the array is a member, not a pointer to memory somewhere else. The program ends cleanly, with no double free.
+
+The catch for the final project: if a student switches to new T[capacity] to get a bigger list, they are back to HashList's problem and need the Rule of Three (Week 8) or = delete (14.01).
+
+Full program: cpp/copy_list.cpp
+:::
+
+<!-- Slide 19 -->
+
+---
+
+## Point
+
+- The compiler checks a class template's contract one piece at a time: the storage always, each member function when you use it.
+
+**Bottom Line: Before you write `List<YourType>`, check what the class asks of `YourType`.**
+
+::: notes
+
+:::
+
+<!-- Slide 20 -->

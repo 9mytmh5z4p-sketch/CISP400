@@ -787,7 +787,7 @@
     <section class="intro-row" aria-labelledby="map-title">
       <div>
         <h2 id="map-title">The semester, mapped.</h2>
-        <p>Seventeen Tuesday–Thursday course weeks follow the CISP 400 progression from pointers and dynamic memory through object-oriented design, inheritance, polymorphism, exceptions, templates, and the Standard Template Library.</p>
+        <p>Seventeen Tuesday–Thursday course weeks follow the CISP 400 progression from pointers and dynamic memory through object-oriented design, inheritance, polymorphism, exceptions, and templates, ending with function and class templates.</p>
       </div>
       <div class="countdown" id="term-summary" aria-live="polite">
         <strong id="term-summary-value">10</strong>
@@ -886,147 +886,12 @@
         soft: "#eee4f2"
       };
 
-      const weeks = [
-        {
-          number: 1, unit: 1, title: "Introduction to C++", range: "Mon Aug 24 · Wed Aug 26",
-          sessions: [
-            { day: "Mon", date: "Aug 24", iso: "2026-08-24", type: "lecture", code: "01.01", title: "Introduction to Structured Programming" },
-            { day: "Wed", date: "Aug 26", iso: "2026-08-26", type: "lecture", code: "01.02", title: "Variables, Types, and Arithmetic" }
-          ],
-          milestones: [["Aug 22", "Classes start", "The published full term begins before CISP400’s first Monday meeting.", "term"]]
-        },
-        {
-          number: 2, unit: 1, title: "Variables and the Terminal", range: "Mon Aug 31 · Wed Sep 2",
-          sessions: [
-            { day: "Mon", date: "Aug 31", iso: "2026-08-31", type: "lecture", code: "02.01", title: "Variable Details — Conversion, Overflow, and Memory" },
-            { day: "Wed", date: "Sep 2", iso: "2026-09-02", type: "lecture", code: "02.02", title: "Terminal Interactions and Colors" }
-          ],
-          milestones: [["Sep 4", "Refund deadlines", "Parking permit return and drop-for-tuition-refund deadlines.", "deadline"]]
-        },
-        {
-          number: 3, unit: 1, title: "Labor Day and Software Design", range: "Mon Sep 7 · Wed Sep 9",
-          sessions: [
-            { day: "Mon", date: "Sep 7", iso: "2026-09-07", type: "no-class", label: "No class", title: "Labor Day", detail: "Campus closed" },
-            { day: "Wed", date: "Sep 9", iso: "2026-09-09", type: "lecture", code: "03.01", title: "Software Design" }
-          ],
-          milestones: [
-            ["Sep 6", "Enrollment record deadlines", "Last day to enroll; last day to drop without notation.", "deadline"],
-            ["Sep 7", "Labor Day", "No classes; offices closed.", "break"]
-          ]
-        },
-        {
-          number: 4, unit: 1, title: "Vectors and Modular Programs", range: "Mon Sep 14 · Wed Sep 16",
-          sessions: [
-            { day: "Mon", date: "Sep 14", iso: "2026-09-14", type: "lecture", code: "03.02", title: "Vectors and Range-Based Loops" },
-            { day: "Wed", date: "Sep 16", iso: "2026-09-16", type: "lecture", code: "04.01", title: "Modular Programming" }
-          ], milestones: []
-        },
-        {
-          number: 5, unit: 1, title: "Modular Design and Advanced Functions", range: "Mon Sep 21 · Wed Sep 23",
-          sessions: [
-            { day: "Mon", date: "Sep 21", iso: "2026-09-21", type: "lecture", code: "04.02", title: "Modular Design" },
-            { day: "Wed", date: "Sep 23", iso: "2026-09-23", type: "lecture", code: "05.01", title: "Advanced Functions" }
-          ], milestones: []
-        },
-        {
-          number: 6, unit: 1, title: "Object Relationships and Design Patterns", range: "Mon Sep 28 · Wed Sep 30",
-          sessions: [
-            { day: "Mon", date: "Sep 28", iso: "2026-09-28", type: "lecture", code: "05.02", title: "Dependencies, Object Arrays, and RAII" },
-            { day: "Wed", date: "Sep 30", iso: "2026-09-30", type: "lecture", code: "06.01", title: "Design Patterns" }
-          ], milestones: []
-        },
-        {
-          number: 7, unit: 2, title: "C-Strings and More OOP", range: "Mon Oct 5 · Wed Oct 7",
-          sessions: [
-            { day: "Mon", date: "Oct 5", iso: "2026-10-05", type: "lecture", code: "06.02", title: "C-Strings and Conversions" },
-            { day: "Wed", date: "Oct 7", iso: "2026-10-07", type: "lecture", code: "07.01", title: "More OOP: The this Pointer, Static Members, Operators, and Friends" }
-          ], milestones: []
-        },
-        {
-          number: 8, unit: 2, title: "More OOP and Object Semantics", range: "Mon Oct 12 · Wed Oct 14",
-          sessions: [
-            { day: "Mon", date: "Oct 12", iso: "2026-10-12", type: "lecture", code: "07.02", title: "Operator Overloading, Friends, and Streams" },
-            { day: "Wed", date: "Oct 14", iso: "2026-10-14", type: "lecture", code: "08.01", title: "Nested Loops and Multi-Dimensional Vectors" }
-          ], milestones: []
-        },
-        {
-          number: 9, unit: 2, title: "Menus and Reliable Loops", range: "Mon Oct 19 · Wed Oct 21",
-          sessions: [
-            { day: "Mon", date: "Oct 19", iso: "2026-10-19", type: "lecture", code: "08.02", title: "Menu Driven Programming" },
-            { day: "Wed", date: "Oct 21", iso: "2026-10-21", type: "lecture", code: "09.01", title: "Functors, for_each, and Invariants" }
-          ], milestones: []
-        },
-        {
-          number: 10, unit: 2, title: "Files and String Streams", range: "Mon Oct 26 · Wed Oct 28",
-          sessions: [
-            { day: "Mon", date: "Oct 26", iso: "2026-10-26", type: "lecture", code: "10.01", title: "Type Conversion, Operator Chaining, and Unit Testing" },
-            { day: "Wed", date: "Oct 28", iso: "2026-10-28", type: "lecture", code: "11.01", title: "String Streams and Random Access" }
-          ], milestones: []
-        },
-        {
-          number: 11, unit: 3, title: "Arrays and Algorithms", range: "Mon Nov 2 · Wed Nov 4",
-          sessions: [
-            { day: "Mon", date: "Nov 2", iso: "2026-11-02", type: "lecture", code: "11.02", title: "Arrays and Indexing" },
-            { day: "Wed", date: "Nov 4", iso: "2026-11-04", type: "lecture", code: "12.01", title: "Array Functions, Algorithms, and Parallel Arrays" }
-          ], milestones: []
-        },
-        {
-          number: 12, unit: 3, title: "Modern Arrays and Veterans Day", range: "Mon Nov 9 · Wed Nov 11",
-          sessions: [
-            { day: "Mon", date: "Nov 9", iso: "2026-11-09", type: "lecture", code: "13.01", title: "Week 13, Lecture 01 – Multidimensional and Modern Arrays" },
-            { day: "Wed", date: "Nov 11", iso: "2026-11-11", type: "no-class", label: "No class", title: "Veterans Day", detail: "Campus closed" }
-          ],
-          milestones: [["Nov 11", "Veterans Day", "No classes; offices closed.", "break"]]
-        },
-        {
-          number: 13, unit: 3, title: "Pointer Foundations", range: "Mon Nov 16 · Wed Nov 18",
-          sessions: [
-            { day: "Mon", date: "Nov 16", iso: "2026-11-16", type: "lecture", code: "13.02", title: "Week 13, Lecture 02 – Pointer Foundations" },
-            { day: "Wed", date: "Nov 18", iso: "2026-11-18", type: "lecture", code: "14.01", title: "Week 14, Lecture 01 – Array Decay, Null Pointers, and Passing Pointers" }
-          ],
-          milestones: [["Nov 17", "Withdrawal deadline", "Last day to withdraw with a “W” notation.", "deadline"]]
-        },
-        {
-          number: 14, unit: 3, title: "Dynamic Memory", range: "Mon Nov 23 · Wed Nov 25",
-          sessions: [
-            { day: "Mon", date: "Nov 23", iso: "2026-11-23", type: "lecture", code: "14.02", title: "Dynamic Memory and Smart Pointers" },
-            { day: "Wed", date: "Nov 25", iso: "2026-11-25", type: "lecture", code: "15.01", title: "Pseudodynamic and Dynamic Memory" }
-          ],
-          milestones: [["Nov 26–29", "Thanksgiving Recess", "No classes; offices closed after Wednesday’s regular CISP400 meeting.", "break"]]
-        },
-        {
-          number: 15, unit: 3, title: "Records and Classes", range: "Mon Nov 30 · Wed Dec 2",
-          sessions: [
-            { day: "Mon", date: "Nov 30", iso: "2026-11-30", type: "lecture", code: "15.02", title: "Structures, Binary Records, and ADTs" },
-            { day: "Wed", date: "Dec 2", iso: "2026-12-02", type: "lecture", code: "16.01", title: "Classes & Member Functions" }
-          ], milestones: []
-        },
-        {
-          number: 16, unit: 3, title: "Object Lifecycles and Collections", range: "Mon Dec 7 · Wed Dec 9",
-          sessions: [
-            { day: "Mon", date: "Dec 7", iso: "2026-12-07", type: "lecture", code: "16.02", title: "Constructors & Destructors" },
-            { day: "Wed", date: "Dec 9", iso: "2026-12-09", type: "lecture", code: "17.01", title: "Arrays & Vectors of Objects" }
-          ],
-          milestones: [["Dec 11", "Final exams begin", "The published final-exam period runs December 11–17.", "term"]]
-        },
-        {
-          number: 17, unit: 3, title: "Finals Period", range: "Mon Dec 14 · Wed Dec 16",
-          sessions: [
-            { day: "Mon", date: "Dec 14", iso: "2026-12-14", type: "finals", label: "Finals", title: "Final-exam period", detail: "No exact CISP400 exam date or time assigned" },
-            { day: "Wed", date: "Dec 16", iso: "2026-12-16", type: "finals", label: "Finals", title: "Final-exam period", detail: "No exact CISP400 exam date or time assigned" }
-          ],
-          milestones: [
-            ["Dec 11–17", "Final exams", "The published exam period is shown without assigning CISP400 an exact exam date or time.", "term"],
-            ["Dec 17", "Last day of classes", "The full term ends.", "term"],
-            ["Dec 17", "Petition and refund deadlines", "Pass/no-pass petition and Business Services refund-request deadlines.", "deadline"]
-          ]
-        }
-      ];
+      // Filled below from P400_SCHEDULE and P400_LECTURE_TITLES in p400_inventory.js.
+      const weeks = [];
 
-      // CISP 400 meets Tuesdays and Thursdays. These three dates are instructor
-      // cancellations; later lectures move to the next available meeting.
-      // Oct 27, Oct 29, Nov 10, and Nov 17 are instructor cancellations; Nov 26 is Thanksgiving.
-      // 16.01, 16.02, and 17.01 were removed; 16.01, 16.02, and 17.01 were removed.
+      // CISP 400 meets Tuesdays and Thursdays. Oct 27, Oct 29, Nov 10, and Nov 17 are
+      // instructor cancellations and Nov 26 is Thanksgiving; later lectures move to the
+      // next available meeting. 16.01, 16.02, and 17.01 were removed.
       // 10.02 was merged into 10.01, and 14.02 runs early; P400_SCHEDULE in p400_inventory.js sets the order.
       const p400NoClassReasons = {
         "2026-10-27": ["Instructor unavailable", "CISP 400 does not meet today"],

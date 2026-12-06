@@ -6,7 +6,7 @@ Create a C++ simulation of a population of robots that evolves strategies for co
 
 This project is based on the genetic-algorithm robot experiment described in the assignment handout. Your program must implement the same simulation model and required rules below. You may personalize names, output wording, constants, display style, and optional enhancements, but do not replace the genetic-algorithm robot project with an unrelated AI application.
 
-The project will be introduced in late October and is due on the last day of class. Use the time between introduction and the deadline to build and test the simulation incrementally.
+The project will be introduced in late October and is due on the last day of the semester, Thursday, December 17, 2026. Use the time between introduction and the deadline to build and test the simulation incrementally.
 
 ## Common Program Standards
 
@@ -147,9 +147,9 @@ Optional enhancements may include obstacles, predator robots, two-square vision,
 
 ## Submission Requirements
 
-Submit the completed C++ source file through Canvas by **December 17, 2026, the last day of class**. Before uploading, compile with `-Wall`, run the simulation, verify that the population remains at 200 robots, check the fitness output, test invalid movement and edge conditions, confirm that the program produces no compiler warnings, and verify that all dynamic memory is released. Rename the source file from `.cpp` to `.txt` only when preparing the Canvas upload. Do not submit a PDF, compressed archive, or separate report.
+Submit the completed C++ source file through Canvas by **Thursday, December 17, 2026, the last day of the semester**. Before uploading, compile with `-Wall`, run the simulation, verify that the population remains at 200 robots, check the fitness output, test invalid movement and edge conditions, confirm that the program produces no compiler warnings, and verify that all dynamic memory is released. Rename the source file from `.cpp` to `.txt` only when preparing the Canvas upload. Do not submit a PDF, compressed archive, or separate report.
 
-**No late final-project submissions are possible.** The assignment closes on the last day of class, and work submitted after December 17, 2026, cannot be accepted.
+**No late final-project submissions are possible.** The assignment closes on the last day of the semester, and work submitted after December 17, 2026, cannot be accepted.
 
 ## Final Reminder
 

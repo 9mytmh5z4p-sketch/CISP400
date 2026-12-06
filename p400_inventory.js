@@ -28,8 +28,8 @@ window.P400_INVENTORY = {
   "13.02": ["The Polymorphism Problem", "Object Slicing", "Polymorphic Arrays", "Virtual Functions"],
   "14.01": ["Abstract Base Classes", "Virtual Destructors", "override and final", "Polymorphic Data Structures", "Dynamic Casting"],
   "14.02": ["Exception Review", "Exception Hierarchies", "Custom Exception Classes", "Catch Order", "Exception Safety", "Copying Polymorphic Objects with clone()"],
-  "15.01": ["Why STL Was Invented", "std::vector", "Vectors of Vectors", "Algorithms with Lambdas"],
-  "15.02": ["Function Templates", "Template Arguments", "Class Templates Preview"],
+  "15.01": ["From Function Templates to Class Templates", "One List, Every Type", "When the List Says No", "The Semester and What's Next"],
+  "15.02": ["The Copy-Paste Problem", "Function Templates", "Two Kinds of Polymorphism", "Generic Programming: the Third Paradigm"],
   "16.01": ["Fill In the Missing Code", "Object-Oriented Programming", "Defining Member Functions", "Creating and Using Objects", "Introduction to Classes", "Abstract Data Types - Part 2"],
   "16.02": ["Destructor", "Constructor Overloading", "Parameterized Constructor", "Default Constructor", "What is a Constructor"],
   "17.01": ["Vectors of Objects", "Arrays of Objects"],
@@ -44,7 +44,7 @@ window.P400_NOT_TAUGHT = {};
 /* Fall 2026 meeting order. The calendar, course map, and index.html place these lectures,
    in this order, on the Tuesday/Thursday meetings that are not cancelled.
    10.02 was merged into 10.01. 12.02 and 13.01 were merged into 13.02 and 14.01.
-   15.02 (templates) runs before 15.01 (STL) so the course ends with the STL. */
+   15.02 (function templates) runs before 15.01 (class templates) so the course ends by building List<T>. */
 window.P400_SCHEDULE = [
   "01.01", "01.02", "02.01", "02.02", "03.01", "03.02", "04.01", "04.02", "05.01", "05.02",
   "06.01", "06.02", "07.01", "07.02", "08.01", "08.02", "09.01", "09.02", "10.01", "11.01",
@@ -80,8 +80,8 @@ window.P400_LECTURE_TITLES = {
   "13.02": "Polymorphism and Virtual Functions",
   "14.01": "Abstract Classes and Polymorphic Data Structures",
   "14.02": "Exception Hierarchies and Safety",
-  "15.01": "The Standard Template Library: Why STL Was Invented",
-  "15.02": "Function Templates",
+  "15.01": "Class Templates",
+  "15.02": "Generic Programming and Function Templates",
   "16.01": "Classes and Member Functions",
   "16.02": "Constructors and Destructors",
   "17.01": "Arrays and Vectors of Objects"

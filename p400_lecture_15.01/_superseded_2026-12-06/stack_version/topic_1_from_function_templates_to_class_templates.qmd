@@ -1,0 +1,288 @@
+<!-- Topic 1: From Function Templates to Class Templates -->
+<!-- Slides 5–12 -->
+
+# From Function Templates to Class Templates
+<!-- Slide 4 -->
+
+## Big Idea {.smaller}
+
+- No `vector` in the final project. No `stack`. No library containers.
+- So we **BUILD** our own, once, for every type.
+
+::: notes
+Slides 5–12
+
+The final project (Genetic Algorithm Robots) bans <vector>, stacks, queues, and every library container. Students may build any class they like. Today they build one container that works for any type, and a robot simulation is full of things to keep: energy readings, moves, fitness scores.
+:::
+
+<!-- Slide 5 -->
+
+---
+
+## A Working IntStack
+
+:::: {.columns}
+
+::: {.column width="62%"}
+::: {style="font-size: 50%;"}
+~~~cpp
+const int CAPACITY = 10;
+
+class IntStack {
+private:
+    int items[CAPACITY];    // the storage
+    int count;              // the top is items[count - 1]
+
+public:
+    IntStack() : count(0) { }
+
+    void push(int value) {
+        items[count] = value;
+        count++;
+    }
+
+    int pop() {
+        count--;
+        return items[count];
+    }
+
+    int size() const { return count; }
+    bool isEmpty() const { return count == 0; }
+};
+
+int main() {
+    IntStack energy;            // a robot's battery readings
+    energy.push(80);
+    energy.push(65);
+    energy.push(40);
+    cout << "Readings: " << energy.size() << endl;
+    while (!energy.isEmpty()) {
+        cout << energy.pop() << " ";
+    }
+    cout << endl;
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="38%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Readings: 3
+40 65 80
+~~~
+:::
+
+- A stack: last in, first out. Like a stack of plates.
+- An array, a count, and nothing you haven't written before.
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict the order first. The last reading pushed (40) is the first one popped.
+
+push past 10 items, or pop an empty stack, and this class misbehaves. That's Topic 3; leave it for now.
+
+Full program: cpp/int_stack.cpp
+:::
+
+<!-- Slide 6 -->
+
+---
+
+## The Robot Needs More Stacks
+
+- Energy readings: `int`. Moves: `string`. Fitness scores: `double`.
+- Copy `IntStack` three times?
+- **No!** Tuesday's lesson: write it **ONCE**, and let the compiler fill in the type.
+
+::: notes
+Tuesday templated a function. Today the same idea applies to a whole class: every member that holds or passes a value gets T.
+:::
+
+<!-- Slide 7 -->
+
+---
+
+## Template It
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+template <typename T>
+class Stack {
+private:
+    T items[CAPACITY];      // was: int items[CAPACITY]
+    int count;              // stays int: it counts
+
+public:
+    Stack() : count(0) { }
+
+    void push(T value) {    // was: int value
+        items[count] = value;
+        count++;
+    }
+
+    T pop() {               // was: int pop()
+        count--;
+        return items[count];
+    }
+
+    int size() const { return count; }
+    bool isEmpty() const { return count == 0; }
+};
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {style="font-size: 85%;"}
+- `template <typename T>` goes above the **class**.
+- Three `int`s became `T`: the storage, what goes in, and what comes out.
+- `count` and `size()` stay `int`. They count things; they don't hold them.
+:::
+:::
+
+::::
+
+::: notes
+This is Tuesday's Function Template Algorithm applied to a class: start from the working int version, add the template line, and change only the ints that should vary. The common slip is changing count to T.
+:::
+
+<!-- Slide 8 -->
+
+---
+
+## One Stack, Two Types
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+int main() {
+    Stack<int> energy;              // T = int
+    energy.push(80);
+    energy.push(65);
+    energy.push(40);
+
+    Stack<string> moves;            // T = string
+    moves.push("North");
+    moves.push("East");
+    moves.push("South");
+
+    while (!energy.isEmpty()) {
+        cout << energy.pop() << " ";
+    }
+    cout << endl;
+    while (!moves.isEmpty()) {
+        cout << moves.pop() << " ";
+    }
+    cout << endl;
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+40 65 80
+South East North
+~~~
+:::
+
+- `Stack<int>` and `Stack<string>`: the same `<...>` as `vector<int>`.
+- The compiler writes two classes. You wrote one.
+:::
+:::
+
+::::
+
+::: notes
+moves.push("North") is fine here: T is already string, so "North" is converted to a string on the way in. That's different from Tuesday's maxOf("zebra", "apple"), where T was deduced from the C-strings themselves.
+
+Full program: cpp/stack_template.cpp
+:::
+
+<!-- Slide 9 -->
+
+---
+
+## You Must Name T
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+Stack energy;          // which T?
+energy.push(80);
+~~~
+:::
+
+::: {style="font-size: 50%;"}
+~~~
+error: class template argument
+deduction failed:
+note:   couldn't deduce template
+parameter 'T'
+~~~
+:::
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 85%;"}
+- `maxOf(3, 7)` worked because the compiler looked at the arguments.
+- `Stack energy;` has no arguments to look at.
+- **Rule:** a class template gets its type in the angle brackets. `Stack<int>`.
+:::
+:::
+
+::::
+
+::: notes
+The push(80) on the next line doesn't help: the compiler needs T when energy is declared, not later. Newer C++ can sometimes deduce a class template's type from constructor arguments (class template argument deduction); with no arguments there's nothing to deduce. Older compilers say "missing template arguments before 'energy'".
+
+Full program: cpp/stack_no_type.cpp (it does not compile, on purpose)
+:::
+
+<!-- Slide 10 -->
+
+---
+
+## Class Template Algorithm
+
+- Write the class for one real type, and test it.
+- Put `template <typename T>` above the class.
+- Change that type to `T` only where a value is stored, passed in, or returned.
+- Use it with the type in angle brackets: `Stack<int>`, `Stack<string>`.
+- Keep the whole class in a header file, member functions included.
+
+::: notes
+The last step matters for the final project: the compiler needs the whole template wherever it's used, so a class template is not split into a .h and a .cpp the way ordinary classes are. Member functions defined inside the class, as here, keep that simple.
+:::
+
+<!-- Slide 11 -->
+
+---
+
+## Point
+
+- A class template is a whole class written once, with the type left open.
+
+**Bottom Line: Write the container once. Name the type when you use it.**
+
+::: notes
+
+:::
+
+<!-- Slide 12 -->

@@ -99,7 +99,7 @@ The assignment schedule and grade plan below provide a high-level overview. Canv
 | Week 12 | 12.01 | Overriding, calling base-class functions, multiple inheritance, and the diamond problem | Chapter 15 | [Calling inherited functions](https://www.learncpp.com/cpp-tutorial/calling-inherited-functions-and-overriding-behavior/); [Multiple inheritance](https://www.learncpp.com/cpp-tutorial/multiple-inheritance/) |
 | Week 13 | 13.02 | Virtual functions, type compatibility, `override` and `final`, virtual destructors, and object slicing | Chapter 15 | [Chapter 25: Virtual functions](https://www.learncpp.com/cpp-tutorial/pointers-and-references-to-the-base-class-of-derived-objects/) |
 | Week 14 | 14.01, 14.02 | Abstract base classes, pure virtual functions, polymorphic data structures, dynamic casting, exception hierarchies, and exception safety | Chapters 15 and 16 | [Pure virtual functions](https://www.learncpp.com/cpp-tutorial/pure-virtual-functions-abstract-base-classes-and-interface-classes/); [Exceptions and inheritance](https://www.learncpp.com/cpp-tutorial/exceptions-classes-and-inheritance/) |
-| Week 15 | 15.01, 15.02 | Function templates, template arguments, and the Standard Template Library: `vector`, vectors of vectors, and algorithms | Chapters 16 and 17 | [Function templates](https://www.learncpp.com/cpp-tutorial/function-templates/); [Containers and arrays](https://www.learncpp.com/cpp-tutorial/introduction-to-containers-and-arrays/); [Templates and classes](https://www.learncpp.com/cpp-tutorial/template-classes/) |
+| Week 15 | 15.02, 15.01 | Generic programming, function templates, compile-time versus runtime polymorphism, class templates, a homemade `List<T>` with exceptions, and where the Standard Template Library fits | Chapter 16 | [Function templates](https://www.learncpp.com/cpp-tutorial/function-templates/); [Templates and classes](https://www.learncpp.com/cpp-tutorial/template-classes/); [Containers and arrays](https://www.learncpp.com/cpp-tutorial/introduction-to-containers-and-arrays/) |
 
 You are free to use the textbook or the online links. I do not expect students to read both. Reading just one should be sufficient.
 
@@ -137,8 +137,8 @@ CISP 400 will not meet on October 27, October 29, November 10, or November 17, 2
 | Homework 4 | Lambdas, functors, conversions, and dynamic objects | Sunday, October 25, 2026 | [Homework 4](https://9mytmh5z4p-sketch.github.io/CISP400/hw/Programming%20Homework%204.html) |
 | Homework 5 | Resource management, deep copy, move operations, and stream operators | Sunday, November 15, 2026 | [Homework 5](https://9mytmh5z4p-sketch.github.io/CISP400/hw/Programming%20Homework%205.html) |
 | Homework 6 | Aggregation, inheritance, abstract classes, polymorphism, and exceptions | Sunday, December 6, 2026 | [Homework 6](https://9mytmh5z4p-sketch.github.io/CISP400/hw/Programming%20Homework%206.html) |
-| Final Project | Genetic Algorithm Robots; introduced in late October | December 17, 2026 — last day of class | [Final Project](https://9mytmh5z4p-sketch.github.io/CISP400/hw/Programming%20Homework%20Final.html) |
-| Extra Credit Assignment | Inheritance, polymorphism, deep copy with `clone()`, and file persistence | Thursday, December 17, 2026 — last day of finals | [Extra Credit](https://9mytmh5z4p-sketch.github.io/CISP400/hw/Extra%20Credit%20Assignment.html) |
+| Final Project | Genetic Algorithm Robots; introduced in late October | Thursday, December 17, 2026 — last day of the semester | [Final Project](https://9mytmh5z4p-sketch.github.io/CISP400/hw/Programming%20Homework%20Final.html) |
+| Extra Credit Assignment | Inheritance, polymorphism, deep copy with `clone()`, and file persistence | Thursday, December 17, 2026 — last day of the semester | [Extra Credit](https://9mytmh5z4p-sketch.github.io/CISP400/hw/Extra%20Credit%20Assignment.html) |
 
 ### Grade Plan
 

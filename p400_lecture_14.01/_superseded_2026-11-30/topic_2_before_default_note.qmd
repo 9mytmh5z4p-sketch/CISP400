@@ -1,0 +1,202 @@
+<!-- Topic 2: Virtual Destructors -->
+<!-- Slides 16–22 -->
+
+# Virtual Destructors
+<!-- Slide 15 -->
+
+## Big Idea {.smaller}
+
+- We called `new`. Somebody has to call `delete`.
+- Can we delete a Toy through a `Hash*`?
+
+::: notes
+Slides 16–22
+
+13.02's pointer array never deleted its objects, and neither did Topic 1's. Ask students to write the delete line before advancing.
+:::
+
+<!-- Slide 16 -->
+
+---
+
+## What Goes Wrong?
+
+:::: {.columns}
+
+::: {.column width="60%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class Hash {
+protected:
+    string plainText;
+public:
+    Hash(const string& str) { plainText = str; }
+    ~Hash() { cout << "~Hash" << endl; }
+    virtual void Display() = 0;
+};
+
+class Toy : public Hash {
+private:
+    int* buffer;                           // Toy owns some memory
+public:
+    Toy(const string& s) : Hash(s) { buffer = new int[100]; }
+    ~Toy() {
+        delete[] buffer;
+        cout << "~Toy frees its buffer" << endl;
+    }
+    void Display() { cout << "Toy Hash of '" << plainText << "'" << endl; }
+};
+
+int main() {
+    Hash* h = new Toy("Semper Fi");
+    h->Display();
+    delete h;
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="40%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Toy Hash of 'Semper Fi'
+~Hash
+~~~
+:::
+
+- Where's `~Toy`?
+:::
+:::
+
+::::
+
+::: notes
+Ask students to predict all the output. Most will expect ~Toy and then ~Hash, the destruction order from 11.02. Only ~Hash runs.
+
+Full program: cpp/dtor_problem.cpp
+:::
+
+<!-- Slide 17 -->
+
+---
+
+## Why It Matters
+
+- `~Toy` never ran, so `delete[] buffer` never ran. Every Toy deleted this way leaks 100 ints.
+- It's worse than a leak: C++ calls this **undefined behavior**.
+
+. . .
+
+- g++ tried to warn us: `deleting object of abstract class type 'Hash' which has non-virtual destructor will cause undefined behavior`
+
+::: notes
+The warning comes from -Wall (-Wdelete-non-virtual-dtor). Students who compile without -Wall never see it. Undefined behavior means the standard promises nothing: a leak is the likely result here, but a crash or corrupted memory is allowed too.
+:::
+
+<!-- Slide 18 -->
+
+---
+
+## The Same Problem Again
+
+~~~cpp
+Hash* h = new Toy("Semper Fi");
+delete h;       // the compiler sees Hash*, so it calls ~Hash()
+~~~
+
+- A destructor is a member function. Without `virtual`, the pointer's type picks it.
+- Same as `Display()` in 13.02: the compiler only looks at the pointer. It never checks what's really in there.
+
+::: notes
+This is the connection to last week. Polymorphism is off by default for destructors too, so the fix is the same word.
+:::
+
+<!-- Slide 19 -->
+
+---
+
+## The Fix
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+class Hash {
+protected:
+    string plainText;
+public:
+    Hash(const string& str) { plainText = str; }
+    virtual ~Hash() { cout << "~Hash" << endl; }    // ONLY CHANGE
+    virtual void Display() = 0;
+};
+~~~
+:::
+
+::: {style="font-size: 60%;"}
+~~~cpp
+virtual ~Hash() = default;    // the usual form: nothing to print
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Toy Hash of 'Semper Fi'
+~Toy frees its buffer
+~Hash
+~~~
+:::
+
+- Child first, then parent: the reverse of construction.
+:::
+:::
+
+::::
+
+::: notes
+One word. Now delete h asks the object, so ~Toy runs and frees the buffer, then ~Hash runs, in the destruction order from 11.02.
+
+= default means "the compiler writes the usual destructor," which is what most base classes need: virtual, and nothing to print.
+
+Last week's pointer array can finally clean up: for (auto h : myToys) delete h; runs each object's own destructor. See cpp/array_cleanup.cpp.
+
+13.02's vector<shared_ptr<Person>> with make_shared happened to clean up correctly without a virtual destructor, because shared_ptr remembers the type it was made with. unique_ptr does not, so the rule still applies.
+
+Full program: cpp/dtor_fixed.cpp
+:::
+
+<!-- Slide 20 -->
+
+---
+
+## Virtual Destructor Algorithm
+
+- Does the BASE class have ANY virtual function?
+- Then give the BASE class a virtual destructor: `virtual ~Hash() = default;`
+    - Inheritable: the children's destructors are virtual automatically.
+    - Children don't need to write one unless they own something.
+
+::: notes
+An abstract base class always has a virtual function, so it always needs a virtual destructor. Homework 6's abstract base class needs one, and its cleanup loop depends on it.
+:::
+
+<!-- Slide 21 -->
+
+---
+
+## Point
+
+- Deleting a child through a parent pointer only works if the parent's destructor is virtual.
+
+**Bottom Line: If a class has a virtual function, give it a virtual destructor.**
+
+::: notes
+
+:::
+
+<!-- Slide 22 -->

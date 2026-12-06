@@ -1,0 +1,34 @@
+Slide Number,Topic,Subject,Title,Category,Filename
+1,Course Framing,,CISP 400 Object-Oriented Programming,Section Divider,
+2,Course Framing,,Last Time,Progression Map,
+3,Course Framing,,Today's Agenda,Agenda,
+4,Topic 1: The Copy-Paste Problem,,The Copy-Paste Problem,Section Divider,
+5,Topic 1: The Copy-Paste Problem,The Copy-Paste Problem,Big Idea,Motivating Question,
+6,Topic 1: The Copy-Paste Problem,The Copy-Paste Problem,What Does This Print?,Predict,copy_paste_max.cpp
+7,Topic 1: The Copy-Paste Problem,The Copy-Paste Problem,The Copy-Paste Bug,Trace,copy_paste_max.cpp
+8,Topic 1: The Copy-Paste Problem,The Copy-Paste Problem,Can't OOP Fix It?,Error Example,comparable_attempt.cpp
+9,Topic 1: The Copy-Paste Problem,The Copy-Paste Problem,The Question,Motivating Question,
+10,Topic 2: Function Templates,,Function Templates,Section Divider,
+11,Topic 2: Function Templates,Function Templates,Big Idea,Motivating Question,
+12,Topic 2: Function Templates,Function Templates,One maxOf,Code Block w/output,max_template.cpp
+13,Topic 2: Function Templates,Function Templates,Template Anatomy,Anatomy,
+14,Topic 2: Function Templates,Function Templates,What the Compiler Writes,Code Block,
+15,Topic 2: Function Templates,Function Templates,The Hidden Contract,Predict,template_error.cpp
+16,Topic 2: Function Templates,Function Templates,Reading a Template Error,Error Example,template_error.cpp
+17,Topic 2: Function Templates,Function Templates,The Mixed-Type Trap,Error Example,mixed_types.cpp
+18,Topic 2: Function Templates,Function Templates,Function Template Algorithm,Process Pattern,
+19,Topic 3: Two Kinds of Polymorphism,,Two Kinds of Polymorphism,Section Divider,
+20,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,Big Idea,Motivating Question,
+21,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,The OOP Way,Code Block w/output,virtual_band.cpp
+22,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,The Template Way,Predict,template_band.cpp
+23,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,What Changed?,Contrast,
+24,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,Where Templates Lose,Error Example,template_band_array.cpp
+25,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,Which Tool?,Decision Point,
+26,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,Point,Summary,
+27,Topic 4: Generic Programming: the Third Paradigm,,Generic Programming: the Third Paradigm,Section Divider,
+28,Topic 4: Generic Programming: the Third Paradigm,Generic Programming: the Third Paradigm,Big Idea,Motivating Question,
+29,Topic 4: Generic Programming: the Third Paradigm,Generic Programming: the Third Paradigm,Three Ways to Write C++,Contrast,
+30,Topic 4: Generic Programming: the Third Paradigm,Generic Programming: the Third Paradigm,Alexander Stepanov,Text,
+31,Topic 4: Generic Programming: the Third Paradigm,Generic Programming: the Third Paradigm,You've Been Using It,Code Block w/output,stl_preview.cpp
+32,Topic 4: Generic Programming: the Third Paradigm,Generic Programming: the Third Paradigm,Why Not Templates Everywhere?,Enumerate,
+33,Topic 4: Generic Programming: the Third Paradigm,Generic Programming: the Third Paradigm,Point,Summary,

@@ -1,0 +1,21 @@
+Slide Number,Topic,Subject,Title,Category,Filename
+1,Course Framing,,CISP 400 Object-Oriented Programming,Section Divider,
+2,Course Framing,,Last Time,Progression Map,
+3,Course Framing,,Today's Agenda,Agenda,
+4,Topic 1: From Function Templates to Class Templates,,From Function Templates to Class Templates,Section Divider,
+5,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,Big Idea,Motivating Question,
+6,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,A Working IntList,Code Block w/output,int_list.cpp
+7,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,The Robot Needs More Lists,Motivating Question,
+8,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,Template It,Before/After,list_template.cpp
+9,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,"One List, Two Types",Code Block w/output,list_template.cpp
+10,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,You Must Name T,Error Example,list_no_type.cpp
+11,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,Class Template Algorithm,Process Pattern,
+12,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,Point,Summary,
+13,"Topic 2: One List, Every Type",,"One List, Every Type",Section Divider,
+14,"Topic 2: One List, Every Type","One List, Every Type",Big Idea,Motivating Question,
+15,"Topic 2: One List, Every Type","One List, Every Type","The Average of ""North""?",Predict,string_average.cpp
+16,"Topic 2: One List, Every Type","One List, Every Type",Only What You Use,Code Block w/output,string_average.cpp
+17,"Topic 2: One List, Every Type","One List, Every Type",A List of Toys,Error Example,toy_list.cpp
+18,"Topic 2: One List, Every Type","One List, Every Type",The List Contract,Contrast,list.h
+19,"Topic 2: One List, Every Type","One List, Every Type",Can We Copy a List?,Code Block w/output,copy_list.cpp
+20,"Topic 2: One List, Every Type","One List, Every Type",Point,Summary,

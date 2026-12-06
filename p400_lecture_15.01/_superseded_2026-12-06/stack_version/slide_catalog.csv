@@ -1,0 +1,13 @@
+Slide Number,Topic,Subject,Title,Category,Filename
+1,Course Framing,,CISP 400 Object-Oriented Programming,Section Divider,
+2,Course Framing,,Last Time,Progression Map,
+3,Course Framing,,Today's Agenda,Agenda,
+4,Topic 1: From Function Templates to Class Templates,,From Function Templates to Class Templates,Section Divider,
+5,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,Big Idea,Motivating Question,
+6,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,A Working IntStack,Code Block w/output,int_stack.cpp
+7,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,The Robot Needs More Stacks,Motivating Question,
+8,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,Template It,Before/After,stack_template.cpp
+9,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,"One Stack, Two Types",Code Block w/output,stack_template.cpp
+10,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,You Must Name T,Error Example,stack_no_type.cpp
+11,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,Class Template Algorithm,Process Pattern,
+12,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,Point,Summary,

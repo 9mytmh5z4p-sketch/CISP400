@@ -1,0 +1,49 @@
+# Last Time
+
+::: {.incremental}
++ **The Copy-Paste Problem**
++ **Function Templates**
++ **Two Kinds of Polymorphism**
++ **Generic Programming: the Third Paradigm**
+:::
+
+::: notes
+Tuesday wrote one maxOf for every type, read the unwritten contract, compared templates with virtual functions, and named the idea: generic programming. Today the same idea for a whole class, the last class meeting of the semester.
+:::
+
+<!-- Slide 2 -->
+
+# Today's Agenda
+
+- From Function Templates to Class Templates
+- One List, Every Type
+- When the List Says No
+- The Semester and What's Next
+
+::: notes
+Reading: textbook Chapter 16, the class templates section; learncpp, Templates and classes (https://www.learncpp.com/cpp-tutorial/template-classes/).
+
+The final project is due Thursday, December 17, the last day of the semester.
+:::
+
+<!-- Slide 3 -->
+
+{{< include topic_1_from_function_templates_to_class_templates.qmd >}}
+
+{{< include topic_2_one_list_every_type.qmd >}}
+
+{{< include topic_3_when_the_list_says_no.qmd >}}
+
+{{< include topic_3x_template_it_stack_edition.qmd >}}
+
+{{< include topic_4_the_semester_and_whats_next.qmd >}}
+
+---
+
+# Key Takeaways
+
+- TBD
+
+---
+
+# Appendix

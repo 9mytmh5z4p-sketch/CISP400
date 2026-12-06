@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CISP 400 – Lectures</title>
+  <style>
+    :root {
+      --bg: #f5f4f0;
+      --white: #ffffff;
+      --border: #e2e0db;
+      --text: #1a1a1a;
+      --text-mid: #555550;
+      --text-dim: #999;
+      --link: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: #1a1a1a;
+      color: #fff;
+      padding: 0.9rem 2.5rem;
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+    }
+    .topbar h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; }
+    .topbar .sub { font-size: 0.8rem; color: #aaa; }
+    .topnav { margin-left: auto; display: flex; gap: 1rem; }
+    .topnav a { color: #ddd; font-size: 0.8rem; text-decoration: none; }
+    .topnav a:hover { color: #fff; text-decoration: underline; }
+
+    .main { padding: 2rem 2.5rem; max-width: 1060px; }
+
+    /* ── Section block ── */
+    .unit { margin-bottom: 3rem; }
+
+    .section-header {
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 2px solid;
+    }
+    .section-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .section-header p {
+      font-size: 12px;
+      margin-top: 0.2rem;
+      font-style: italic;
+    }
+
+    /* Section accent colors */
+    .s1 .section-header { border-color: #d97706; }
+    .s1 .section-header h2 { color: #92400e; }
+    .s1 .section-header p  { color: #b45309; }
+    .s1 .week-bar          { background: #fef3c7; color: #92400e; }
+    .s1 .lec-badge         { background: #fef3c7; color: #92400e; }
+
+    .s2 .section-header { border-color: #dc2626; }
+    .s2 .section-header h2 { color: #7f1d1d; }
+    .s2 .section-header p  { color: #991b1b; }
+    .s2 .week-bar          { background: #fee2e2; color: #7f1d1d; }
+    .s2 .lec-badge         { background: #fee2e2; color: #7f1d1d; }
+
+    .s3 .section-header { border-color: #374151; }
+    .s3 .section-header h2 { color: #111827; }
+    .s3 .section-header p  { color: #4b5563; }
+    .s3 .week-bar          { background: #f3f4f6; color: #374151; }
+    .s3 .lec-badge         { background: #f3f4f6; color: #374151; }
+
+    /* ── Week card grid ── */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .week-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+    .week-card:hover {
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      border-color: #ccc;
+    }
+
+    .week-bar {
+      padding: 0.45rem 1rem;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* 2-column lecture grid — used for 2 or 4 lectures */
+    .lec-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .lec-pane {
+      padding: 0.75rem 1rem 0.8rem;
+    }
+    .lec-pane + .lec-pane {
+      border-left: 1px solid var(--border);
+    }
+    /* Rows 2+ get a top border */
+    .lec-pair .lec-pane:nth-child(n+3) {
+      border-top: 1px solid var(--border);
+    }
+    /* First column of every row after row 1 gets no left border */
+    .lec-pair .lec-pane:nth-child(odd):not(:first-child) {
+      border-left: none;
+    }
+
+    .lec-pane.empty {
+      background: #fafaf8;
+    }
+
+    .lec-num-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .lec-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .lec-slot {
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .lec-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      margin-bottom: 0.5rem;
+    }
+    .lec-title a { color: var(--text); text-decoration: none; }
+    .lec-title a:hover { color: var(--link); }
+    .lec-title.empty { color: var(--text-dim); font-weight: 400; font-style: italic; font-size: 12px; }
+
+    .lec-refs {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lec-refs a {
+      font-size: 11px;
+      color: var(--link);
+      text-decoration: none;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.3rem;
+      line-height: 1.4;
+    }
+    .lec-refs a:hover { text-decoration: underline; }
+    .lec-refs a::before { content: '↗'; opacity: 0.5; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>CISP 400 — Object-Oriented Programming</h1>
+  <span class="sub">Folsom Lake College &mdash; Fall 2026 &middot; Tuesdays &amp; Thursdays</span>
+  <nav class="topnav"><a href="calendar.html">Calendar</a><a href="map.html">Course map</a><a href="syllabus/p400-syllabus%28LIVE%29.html">Syllabus</a></nav>
+</div>
+
+<div class="main">
+
+  <p style="font-size:12px; color:#666; margin-bottom:1.5rem;">
+    Blue links inside each card go to <a href="https://www.learncpp.com/" style="color:#2563eb;">learncpp.com</a> — a free, open-source C++ reference that covers the topics for that lecture.
+  </p>
+
+  <!-- ═══════════════════════════════════════════════════
+       C++ is like other languages
+       ═══════════════════════════════════════════════════ -->
+  <div class="unit s1">
+    <div class="section-header">
+      <h2>C++ is like other languages</h2>
+      <p>Build fluency with familiar programming structures.</p>
+    </div>
+    <div class="week-grid">
+
+      <!-- Week 1 -->
+      <div class="week-card">
+        <div class="week-bar">Week 1 &mdash; Aug 25 &ndash; Aug 27</div>
+        <div class="lec-pair">
+
+          <!-- 01.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">01.01</span><span class="lec-slot">Tue Aug 25</span></div>
+            <div class="lec-title"><a href="p400_lecture_01.01/p400_lecture_01.01.html">Course Introduction</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-programs-and-programming-languages/">0.2 — Programs and programming languages</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/statements-and-the-structure-of-a-program/">1.1 — Statements and program structure</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/comments/">1.2 — Comments</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/keywords-and-naming-identifiers/">1.7 — Keywords and naming identifiers</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/developing-your-first-program/">1.11 — Developing your first program</a>
+            </div>
+          </div>
+
+          <!-- 01.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">01.02</span><span class="lec-slot">Thu Aug 27</span></div>
+            <div class="lec-title"><a href="p400_lecture_01.02/p400_lecture_01.02.html">C++ Programming Review</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/variable-assignment-and-initialization/">1.4 &mdash; Variable assignment and initialization</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-if-statements/">4.10 &mdash; Introduction to if statements</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/for-statements/">8.10 &mdash; For statements</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-functions/">2.1 &mdash; Introduction to functions</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/lvalue-references/">12.3 &mdash; Lvalue references</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 2 -->
+      <div class="week-card">
+        <div class="week-bar">Week 2 &mdash; Sep 1 &ndash; Sep 3</div>
+        <div class="lec-pair">
+
+          <!-- 02.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">02.01</span><span class="lec-slot">Tue Sep 1</span></div>
+            <div class="lec-title"><a href="p400_lecture_02.01/p400_lecture_02.01.html">Intro to Pointers</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-compound-data-types/">12.1 &mdash; Introduction to compound data types</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-pointers/">12.7 &mdash; Introduction to pointers</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/lvalue-references/">12.3 &mdash; Lvalue references</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/c-style-array-decay/">17.8 &mdash; C-style array decay</a>
+            </div>
+          </div>
+
+          <!-- 02.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">02.02</span><span class="lec-slot">Thu Sep 3</span></div>
+            <div class="lec-title"><a href="p400_lecture_02.02/p400_lecture_02.02.html">Working with Pointers</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/null-pointers/">12.8 &mdash; Null pointers</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/pointers-and-const/">12.9 &mdash; Pointers and const</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/pass-by-address/">12.10 &mdash; Pass by address</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/return-by-reference-and-return-by-address/">12.12 &mdash; Return by reference and return by address</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/function-pointers/">20.1 &mdash; Function pointers</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 3 -->
+      <div class="week-card">
+        <div class="week-bar">Week 3 &mdash; Sep 8 &ndash; Sep 10</div>
+        <div class="lec-pair">
+
+          <!-- 03.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">03.01</span><span class="lec-slot">Tue Sep 8</span></div>
+            <div class="lec-title"><a href="p400_lecture_03.01/p400_lecture_03.01.html">Dynamic Memory</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/the-stack-and-the-heap/">20.2 &mdash; The stack and the heap</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/dynamic-memory-allocation-with-new-and-delete/">19.1 &mdash; Dynamic memory allocation with new and delete</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/dynamically-allocating-arrays/">19.2 &mdash; Dynamically allocating arrays</a>
+            </div>
+          </div>
+
+          <!-- 03.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">03.02</span><span class="lec-slot">Thu Sep 10</span></div>
+            <div class="lec-title"><a href="p400_lecture_03.02/p400_lecture_03.02.html">Programming Exercise III</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-program-defined-user-defined-types/">13.1 &mdash; Introduction to program-defined types</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-structs-members-and-member-selection/">13.7 &mdash; Introduction to structs, members, and member selection</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-object-oriented-programming/">14.1 &mdash; Introduction to object-oriented programming</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-classes/">14.2 &mdash; Introduction to classes</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 4 -->
+      <div class="week-card">
+        <div class="week-bar">Week 4 &mdash; Sep 15 &ndash; Sep 17</div>
+        <div class="lec-pair">
+
+          <!-- 04.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">04.01</span><span class="lec-slot">Tue Sep 15</span></div>
+            <div class="lec-title"><a href="p400_lecture_04.01/p400_lecture_04.01.html">OOP I</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/member-functions/">14.3 &mdash; Member functions</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/public-and-private-members-and-access-specifiers/">14.5 &mdash; Public and private members and access specifiers</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/access-functions/">14.6 &mdash; Access functions</a>
+            </div>
+          </div>
+
+          <!-- 04.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">04.02</span><span class="lec-slot">Thu Sep 17</span></div>
+            <div class="lec-title"><a href="p400_lecture_04.02/p400_lecture_04.02.html">Methods and Constructors</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-constructors/">14.9 &mdash; Introduction to constructors</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/constructor-member-initializer-lists/">14.10 &mdash; Constructor member initializer lists</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/delegating-constructors/">14.12 &mdash; Delegating constructors</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-destructors/">15.4 &mdash; Introduction to destructors</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 5 -->
+      <div class="week-card">
+        <div class="week-bar">Week 5 &mdash; Sep 22 &ndash; Sep 24</div>
+        <div class="lec-pair">
+
+          <!-- 05.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">05.01</span><span class="lec-slot">Tue Sep 22</span></div>
+            <div class="lec-title"><a href="p400_lecture_05.01/p400_lecture_05.01.html">Class Relationships and Object Arrays</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/unscoped-enumerations/">13.2 &mdash; Unscoped enumerations</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/scoped-enumerations-enum-classes/">13.6 &mdash; Scoped enumerations (enum classes)</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-c-style-arrays/">17.7 &mdash; Introduction to C-style arrays</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/dynamically-allocating-arrays/">19.2 &mdash; Dynamically allocating arrays</a>
+            </div>
+          </div>
+
+          <!-- 05.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">05.02</span><span class="lec-slot">Thu Sep 24</span></div>
+            <div class="lec-title"><a href="p400_lecture_05.02/p400_lecture_05.02.html">Dependencies, Object Arrays, and RAII</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/object-relationships/">23.1 &mdash; Object relationships</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/dependencies/">23.5 &mdash; Dependencies</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-smart-pointers-move-semantics/">22.1 &mdash; Introduction to smart pointers and move semantics</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 6 -->
+      <div class="week-card">
+        <div class="week-bar">Week 6 &mdash; Sep 29 &ndash; Oct 1</div>
+        <div class="lec-pair">
+
+          <!-- 06.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">06.01</span><span class="lec-slot">Tue Sep 29</span></div>
+            <div class="lec-title"><a href="p400_lecture_06.01/p400_lecture_06.01.html">Anonymous Objects and Adapter Pattern</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/temporary-class-objects/">14.13 &mdash; Temporary class objects</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/object-relationships/">23.1 &mdash; Object relationships</a>
+            </div>
+          </div>
+
+          <!-- 06.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">06.02</span><span class="lec-slot">Thu Oct 1</span></div>
+            <div class="lec-title"><a href="p400_lecture_06.02/p400_lecture_06.02.html">C-Strings and Conversions</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/c-style-strings/">17.10 &mdash; C-style strings</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-stdstring/">5.7 &mdash; Introduction to std::string</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/numeric-conversions/">10.3 &mdash; Numeric conversions</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /week-grid s1 -->
+  </div><!-- /unit s1 -->
+
+  <!-- ═══════════════════════════════════════════════════
+       Controlled De-Abstraction
+       ═══════════════════════════════════════════════════ -->
+  <div class="unit s2">
+    <div class="section-header">
+      <h2>Controlled De-Abstraction</h2>
+      <p>Now we look at what the abstraction was hiding.</p>
+    </div>
+    <div class="week-grid">
+
+      <!-- Week 7 -->
+      <div class="week-card">
+        <div class="week-bar">Week 7 &mdash; Oct 6 &ndash; Oct 8</div>
+        <div class="lec-pair">
+
+          <!-- 07.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">07.01</span><span class="lec-slot">Tue Oct 6</span></div>
+            <div class="lec-title"><a href="p400_lecture_07.01/p400_lecture_07.01.html">More OOP: The this Pointer, Static Members, Operators, and Friends</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/the-hidden-this-pointer-and-member-function-chaining/">15.1 &mdash; The hidden this pointer and member function chaining</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/const-class-objects-and-const-member-functions/">14.4 &mdash; Const class objects and const member functions</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/static-member-variables/">15.6 &mdash; Static member variables</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/static-member-functions/">15.7 &mdash; Static member functions</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-operator-overloading/">21.1 &mdash; Introduction to operator overloading</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/friend-non-member-functions/">15.8 &mdash; Friend non-member functions</a>
+            </div>
+          </div>
+
+          <!-- 07.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">07.02</span><span class="lec-slot">Thu Oct 8</span></div>
+            <div class="lec-title"><a href="p400_lecture_07.02/p400_lecture_07.02.html">Operator Overloading, Friends, and Streams</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/overloading-the-arithmetic-operators-using-friend-functions/">21.2 &mdash; Overloading the arithmetic operators using friend functions</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/overloading-the-io-operators/">21.4 &mdash; Overloading the I/O operators</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/overloading-operators-using-member-functions/">21.5 &mdash; Overloading operators using member functions</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/friend-classes-and-friend-member-functions/">15.9 &mdash; Friend classes and friend member functions</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 8 -->
+      <div class="week-card">
+        <div class="week-bar">Week 8 &mdash; Oct 13 &ndash; Oct 15</div>
+        <div class="lec-pair">
+
+          <!-- 08.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">08.01</span><span class="lec-slot">Tue Oct 13</span></div>
+            <div class="lec-title"><a href="p400_lecture_08.01/p400_lecture_08.01.html">Shallow Copies</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/the-copy-constructor/">14.14 &mdash; Introduction to the copy constructor</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/overloading-the-assignment-operator/">21.12 &mdash; Overloading the assignment operator</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/shallow-vs-deep-copying/">21.13 &mdash; Shallow vs. deep copying</a>
+            </div>
+          </div>
+
+          <!-- 08.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">08.02</span><span class="lec-slot">Thu Oct 15</span></div>
+            <div class="lec-title"><a href="p400_lecture_08.02/p400_lecture_08.02.html">Deep Copies and Move Operations</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/shallow-vs-deep-copying/">21.13 &mdash; Shallow vs. deep copying</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-smart-pointers-move-semantics/">22.1 &mdash; Introduction to smart pointers and move semantics</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/move-constructors-and-move-assignment/">22.3 &mdash; Move constructors and move assignment</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/stdmove/">22.4 &mdash; std::move</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 9 -->
+      <div class="week-card">
+        <div class="week-bar">Week 9 &mdash; Oct 20 &ndash; Oct 22</div>
+        <div class="lec-pair">
+
+          <!-- 09.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">09.01</span><span class="lec-slot">Tue Oct 20</span></div>
+            <div class="lec-title"><a href="p400_lecture_09.01/p400_lecture_09.01.html">Functors, for_each, and Invariants</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/overloading-the-parenthesis-operator/">21.10 &mdash; Overloading the parenthesis operator</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/range-based-for-loops-for-each/">16.8 &mdash; Range-based for loops (for-each)</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-standard-library-algorithms/">18.3 &mdash; Introduction to standard library algorithms</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/assert-and-static_assert/">9.6 &mdash; Assert and static_assert</a>
+            </div>
+          </div>
+
+          <!-- 09.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">09.02</span><span class="lec-slot">Thu Oct 22</span></div>
+            <div class="lec-title"><a href="p400_lecture_09.02/p400_lecture_09.02.html">Functors to Lambdas</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-lambdas-anonymous-functions/">20.6 &mdash; Introduction to lambdas (anonymous functions)</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/lambda-captures/">20.7 &mdash; Lambda captures</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-standard-library-algorithms/">18.3 &mdash; Introduction to standard library algorithms</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 10 -->
+      <div class="week-card">
+        <div class="week-bar">Week 10 &mdash; Oct 27 &ndash; Oct 29</div>
+        <div class="lec-pair">
+
+          <div class="lec-pane empty">
+            <div class="lec-num-row"><span class="lec-slot">Tue Oct 27</span></div>
+            <div class="lec-title empty">No Class &mdash; Instructor Unavailable</div>
+          </div>
+
+          <div class="lec-pane empty">
+            <div class="lec-num-row"><span class="lec-slot">Thu Oct 29</span></div>
+            <div class="lec-title empty">No Class &mdash; Instructor Unavailable</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 11 -->
+      <div class="week-card">
+        <div class="week-bar">Week 11 &mdash; Nov 3 &ndash; Nov 5</div>
+        <div class="lec-pair">
+
+          <!-- 10.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">10.01</span><span class="lec-slot">Tue Nov 3</span></div>
+            <div class="lec-title"><a href="p400_lecture_10.01/p400_lecture_10.01.html">Type Conversion, Conversion Safety, Operator Chaining, and Unit Testing</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/overloading-typecasts/">21.11 &mdash; Overloading typecasts</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/converting-constructors-and-the-explicit-keyword/">14.16 &mdash; Converting constructors and the explicit keyword</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/the-hidden-this-pointer-and-member-function-chaining/">15.1 &mdash; The hidden this pointer and member function chaining</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/implicit-type-conversion/">10.1 &mdash; Implicit type conversion</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-testing-your-code/">9.1 &mdash; Introduction to testing your code</a>
+            </div>
+          </div>
+
+          <!-- 11.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">11.01</span><span class="lec-slot">Thu Nov 5</span></div>
+            <div class="lec-title"><a href="p400_lecture_11.01/p400_lecture_11.01.html">Class Relationships, Composition, and Exception Basics</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/object-relationships/">23.1 &mdash; Object relationships</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/composition/">23.2 &mdash; Composition</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/aggregation/">23.3 &mdash; Aggregation</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/constructor-member-initializer-lists/">14.10 &mdash; Constructor member initializer lists</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/the-need-for-exceptions/">27.1 &mdash; The need for exceptions</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/basic-exception-handling/">27.2 &mdash; Basic exception handling</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/exceptions-functions-and-stack-unwinding/">27.3 &mdash; Exceptions, functions, and stack unwinding</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /week-grid s2 -->
+  </div><!-- /unit s2 -->
+
+  <!-- ═══════════════════════════════════════════════════
+       Raw Power
+       ═══════════════════════════════════════════════════ -->
+  <div class="unit s3">
+    <div class="section-header">
+      <h2>Raw Power</h2>
+      <p>This is why STL was invented.</p>
+    </div>
+    <div class="week-grid">
+
+      <!-- Week 12 -->
+      <div class="week-card">
+        <div class="week-bar">Week 12 &mdash; Nov 10 &ndash; Nov 12</div>
+        <div class="lec-pair">
+
+          <div class="lec-pane empty">
+            <div class="lec-num-row"><span class="lec-slot">Tue Nov 10</span></div>
+            <div class="lec-title empty">No Class &mdash; Instructor Unavailable</div>
+          </div>
+
+          <!-- 11.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">11.02</span><span class="lec-slot">Thu Nov 12</span></div>
+            <div class="lec-title"><a href="p400_lecture_11.02/p400_lecture_11.02.html">Inheritance Basics</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-inheritance/">24.1 &mdash; Introduction to inheritance</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/basic-inheritance-in-c/">24.2 &mdash; Basic inheritance in C++</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/order-of-construction-of-derived-classes/">24.3 &mdash; Order of construction of derived classes</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/constructors-and-initialization-of-derived-classes/">24.4 &mdash; Constructors and initialization of derived classes</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/inheritance-and-access-specifiers/">24.5 &mdash; Inheritance and access specifiers</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 13 -->
+      <div class="week-card">
+        <div class="week-bar">Week 13 &mdash; Nov 17 &ndash; Nov 19</div>
+        <div class="lec-pair">
+
+          <div class="lec-pane empty">
+            <div class="lec-num-row"><span class="lec-slot">Tue Nov 17</span></div>
+            <div class="lec-title empty">No Class &mdash; Instructor Unavailable</div>
+          </div>
+
+          <!-- 12.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">12.01</span><span class="lec-slot">Thu Nov 19</span></div>
+            <div class="lec-title"><a href="p400_lecture_12.01/p400_lecture_12.01.html">Overriding and Multiple Inheritance</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/adding-new-functionality-to-a-derived-class/">24.6 &mdash; Adding new functionality to a derived class</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/calling-inherited-functions-and-overriding-behavior/">24.7 &mdash; Calling inherited functions and overriding behavior</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/hiding-inherited-functionality/">24.8 &mdash; Hiding inherited functionality</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/multiple-inheritance/">24.9 &mdash; Multiple inheritance</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/virtual-base-classes/">25.8 &mdash; Virtual base classes</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 14 -->
+      <div class="week-card">
+        <div class="week-bar">Week 14 &mdash; Nov 24 &ndash; Nov 26</div>
+        <div class="lec-pair">
+
+          <!-- 13.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">13.02</span><span class="lec-slot">Tue Nov 24</span></div>
+            <div class="lec-title"><a href="p400_lecture_13.02/p400_lecture_13.02.html">Polymorphism and Virtual Functions</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/pointers-and-references-to-the-base-class-of-derived-objects/">25.1 &mdash; Pointers and references to the base class of derived objects</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/virtual-functions/">25.2 &mdash; Virtual functions and polymorphism</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/the-override-and-final-specifiers-and-covariant-return-types/">25.3 &mdash; The override and final specifiers</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/virtual-destructors-virtual-assignment-and-overriding-virtualization/">25.4 &mdash; Virtual destructors</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/object-slicing/">25.9 &mdash; Object slicing</a>
+            </div>
+          </div>
+
+          <div class="lec-pane empty">
+            <div class="lec-num-row"><span class="lec-slot">Thu Nov 26</span></div>
+            <div class="lec-title empty">No Class &mdash; Thanksgiving Recess</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 15 -->
+      <div class="week-card">
+        <div class="week-bar">Week 15 &mdash; Dec 1 &ndash; Dec 3</div>
+        <div class="lec-pair">
+
+          <!-- 14.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">14.01</span><span class="lec-slot">Tue Dec 1</span></div>
+            <div class="lec-title"><a href="p400_lecture_14.01/p400_lecture_14.01.html">Abstract Classes and Polymorphic Data Structures</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/pure-virtual-functions-abstract-base-classes-and-interface-classes/">25.7 &mdash; Pure virtual functions, abstract base classes, and interface classes</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/dynamic-casting/">25.10 &mdash; Dynamic casting</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/printing-inherited-classes-using-operator/">25.11 &mdash; Printing inherited classes using operator&lt;&lt;</a>
+            </div>
+          </div>
+
+          <!-- 14.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">14.02</span><span class="lec-slot">Thu Dec 3</span></div>
+            <div class="lec-title"><a href="p400_lecture_14.02/p400_lecture_14.02.html">Exception Hierarchies and Safety</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/exceptions-classes-and-inheritance/">27.5 &mdash; Exceptions, classes, and inheritance</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/exception-dangers-and-downsides/">27.8 &mdash; Exception dangers and downsides</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/exception-specifications-and-noexcept/">27.9 &mdash; Exception specifications and noexcept</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 16 -->
+      <div class="week-card">
+        <div class="week-bar">Week 16 &mdash; Dec 8 &ndash; Dec 10</div>
+        <div class="lec-pair">
+
+          <!-- 15.02 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">15.02</span><span class="lec-slot">Tue Dec 8</span></div>
+            <div class="lec-title"><a href="p400_lecture_15.02/p400_lecture_15.02.html">Function Templates</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/function-templates/">11.6 &mdash; Function templates</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/class-templates-with-member-functions/">15.5 &mdash; Class templates with member functions</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/template-classes/">26.1 &mdash; Template classes</a>
+            </div>
+          </div>
+
+          <!-- 15.01 -->
+          <div class="lec-pane">
+            <div class="lec-num-row"><span class="lec-badge">15.01</span><span class="lec-slot">Thu Dec 10</span></div>
+            <div class="lec-title"><a href="p400_lecture_15.01/p400_lecture_15.01.html">The Standard Template Library: Why STL Was Invented</a></div>
+            <div class="lec-refs">
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-containers-and-arrays/">16.1 &mdash; Introduction to containers and arrays</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-stdvector-and-list-constructors/">16.2 &mdash; Introduction to std::vector and list constructors</a>
+              <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-standard-library-algorithms/">18.3 &mdash; Introduction to standard library algorithms</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Week 17: finals -->
+      <div class="week-card">
+        <div class="week-bar">Week 17 &mdash; Finals Period</div>
+        <div class="lec-pair">
+
+          <div class="lec-pane empty">
+            <div class="lec-num-row"><span class="lec-slot">Dec 11 &ndash; 17</span></div>
+            <div class="lec-title empty">Final exams &mdash; no lectures</div>
+          </div>
+
+          <div class="lec-pane empty">
+            <div class="lec-num-row"><span class="lec-slot">Thu Dec 17</span></div>
+            <div class="lec-title empty">Final Project due &mdash; last day of the semester</div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /week-grid s3 -->
+  </div><!-- /unit s3 -->
+
+</div><!-- /main -->
+</body>
+</html>
