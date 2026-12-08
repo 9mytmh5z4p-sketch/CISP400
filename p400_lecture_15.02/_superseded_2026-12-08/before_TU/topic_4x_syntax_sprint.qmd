@@ -1,0 +1,155 @@
+<!-- Topic 4x: Syntax Sprint -->
+<!-- Slides 41–46 -->
+
+# Syntax Sprint
+<!-- Slide 40 -->
+
+## Syntax Sprint
+
+- Round 1: write a template and test it.
+- Rounds 2 to 4: break it on purpose. Write down the first error line, then undo the change.
+
+::: notes
+Slides 41–46
+
+Keep it moving. Reveal each answer only after most of the room has compiled. The answer sheet is assets/syntax_sprint_instructor.md; every result was checked with g++ 11.4 and -Wall -Wextra.
+
+Full solution: cpp/syntax_sprint/sprint_solution.cpp
+:::
+
+<!-- Slide 41 -->
+
+---
+
+## Round 1: Write It, Test It
+
+- Write a function template `twice` that takes one `x` and returns `x + x`.
+- Test it: in `main`, print `twice(4)`, `twice(2.5)`, and `twice(string("ho"))`.
+- Predict all three lines before you run it.
+
+::: notes
+No answer on this slide on purpose; students write and test before they see anything. Common slips: forgetting template <typename T>; writing int instead of T for the return type.
+:::
+
+<!-- Slide 42 -->
+
+---
+
+## Round 1: Answer
+
+:::: {.columns}
+
+::: {.column width="62%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+template <typename T>
+T twice(T x) {
+    return x + x;
+}
+
+int main() {
+    cout << twice(4) << endl;               // T = int
+    cout << twice(2.5) << endl;             // T = double
+    cout << twice(string("ho")) << endl;    // T = string
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="38%"}
+::: {style="font-size: 60%;"}
+~~~
+8
+5
+hoho
+~~~
+:::
+
+- One template, three types. `+` adds numbers and joins strings.
+:::
+
+::::
+
+::: notes
+2.5 + 2.5 is 5.0, and cout prints it as 5. For a string, + joins the two copies: "hoho".
+
+Full program: cpp/syntax_sprint/sprint_solution.cpp
+:::
+
+<!-- Slide 43 -->
+
+---
+
+## Round 2: Break It
+
+- Delete the line `template <typename T>`. Compile.
+
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+error: 'T' does not name a type
+~~~
+:::
+
+- Without the template line, `T` is just a name nobody declared. Put it back.
+:::
+
+::: notes
+g++ also reports "'twice' was not declared in this scope" at the call, because the function itself failed to compile.
+
+File: cpp/syntax_sprint/break3_no_template_line.cpp
+:::
+
+<!-- Slide 44 -->
+
+---
+
+## Round 3: Break It Again
+
+- Change `twice(string("ho"))` to `twice("ho")`. Compile.
+
+::: {.fragment}
+::: {style="font-size: 55%;"}
+~~~
+error: invalid operands of types 'const char*'
+and 'const char*' to binary 'operator+'
+~~~
+:::
+
+- `"ho"` is a C-string, so `T` is `const char*`. You can't add two pointers.
+- `twice` needs `+`. A pointer breaks the contract. Put `string(...)` back.
+:::
+
+::: notes
+This is why slide 12 used string("apple"). The error points at the return line inside twice, with "required from here" pointing at the call in main.
+
+File: cpp/syntax_sprint/break4_c_string.cpp
+:::
+
+<!-- Slide 45 -->
+
+---
+
+## Round 4: It Compiles, But...
+
+- Add `cout << twice<int>(2.7) << endl;` and run it. Predict first.
+
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+4
+~~~
+:::
+
+- `<int>` makes it `twice(int)`, so `2.7` is chopped to `2`, and `2 + 2` is `4`.
+- No error, no warning. You chose the direction (slide 19).
+:::
+
+::: notes
+Most students will predict 5.4. Naming T as int turns the call into an ordinary function call with an int parameter, so 2.7 is converted on the way in. Only -Wconversion would warn.
+
+File: cpp/syntax_sprint/break5_name_int.cpp
+:::
+
+<!-- Slide 46 -->

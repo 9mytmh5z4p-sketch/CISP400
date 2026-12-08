@@ -1,8 +1,8 @@
 <!-- Topic 4: Generic Programming: the Third Paradigm -->
-<!-- Slides 29–34 -->
+<!-- Slides 33–40 -->
 
 # Generic Programming: the Third Paradigm
-<!-- Slide 28 -->
+<!-- Slide 32 -->
 
 ## Big Idea {.smaller}
 
@@ -10,12 +10,12 @@
 - C++ supports three of them, and you've now used **ALL THREE**.
 
 ::: notes
-Slides 29–34
+Slides 33–40
 
 Now that students have felt the problem and used the tool, name the idea. This is the high-level view of the whole day.
 :::
 
-<!-- Slide 29 -->
+<!-- Slide 33 -->
 
 ---
 
@@ -34,13 +34,23 @@ Now that students have felt the problem and used the tool, name the idea. This i
 None of these replaces the others. A real program has procedural functions, a class hierarchy where types are related, and templates where an algorithm doesn't care about the type. The skill is picking the right one for each job, which is what Which Tool? practiced.
 :::
 
-<!-- Slide 30 -->
+<!-- Slide 34 -->
 
 ---
 
 ## Alexander Stepanov
 
+:::: {.columns}
+
+::: {.column width="40%"}
+![](assets/cppcon-stepanov.PNG){style="max-height: 38vh;" fig-alt="Alexander Stepanov"}
+:::
+
+::: {.column width="60%"}
 - Designed the **Standard Template Library**, the STL. In the C++ standard since 1994.
+:::
+
+::::
 
 > "People confuse generic programming with using (and abusing) C++ templates. Generic programming is about abstracting and classifying algorithms and data structures."
 >
@@ -52,7 +62,31 @@ Stepanov's point: templates are the tool; generic programming is the idea. The i
 Sources: Stepanov, "Short History of STL," stepanovpapers.com; Stepanov interview, Slashdot, 2015 (STL accepted in 1994); Wikipedia, "History of the Standard Template Library" (ideas from 1979, presented November 1993).
 :::
 
-<!-- Slide 31 -->
+<!-- Slide 35 -->
+
+---
+
+![](assets/3_para.png){style="height: 85vh; max-height: 85vh; width: auto; margin: 0 auto;" fig-align="center" fig-alt="Procedural ties a type to an algorithm, so you need a different algorithm for different types. OOP ties a container to an algorithm: a class bundles data with the operations. Generic programming separates type, container, and algorithm into building blocks you can swap out at will."}
+
+::: notes
+What each paradigm ties together. Procedural: the algorithm is tied to one type (sortInts only sorts ints; Topic 1's copy-paste problem). OOP: the algorithm is tied to one container, because a class bundles its data with the operations on it (15.01's first List<T> had average() inside it). Generic programming unties all three: type, container, and algorithm become separate building blocks. The contract is what lets any piece plug into any other.
+:::
+
+<!-- Slide 36 -->
+
+---
+
+## What Makes Swapping Safe?
+
+What makes the swapping safe is the contract: the algorithm states what it needs (`>` for `maxOf`, `play()` for `perform`, copying), and anything that meets those requirements plugs in. That's why the "Hidden Contract" slide matters. The contract is the connector between the two halves.
+
+- Generic programming pulls the algorithms out of the containers and the types out of both, and the contract is what lets any piece plug into any other.
+
+::: notes
+
+:::
+
+<!-- Slide 37 -->
 
 ---
 
@@ -109,22 +143,22 @@ The STL is containers like vector and algorithms like sort, written once for eve
 Full program: cpp/stl_preview.cpp
 :::
 
-<!-- Slide 32 -->
+<!-- Slide 38 -->
 
 ---
 
-## Why Not Templates Everywhere?
+## When Not to Use a Template
 
-- **Errors:** 157 lines for one missing `>`.
-- **Unwritten contracts:** you learn what `T` needs by reading the body, or by failing.
-- **Bigger programs:** one copy of the code for every type you use.
-- **No mixed lists:** a band chosen at run time still needs a base class and `virtual`.
+- **The declaration hides what `T` needs.** `double maxDouble(double a, double b)` tells you what to pass. `T maxOf(T a, T b)` doesn't: the `>` is buried in the body.
+- **No mixed lists.** A band chosen at run time still needs a base class and `virtual`.
 
 ::: notes
-These are the costs from Topics 2 and 3, gathered in one place. C++20 added concepts, which let a template write its contract down, for example template <std::totally_ordered T>; the compiler then checks the contract at the call with a short error. That is beyond this course.
+The first bullet is the Hidden Contract from Topic 2, as a trade-off. An ordinary function's parameter list states its requirements, and the compiler checks your call against that line. A virtual function's base class writes its contract down too: Instrument declares play(), and every child must match it. A template's requirements live only in its body, so you learn them by reading the body or by failing, as the Toy did. C++20 added concepts, which let a template write its contract in the declaration (for example, template <std::totally_ordered T>); that is beyond this course.
+
+The second bullet is Topic 3's Where Templates Lose.
 :::
 
-<!-- Slide 33 -->
+<!-- Slide 39 -->
 
 ---
 
@@ -138,4 +172,4 @@ These are the costs from Topics 2 and 3, gathered in one place. C++20 added conc
 
 :::
 
-<!-- Slide 34 -->
+<!-- Slide 40 -->

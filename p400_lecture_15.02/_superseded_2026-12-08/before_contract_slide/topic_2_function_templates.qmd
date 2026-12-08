@@ -1,0 +1,361 @@
+<!-- Topic 2: Function Templates -->
+<!-- Slides 11–21 -->
+
+# Function Templates
+<!-- Slide 10 -->
+
+## Big Idea {.smaller}
+
+- Write the algorithm once.
+- The compiler writes the copies, and it never forgets to change a type.
+
+::: notes
+Slides 11–21
+:::
+
+<!-- Slide 11 -->
+
+---
+
+## One maxOf
+
+:::: {.columns}
+
+::: {.column width="62%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+template <typename T>
+T maxOf(T a, T b) {
+    return (a > b) ? a : b;
+}
+
+int main() {
+    cout << "Bigger: " << maxOf(3, 7) << endl;         // T = int
+    cout << "Bigger: " << maxOf(2.5, 2.9) << endl;     // T = double
+    // string(...): a plain "apple" is a trap (see the activity)
+    cout << "Bigger: " << maxOf(string("apple"),
+                                string("pear")) << endl;  // T = string
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="38%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Bigger: 7
+Bigger: 2.9
+Bigger: pear
+~~~
+:::
+
+- One function. Three types.
+- The 2.9 is back.
+:::
+:::
+
+::::
+
+::: notes
+Same main as Topic 1, same three calls. The bug is gone because there is no second copy to get wrong: wherever the function says T, the compiler puts the same type.
+
+string("apple") is there on purpose. A plain "apple" is a C-string, not a string, and that is a trap for the activity.
+
+Full program: cpp/max_template.cpp
+:::
+
+<!-- Slide 12 -->
+
+---
+
+## Template Anatomy
+
+~~~cpp
+template <typename T>
+T maxOf(T a, T b) {
+    return (a > b) ? a : b;
+}
+~~~
+
+| Part | Meaning |
+|---|---|
+| `template <...>` | What follows is a pattern, not a function yet |
+| `typename T` | `T` is a placeholder for a type, chosen at each call |
+| `T a, T b` and the return `T` | Wherever `T` appears, the same type goes in |
+| `maxOf(3, 7)` | The compiler sees two `int`s, so `T` is `int` |
+
+::: notes
+You'll also see template <class T>. It means exactly the same thing; typename is the clearer word, because T can be int, which is not a class.
+
+Figuring out T from the arguments is called template argument deduction.
+:::
+
+<!-- Slide 13 -->
+
+---
+
+## What the Compiler Writes
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 65%;"}
+~~~cpp
+// maxOf(3, 7) makes:
+int maxOf(int a, int b) {
+    return (a > b) ? a : b;
+}
+~~~
+:::
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 65%;"}
+~~~cpp
+// maxOf(2.5, 2.9) makes:
+double maxOf(double a, double b) {
+    return (a > b) ? a : b;
+}
+~~~
+:::
+:::
+
+::::
+
+- This is called **instantiation**: the compiler stamps out one real function for each type you use.
+- Same three functions as Topic 1, but the compiler wrote them. No copy-paste, no bug.
+- Never call it with a type? That version is never written.
+
+::: notes
+The template itself is not code that runs; it is instructions for writing code. All of this happens at compile time, so the program runs as fast as the hand-written copies.
+
+This is also why templates usually live in header files: the compiler needs the whole body at every call to write a new version.
+:::
+
+<!-- Slide 14 -->
+
+---
+
+## The Hidden Contract
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+template <typename T>
+T maxOf(T a, T b) {
+    return (a > b) ? a : b;       // needs >
+}
+
+class Toy {
+private:
+    string name;
+public:
+    Toy(const string& n) : name(n) { }
+};
+
+int main() {
+    Toy a("Slinky");
+    Toy b("Yo-yo");
+    Toy bigger = maxOf(a, b);     // compiles?
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+::: {style="font-size: 80%;"}
+- Does `maxOf(a, b)` compile for two Toys? **No!**
+- `T` can be any type, as long as every line of the body works for it.
+- `maxOf` uses `>`. What does `>` mean for a Toy? Nobody said.
+- The contract is never written down. You find it by reading the body.
+:::
+:::
+:::
+
+::::
+
+::: notes
+Ask: what does the compiler need from T? Answer: >, and the ability to copy a T (it's passed and returned by value).
+
+Full program: cpp/template_error.cpp (it does not compile, on purpose)
+:::
+
+<!-- Slide 15 -->
+
+---
+
+## Reading a Template Error
+
+::: {style="font-size: 55%;"}
+~~~
+template_error.cpp: In instantiation of 'T maxOf(T, T) [with T = Toy]':
+template_error.cpp:22:23:   required from here
+template_error.cpp:8:15: error: no match for 'operator>'
+    (operand types are 'Toy' and 'Toy')
+    8 |     return (a > b) ? a : b;
+...
+(g++ 11: 157 lines in all)
+~~~
+:::
+
+- `[with T = Toy]`: which version the compiler was writing.
+- `required from here`: **YOUR** line, the call that caused it.
+- The first `error:`: what went wrong. Everything after it is the compiler listing every `>` it knows. Skip it.
+- Clang (Xcode) words it differently. Look for the line that names **YOUR** file.
+
+::: notes
+Template errors are famous for being long; this one is 157 lines from g++ 11. Clang's version is shorter: "invalid operands to binary expression ('Toy' and 'Toy')" with a note "in instantiation of function template specialization 'maxOf<Toy>' requested here". Same strategy: find your file's line and the first error, almost all of it "candidate" notes for operator> on pairs, iterators, and strings. Students will meet errors like this from the STL on Thursday. The survival skill: find "required from here" and the first "error:".
+
+Two fixes: give Toy an operator> (operator overloading, earlier this semester), or don't use maxOf on Toys.
+:::
+
+<!-- Slide 16 -->
+
+---
+
+## Before You Use a Template
+
+- Before you use a template with a type, make sure that type supports every operation the template uses. For `maxOf`, that's `>`.
+- If the template passes or returns `T` by value, as `maxOf` does, the type must be copyable.
+
+::: notes
+For maxOf, the operation is >. The copy matters because maxOf takes a and b by value and returns a T by value, so T must be copyable.
+:::
+
+<!-- Slide 17 -->
+
+---
+
+## The Mixed-Type Trap
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+template <typename T>
+T maxOf(T a, T b) {           // a and b: the SAME T
+    return (a > b) ? a : b;
+}
+
+int main() {
+    cout << maxOf(3, 4.5) << endl;
+    return 0;
+}
+~~~
+:::
+
+::: {.fragment}
+::: {style="font-size: 50%;"}
+~~~
+error: no matching function for call
+to 'maxOf(int, double)'
+note: deduced conflicting types for
+parameter 'T' ('int' and 'double')
+~~~
+:::
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+::: {style="font-size: 72%;"}
+- The compiler reads each argument on its own: `3` says `T` is `int`. `4.5` says `T` is `double`.
+- `T` can only be **ONE** type.
+- While it's figuring out `T`, the compiler **NEVER** converts. Not `int` to `double`, not `double` to `int`. It refuses to guess.
+- Figuring out `T` from the arguments is called **template argument deduction**.
+:::
+:::
+:::
+
+::::
+
+::: notes
+Template argument deduction matches each argument's exact type against T, with no conversions, so the two answers conflict and the call fails. An ordinary function like Topic 1's maxDouble would have converted silently; that's how 2.9 became 2.
+
+Full program: cpp/mixed_types.cpp (it does not compile, on purpose)
+:::
+
+<!-- Slide 18 -->
+
+---
+
+## You Choose the Direction
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+cout << maxOf<double>(3, 4.5) << endl;  // T = double
+cout << maxOf(3.0, 4.5) << endl;        // both doubles
+cout << maxOf<int>(3, 4.5) << endl;     // T = int
+~~~
+:::
+
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+4.5
+4.5
+4
+~~~
+:::
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 72%;"}
+- `<double>` names `T` first, so the function is `maxOf(double, double)`. Then the usual conversion runs: `3` becomes `3.0`. Nothing lost.
+- `maxOf(3.0, 4.5)`: both arguments are already `double`s, so `T` is `double` and nothing needs converting.
+- `<int>` makes it `maxOf(int, int)`, so `4.5` is chopped to `4`. That's Topic 1's bug, and you asked for it.
+- The compiler won't pick a direction for you. **YOU** pick, so pick the one that loses nothing.
+:::
+:::
+:::
+
+::::
+
+::: notes
+Once T is named, the call is an ordinary function call, and ordinary conversions apply. int to double is safe (widening); double to int drops the fraction (narrowing). g++ -Wall says nothing about the 4; only -Wconversion (here, -Wfloat-conversion) warns: "conversion from 'double' to 'int' changes value from '4.5e+0' to '4'".
+
+Full program: cpp/mixed_types_fixed.cpp
+:::
+
+<!-- Slide 19 -->
+
+---
+
+## Function Template Algorithm
+
+- Write the function once, for one real type, and test it.
+- Put `template <typename T>` above it.
+- Replace that type with `T` everywhere it should vary.
+- Check the contract: every operation on a `T` must work for every type you'll call it with.
+
+::: notes
+Starting from a working int version is the practical way to write a template; the compiler gives much clearer errors for ordinary functions.
+:::
+
+<!-- Slide 20 -->
+
+---
+
+## Point
+
+- The compiler writes the copies. **YOU** write the contract.
+
+**Bottom Line: One template, every type that keeps the contract.**
+
+::: notes
+
+:::
+
+<!-- Slide 21 -->

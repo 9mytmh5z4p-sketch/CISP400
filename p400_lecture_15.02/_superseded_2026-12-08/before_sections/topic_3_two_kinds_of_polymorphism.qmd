@@ -1,0 +1,251 @@
+<!-- Topic 3: Two Kinds of Polymorphism -->
+<!-- Slides 23–29 -->
+
+# Two Kinds of Polymorphism
+<!-- Slide 22 -->
+
+## Big Idea {.smaller}
+
+- Polymorphism: one interface, many types.
+- For three weeks we got it at **RUN** time. Templates get it at **COMPILE** time.
+
+::: notes
+Slides 23–29
+
+Same task twice: make a band play. First the way students know (13.02 and 14.01), then with a template.
+:::
+
+<!-- Slide 23 -->
+
+---
+
+## The OOP Way
+
+:::: {.columns}
+
+::: {.column width="62%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class Instrument {
+public:
+    virtual void play() const = 0;
+    virtual ~Instrument() = default;
+};
+
+class Guitar : public Instrument { ... play() const override ... };
+class Drum   : public Instrument { ... play() const override ... };
+
+void perform(const Instrument& i) {     // one function, any Instrument
+    i.play();                           // decided at run time
+}
+
+int main() {
+    Guitar g;
+    Drum d;
+    Instrument* band[2] = {&g, &d};     // one array, mixed types
+    for (int i = 0; i < 2; i++) {
+        perform(*band[i]);
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="38%"}
+::: {style="font-size: 60%;"}
+~~~
+Guitar: twang
+Drum: boom boom
+~~~
+:::
+
+- Nothing new: 14.01's abstract base class.
+- Guitar and Drum **MUST** be Instruments.
+:::
+
+::::
+
+::: notes
+A quick recap, not a reteach. Point at the three things this needs: a shared base class, virtual, and a reference or pointer.
+
+Full program: cpp/virtual_band.cpp
+:::
+
+<!-- Slide 24 -->
+
+---
+
+## The Template Way
+
+:::: {.columns}
+
+::: {.column width="62%"}
+::: {style="font-size: 50%;"}
+~~~cpp
+class Guitar {                          // inherits from nothing
+public:
+    void play() const { cout << "Guitar: twang" << endl; }
+};
+
+class Drum {                            // inherits from nothing
+public:
+    void play() const { cout << "Drum: boom boom" << endl; }
+};
+
+class Duck {                            // not even an instrument
+public:
+    void play() const { cout << "Duck: quack" << endl; }
+};
+
+template <typename T>
+void perform(const T& x) {              // any type with play()
+    x.play();                           // decided at compile time
+}
+
+int main() {
+    Guitar g;
+    Drum d;
+    Duck donald;
+    perform(g);
+    perform(d);
+    perform(donald);
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="38%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Guitar: twang
+Drum: boom boom
+Duck: quack
+~~~
+:::
+
+- No base class. No `virtual`. No pointers.
+- The Duck is welcome. It has a `play()`.
+:::
+:::
+
+::::
+
+::: notes
+Ask before revealing: does perform(donald) compile? Yes. The template's contract is only "T has a play() const". Nothing asks whether T is an Instrument.
+
+This is sometimes called duck typing: if it has play(), it can perform.
+
+Full program: cpp/template_band.cpp
+:::
+
+<!-- Slide 25 -->
+
+---
+
+## What Changed?
+
+| | Virtual functions | Templates |
+|---|---|---|
+| Types must be related | Yes: one base class | No: any type that fits the contract |
+| Type is chosen | At run time | At compile time |
+| Polymorphism requires a pointer or reference | Yes | No: `const T&` only avoids a copy |
+| Code in the program | One `perform` | One `perform` per type used |
+| The contract | Written down: the base class | Unwritten: whatever the body uses |
+
+::: notes
+The last row connects to Topic 2's Hidden Contract. With virtual, the compiler checks Guitar against Instrument when Guitar is written. With templates, the check happens only when perform is called with a type, which is why the errors show up at the call and run 157 lines.
+:::
+
+<!-- Slide 26 -->
+
+---
+
+## Where Templates Lose
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+// Guitar and Drum: no base class
+
+int main() {
+    Guitar g;
+    Drum d;
+    Guitar* band[2] = {&g, &d};    // what type points at both?
+    band[0]->play();
+    return 0;
+}
+~~~
+:::
+
+::: {style="font-size: 50%;"}
+~~~
+error: cannot convert 'Drum*' to 'Guitar*'
+in initialization
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {style="font-size: 80%;"}
+- A mixed band needs one type that points at both. That's a base class.
+- The template can play any band the compiler can see. It can't play a band chosen while the program runs, like a user's pick or a file.
+- For that, you still need `virtual`.
+:::
+:::
+
+::::
+
+::: notes
+This is the trade-off, and it's the reason templates do not replace inheritance. Templates are decided when the program is compiled; a list of different types that grows while the program runs needs a common base class and virtual.
+
+Full program: cpp/template_band_array.cpp (it does not compile, on purpose)
+:::
+
+<!-- Slide 27 -->
+
+---
+
+## Which Tool?
+
+- A list of shapes the user draws, one at a time.
+
+::: {.fragment}
+- **Virtual.** The types are only known at run time, in one list.
+:::
+
+- A `maxOf` for `int`, `double`, and `string`.
+
+::: {.fragment}
+- **Template.** Unrelated types, same algorithm.
+:::
+
+- A list class that works for `int`s, or for `string`s, or for Toys: one type per list.
+
+::: {.fragment}
+- **Template.** That's a class template, like `vector<T>`. Thursday we build one.
+:::
+
+::: notes
+Ask each one before revealing. The third is the bridge to Thursday: a list class holds one type at a time, but the same class code works for every type. Thursday students build List<T>.
+:::
+
+<!-- Slide 28 -->
+
+---
+
+## Point
+
+- Virtual functions ask "What **IS** it?" Templates ask "What can it **DO**?"
+
+**Bottom Line: Related types chosen at run time: virtual. Any type known at compile time: template.**
+
+::: notes
+
+:::
+
+<!-- Slide 29 -->

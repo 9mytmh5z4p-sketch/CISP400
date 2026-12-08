@@ -1,0 +1,228 @@
+<!-- Topic 4x: Will It Compile? -->
+<!-- Slides 40–45 -->
+
+# Will It Compile?
+<!-- Slide 39 -->
+
+## Will It Compile?
+
+- **Part 1:** turn three copy-pasted functions into one template. About 5 minutes.
+- **Part 2:** seven calls. For each one: does it compile? If it does, what prints? About 10 minutes.
+- Work in pairs. Write your answers down **BEFORE** you compile.
+
+::: notes
+Slides 40–45
+
+Starter file: cpp/will_it_compile/template_it_starter.cpp. The answer sheet is assets/will_it_compile_instructor.md. Every answer was checked with g++ 11.4 and -Wall -Wextra.
+:::
+
+<!-- Slide 40 -->
+
+---
+
+## Part 1: Template It
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+void printInts(const int arr[], int size) {
+    for (int i = 0; i < size; i++) {
+        cout << arr[i] << " ";
+    }
+    cout << endl;
+}
+
+// printDoubles and printStrings:
+// the same body, different types
+
+int main() {
+    int ages[3] = {3, 7, 12};
+    double weights[3] = {4.5, 22.0, 61.3};
+    string pets[3] = {"Rex", "Ava", "Bo"};
+
+    printInts(ages, 3);
+    printDoubles(weights, 3);
+    printStrings(pets, 3);
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="50%"}
+::: {.fragment}
+::: {style="font-size: 55%;"}
+~~~cpp
+template <typename T>
+void printArray(const T arr[], int size) {
+    for (int i = 0; i < size; i++) {
+        cout << arr[i] << " ";
+    }
+    cout << endl;
+}
+
+// in main:
+printArray(ages, 3);
+printArray(weights, 3);
+printArray(pets, 3);
+~~~
+:::
+
+::: {style="font-size: 55%;"}
+~~~
+3 7 12
+4.5 22 61.3
+Rex Ava Bo
+~~~
+:::
+:::
+:::
+
+::::
+
+::: notes
+Follow the Function Template Algorithm: start from the working int version, add template <typename T>, and change int to T only where it should vary. The size and the loop counter stay int. That's the most common slip: changing every int to T.
+
+What's printArray's contract? T must work with <<.
+
+Full programs: cpp/will_it_compile/template_it_starter.cpp and template_it_solution.cpp
+:::
+
+<!-- Slide 41 -->
+
+---
+
+## Part 2: Predict
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+template <typename T>
+T maxOf(T a, T b) {
+    return (a > b) ? a : b;
+}
+
+template <typename T>
+void printArray(const T arr[], int size);
+
+class Toy {
+private:
+    string name;
+public:
+    Toy(const string& n) : name(n) { }
+};
+~~~
+:::
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+// 1
+cout << maxOf(10, 20) << endl;
+// 2
+cout << maxOf('a', 'z') << endl;
+// 3
+cout << maxOf(3, 4.5) << endl;
+// 4
+cout << maxOf<double>(3, 4.5) << endl;
+// 5
+cout << maxOf(string("zebra"),
+              string("apple")) << endl;
+// 6
+cout << maxOf("zebra", "apple") << endl;
+// 7
+Toy box[2] = {Toy("Slinky"), Toy("Yo-yo")};
+printArray(box, 2);
+~~~
+:::
+:::
+
+::::
+
+::: notes
+For each call, students write "compiles" or "error," and the output if it compiles. Give them the full 10 minutes before revealing. They can test each call in their own file once they've committed to an answer.
+:::
+
+<!-- Slide 42 -->
+
+---
+
+## Answers 1–4
+
+| # | Call | Compiles? | Result |
+|:-:|---|:-:|---|
+| 1 | `maxOf(10, 20)` | Yes | `20`, with `T = int` |
+| 2 | `maxOf('a', 'z')` | Yes | `z`, with `T = char`: `char` has `>` too |
+| 3 | `maxOf(3, 4.5)` | **No** | `deduced conflicting types for parameter 'T' ('int' and 'double')` |
+| 4 | `maxOf<double>(3, 4.5)` | Yes | `4.5`: we named `T`, so 3 became 3.0 |
+
+::: notes
+Call 2: char compares by character code, so 'z' is bigger than 'a'. Call 3 versus call 4 is the Mixed-Type Trap from Topic 2: deduction refuses to guess, but once you name T, ordinary conversion is allowed.
+
+Full programs: cpp/will_it_compile/predict_compiles.cpp (calls 1, 2, 4, 5, 6) and call3_mixed.cpp
+:::
+
+<!-- Slide 43 -->
+
+---
+
+## Answers 5–7
+
+| # | Call | Compiles? | Result |
+|:-:|---|:-:|---|
+| 5 | `maxOf(string("zebra"), string("apple"))` | Yes | `zebra`: `string`'s `>` compares the letters |
+| 6 | `maxOf("zebra", "apple")` | **Yes!** | `apple` on our machine. **WRONG**, and no warning |
+| 7 | `printArray(box, 2)` | **No** | `no match for 'operator<<'` with `[with T = Toy]`: 270 lines from g++ |
+
+::: notes
+Call 7 is the Hidden Contract again: printArray needs <<, and Toy doesn't have one. Find "required from here" and the first "error:".
+
+Full programs: cpp/will_it_compile/predict_compiles.cpp and call7_toy.cpp
+:::
+
+<!-- Slide 44 -->
+
+---
+
+## The Sneaky One
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+maxOf("zebra", "apple")
+// T = const char*
+
+// the compiler writes:
+const char* maxOf(const char* a,
+                  const char* b) {
+    return (a > b) ? a : b;
+}
+~~~
+:::
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 80%;"}
+- `"zebra"` isn't a `string`. It's a C-string, and `T` becomes a **pointer**.
+- `>` compares the two addresses in memory, not the letters.
+- It compiles. It runs. It's wrong. The template kept its contract, because pointers have `>`.
+- **Fix:** pass real `string`s, as in call 5.
+:::
+:::
+
+::::
+
+::: notes
+This is why slide 12 used string("apple"). Comparing two unrelated pointers gives an unspecified result, so another compiler or another build could print zebra and look right by accident. That is worse.
+
+The contract only says "T has >". It can't say "and > means what you think it means."
+:::
+
+<!-- Slide 45 -->

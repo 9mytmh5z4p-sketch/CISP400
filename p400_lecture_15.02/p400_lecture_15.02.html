@@ -433,7 +433,7 @@ from expression of type 'int'</code></pre>
       }</style></aside>
 <!-- Slide 9 -->
 <!-- Topic 2: Function Templates -->
-<!-- Slides 11–19 -->
+<!-- Slides 11–22 -->
 </section></section>
 <section>
 <section id="function-templates" class="title-slide slide level1 center">
@@ -447,7 +447,7 @@ from expression of type 'int'</code></pre>
 <li>The compiler writes the copies, and it never forgets to change a type.</li>
 </ul>
 <aside class="notes">
-<p>Slides 11–19</p>
+<p>Slides 11–22</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -474,11 +474,10 @@ from expression of type 'int'</code></pre>
 <span id="cb6-6"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
 <span id="cb6-7"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Bigger: "</span> <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">7</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>         <span class="co">// T = int</span></span>
 <span id="cb6-8"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Bigger: "</span> <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span><span class="fl">2.5</span><span class="op">,</span> <span class="fl">2.9</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>     <span class="co">// T = double</span></span>
-<span id="cb6-9"><a href=""></a>    <span class="co">// string(...): a plain "apple" is a trap (see the activity)</span></span>
-<span id="cb6-10"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Bigger: "</span> <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span>string<span class="op">(</span><span class="st">"apple"</span><span class="op">),</span></span>
-<span id="cb6-11"><a href=""></a>                                string<span class="op">(</span><span class="st">"pear"</span><span class="op">))</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="co">// T = string</span></span>
-<span id="cb6-12"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb6-13"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-9"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Bigger: "</span> <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span>string<span class="op">(</span><span class="st">"apple"</span><span class="op">),</span></span>
+<span id="cb6-10"><a href=""></a>                                string<span class="op">(</span><span class="st">"pear"</span><span class="op">))</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="co">// T = string</span></span>
+<span id="cb6-11"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb6-12"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:38%;">
 <div class="fragment">
@@ -495,7 +494,7 @@ Bigger: pear</code></pre>
 </div></div>
 <aside class="notes">
 <p>Same main as Topic 1, same three calls. The bug is gone because there is no second copy to get wrong: wherever the function says T, the compiler puts the same type.</p>
-<p>string(“apple”) is there on purpose. A plain “apple” is a C-string, not a string, and that is a trap for the activity.</p>
+<p>string(“apple”) is there on purpose: a plain “apple” is a C-string, not a string. Don’t raise it now; the Syntax Sprint’s Round 3 shows what goes wrong.</p>
 <p>Full program: cpp/max_template.cpp</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -629,7 +628,8 @@ Bigger: pear</code></pre>
 <div class="fragment">
 <div style="font-size: 80%;">
 <ul>
-<li><strong>No!</strong> <code>T</code> can be any type, as long as every line of the body works for it.</li>
+<li>Does <code>maxOf(a, b)</code> compile for two Toys? <strong>No!</strong></li>
+<li><code>T</code> can be any type, as long as every line of the body works for it.</li>
 <li><code>maxOf</code> uses <code>&gt;</code>. What does <code>&gt;</code> mean for a Toy? Nobody said.</li>
 <li>The contract is never written down. You find it by reading the body.</li>
 </ul>
@@ -685,38 +685,14 @@ template_error.cpp:8:15: error: no match for 'operator&gt;'
       }</style></aside>
 <!-- Slide 16 -->
 </section>
-<section id="the-mixed-type-trap" class="slide level2">
-<h2>The Mixed-Type Trap</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div style="font-size: 60%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb13-1"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">4.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div class="fragment">
-<div style="font-size: 50%;">
-<pre><code>error: no matching function for call
-to 'maxOf(int, double)'
-note: deduced conflicting types for
-parameter 'T' ('int' and 'double')</code></pre>
-</div>
-</div>
-</div><div class="column" style="width:50%;">
-<div class="fragment">
-<div style="font-size: 60%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb15-1"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">4.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb15-2"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span><span class="fl">3.0</span><span class="op">,</span> <span class="fl">4.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div style="font-size: 80%;">
+<section id="before-you-use-a-template" class="slide level2">
+<h2>Before You Use a Template</h2>
 <ul>
-<li><code>T</code> is ONE type. 3 says <code>int</code>; 4.5 says <code>double</code>.</li>
-<li>Fix it: name <code>T</code> yourself with <code>&lt;double&gt;</code>, or make both arguments match.</li>
+<li>Before you use a template with a type, make sure that type supports every operation the template uses. For <code>maxOf</code>, that’s <code>&gt;</code>.</li>
+<li>If the template passes or returns <code>T</code> by value, as <code>maxOf</code> does, the type must be copyable.</li>
 </ul>
-</div>
-</div>
-</div></div>
 <aside class="notes">
-<p>The hand-written maxDouble would have quietly converted 3 to 3.0. A template refuses to guess. Both fixed lines print 4.5.</p>
-<p>Full programs: cpp/mixed_types.cpp (does not compile) and cpp/mixed_types_fixed.cpp</p>
+<p>For maxOf, the operation is &gt;. The copy matters because maxOf takes a and b by value and returns a T by value, so T must be copyable.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -729,6 +705,147 @@ parameter 'T' ('int' and 'double')</code></pre>
           display:block!important;
       }</style></aside>
 <!-- Slide 17 -->
+</section>
+<section id="the-mixed-type-trap" class="slide level2">
+<h2>The Mixed-Type Trap</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div style="font-size: 60%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb13-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb13-2"><a href=""></a>T maxOf<span class="op">(</span>T a<span class="op">,</span> T b<span class="op">)</span> <span class="op">{</span>           <span class="co">// a and b: the SAME T</span></span>
+<span id="cb13-3"><a href=""></a>    <span class="cf">return</span> <span class="op">(</span>a <span class="op">&gt;</span> b<span class="op">)</span> <span class="op">?</span> a <span class="op">:</span> b<span class="op">;</span></span>
+<span id="cb13-4"><a href=""></a><span class="op">}</span></span>
+<span id="cb13-5"><a href=""></a></span>
+<span id="cb13-6"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-7"><a href=""></a>    cout <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">4.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb13-8"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-9"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div style="font-size: 50%;">
+<pre><code>error: no matching function for call
+to 'maxOf(int, double)'
+note: deduced conflicting types for
+parameter 'T' ('int' and 'double')</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="fragment">
+<div style="font-size: 72%;">
+<ul>
+<li>The compiler reads each argument on its own: <code>3</code> says <code>T</code> is <code>int</code>. <code>4.5</code> says <code>T</code> is <code>double</code>.</li>
+<li><code>T</code> can only be <strong>ONE</strong> type.</li>
+<li>While it’s figuring out <code>T</code>, the compiler <strong>NEVER</strong> converts. Not <code>int</code> to <code>double</code>, not <code>double</code> to <code>int</code>. It refuses to guess.</li>
+<li>Figuring out <code>T</code> from the arguments is called <strong>template argument deduction</strong>.</li>
+</ul>
+</div>
+</div>
+</div></div>
+<aside class="notes">
+<p>Template argument deduction matches each argument’s exact type against T, with no conversions, so the two answers conflict and the call fails. An ordinary function like Topic 1’s maxDouble would have converted silently; that’s how 2.9 became 2.</p>
+<p>Full program: cpp/mixed_types.cpp (it does not compile, on purpose)</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 18 -->
+</section>
+<section id="two-letters-t-and-u" class="slide level2">
+<h2>Two Letters: T and U</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div style="font-size: 60%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb15-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">,</span> <span class="kw">typename</span> U<span class="op">&gt;</span></span>
+<span id="cb15-2"><a href=""></a>T maxOf<span class="op">(</span>T a<span class="op">,</span> U b<span class="op">)</span> <span class="op">{</span>                     <span class="co">// returns a T</span></span>
+<span id="cb15-3"><a href=""></a>    <span class="cf">return</span> <span class="op">(</span>a <span class="op">&gt;</span> b<span class="op">)</span> <span class="op">?</span> a <span class="op">:</span> b<span class="op">;</span></span>
+<span id="cb15-4"><a href=""></a><span class="op">}</span></span>
+<span id="cb15-5"><a href=""></a></span>
+<span id="cb15-6"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-7"><a href=""></a>    cout <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">4.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>      <span class="co">// T = int, U = double</span></span>
+<span id="cb15-8"><a href=""></a>    cout <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span><span class="fl">4.5</span><span class="op">,</span> <span class="dv">3</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>      <span class="co">// T = double, U = int</span></span>
+<span id="cb15-9"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-10"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:42%;">
+<div class="fragment">
+<div style="font-size: 60%;">
+<pre><code>4
+4.5</code></pre>
+</div>
+<ul>
+<li>Now <code>a</code> and <code>b</code> can be different types. It compiles!</li>
+<li>But the function returns a <code>T</code>. In the first call <code>T</code> is <code>int</code>, so <code>4.5</code> comes back as <code>4</code>.</li>
+<li>Swap the arguments and you get a different answer. No error, no warning.</li>
+</ul>
+</div>
+</div></div>
+<aside class="notes">
+<p>U is the conventional second letter after T. Two type parameters fix the deduction conflict, since each argument gets its own letter, but they raise a new question: which type does the function return? Here it’s T, the type of the first argument, so the answer depends on argument order. Only -Wconversion warns: “conversion from ‘double’ to ‘int’ may change value.”</p>
+<p>Modern C++ can let the compiler work out a return type that fits both (auto, or std::common_type); that’s beyond this course. The simpler fix is the next slide: one T, and you choose it.</p>
+<p>Full program: cpp/two_type_params.cpp</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 19 -->
+</section>
+<section id="you-choose-the-direction" class="slide level2">
+<h2>You Choose the Direction</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div style="font-size: 55%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb17-1"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">4.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="co">// T = double</span></span>
+<span id="cb17-2"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span><span class="fl">3.0</span><span class="op">,</span> <span class="fl">4.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>        <span class="co">// both doubles</span></span>
+<span id="cb17-3"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">4.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>     <span class="co">// T = int</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div style="font-size: 60%;">
+<pre><code>4.5
+4.5
+4</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:42%;">
+<div class="fragment">
+<div style="font-size: 72%;">
+<ul>
+<li><code>&lt;double&gt;</code> names <code>T</code> first, so the function is <code>maxOf(double, double)</code>. Then the usual conversion runs: <code>3</code> becomes <code>3.0</code>. Nothing lost.</li>
+<li><code>maxOf(3.0, 4.5)</code>: both arguments are already <code>double</code>s, so <code>T</code> is <code>double</code> and nothing needs converting.</li>
+<li><code>&lt;int&gt;</code> makes it <code>maxOf(int, int)</code>, so <code>4.5</code> is chopped to <code>4</code>. That’s Topic 1’s bug, and you asked for it.</li>
+<li>The compiler won’t pick a direction for you. <strong>YOU</strong> pick, so pick the one that loses nothing.</li>
+</ul>
+</div>
+</div>
+</div></div>
+<aside class="notes">
+<p>Once T is named, the call is an ordinary function call, and ordinary conversions apply. int to double is safe (widening); double to int drops the fraction (narrowing). g++ -Wall says nothing about the 4; only -Wconversion (here, -Wfloat-conversion) warns: “conversion from ‘double’ to ‘int’ changes value from ‘4.5e+0’ to ‘4’”.</p>
+<p>Full program: cpp/mixed_types_fixed.cpp</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 20 -->
 </section>
 <section id="function-template-algorithm" class="slide level2">
 <h2>Function Template Algorithm</h2>
@@ -751,7 +868,7 @@ parameter 'T' ('int' and 'double')</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 18 -->
+<!-- Slide 21 -->
 </section>
 <section id="point" class="slide level2">
 <h2>Point</h2>
@@ -772,14 +889,14 @@ parameter 'T' ('int' and 'double')</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 19 -->
+<!-- Slide 22 -->
 <!-- Topic 3: Two Kinds of Polymorphism -->
-<!-- Slides 21–27 -->
+<!-- Slides 24–31 -->
 </section></section>
 <section>
 <section id="two-kinds-of-polymorphism" class="title-slide slide level1 center">
 <h1>Two Kinds of Polymorphism</h1>
-<!-- Slide 20 -->
+<!-- Slide 23 -->
 </section>
 <section id="big-idea-2" class="slide level2 smaller">
 <h2>Big Idea</h2>
@@ -788,7 +905,7 @@ parameter 'T' ('int' and 'double')</code></pre>
 <li>For three weeks we got it at <strong>RUN</strong> time. Templates get it at <strong>COMPILE</strong> time.</li>
 </ul>
 <aside class="notes">
-<p>Slides 21–27</p>
+<p>Slides 24–31</p>
 <p>Same task twice: make a band play. First the way students know (13.02 and 14.01), then with a template.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -801,35 +918,35 @@ parameter 'T' ('int' and 'double')</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 21 -->
+<!-- Slide 24 -->
 </section>
 <section id="the-oop-way" class="slide level2">
 <h2>The OOP Way</h2>
 <div class="columns">
 <div class="column" style="width:62%;">
 <div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb16-1"><a href=""></a><span class="kw">class</span> Instrument <span class="op">{</span></span>
-<span id="cb16-2"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb16-3"><a href=""></a>    <span class="kw">virtual</span> <span class="dt">void</span> play<span class="op">()</span> <span class="at">const</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb16-4"><a href=""></a>    <span class="kw">virtual</span> <span class="op">~</span>Instrument<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
-<span id="cb16-5"><a href=""></a><span class="op">};</span></span>
-<span id="cb16-6"><a href=""></a></span>
-<span id="cb16-7"><a href=""></a><span class="kw">class</span> Guitar <span class="op">:</span> <span class="kw">public</span> Instrument <span class="op">{</span> <span class="op">...</span> play<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">...</span> <span class="op">};</span></span>
-<span id="cb16-8"><a href=""></a><span class="kw">class</span> Drum   <span class="op">:</span> <span class="kw">public</span> Instrument <span class="op">{</span> <span class="op">...</span> play<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">...</span> <span class="op">};</span></span>
-<span id="cb16-9"><a href=""></a></span>
-<span id="cb16-10"><a href=""></a><span class="dt">void</span> perform<span class="op">(</span><span class="at">const</span> Instrument<span class="op">&amp;</span> i<span class="op">)</span> <span class="op">{</span>     <span class="co">// one function, any Instrument</span></span>
-<span id="cb16-11"><a href=""></a>    i<span class="op">.</span>play<span class="op">();</span>                           <span class="co">// decided at run time</span></span>
-<span id="cb16-12"><a href=""></a><span class="op">}</span></span>
-<span id="cb16-13"><a href=""></a></span>
-<span id="cb16-14"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb16-15"><a href=""></a>    Guitar g<span class="op">;</span></span>
-<span id="cb16-16"><a href=""></a>    Drum d<span class="op">;</span></span>
-<span id="cb16-17"><a href=""></a>    Instrument<span class="op">*</span> band<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> <span class="op">{&amp;</span>g<span class="op">,</span> <span class="op">&amp;</span>d<span class="op">};</span>     <span class="co">// one array, mixed types</span></span>
-<span id="cb16-18"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">2</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb16-19"><a href=""></a>        perform<span class="op">(*</span>band<span class="op">[</span>i<span class="op">]);</span></span>
-<span id="cb16-20"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb16-21"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb16-22"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb19-1"><a href=""></a><span class="kw">class</span> Instrument <span class="op">{</span></span>
+<span id="cb19-2"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb19-3"><a href=""></a>    <span class="kw">virtual</span> <span class="dt">void</span> play<span class="op">()</span> <span class="at">const</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-4"><a href=""></a>    <span class="kw">virtual</span> <span class="op">~</span>Instrument<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb19-5"><a href=""></a><span class="op">};</span></span>
+<span id="cb19-6"><a href=""></a></span>
+<span id="cb19-7"><a href=""></a><span class="kw">class</span> Guitar <span class="op">:</span> <span class="kw">public</span> Instrument <span class="op">{</span> <span class="op">...</span> play<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">...</span> <span class="op">};</span></span>
+<span id="cb19-8"><a href=""></a><span class="kw">class</span> Drum   <span class="op">:</span> <span class="kw">public</span> Instrument <span class="op">{</span> <span class="op">...</span> play<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">...</span> <span class="op">};</span></span>
+<span id="cb19-9"><a href=""></a></span>
+<span id="cb19-10"><a href=""></a><span class="dt">void</span> perform<span class="op">(</span><span class="at">const</span> Instrument<span class="op">&amp;</span> i<span class="op">)</span> <span class="op">{</span>     <span class="co">// one function, any Instrument</span></span>
+<span id="cb19-11"><a href=""></a>    i<span class="op">.</span>play<span class="op">();</span>                           <span class="co">// decided at run time</span></span>
+<span id="cb19-12"><a href=""></a><span class="op">}</span></span>
+<span id="cb19-13"><a href=""></a></span>
+<span id="cb19-14"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb19-15"><a href=""></a>    Guitar g<span class="op">;</span></span>
+<span id="cb19-16"><a href=""></a>    Drum d<span class="op">;</span></span>
+<span id="cb19-17"><a href=""></a>    Instrument<span class="op">*</span> band<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> <span class="op">{&amp;</span>g<span class="op">,</span> <span class="op">&amp;</span>d<span class="op">};</span>     <span class="co">// one array, mixed types</span></span>
+<span id="cb19-18"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">2</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb19-19"><a href=""></a>        perform<span class="op">(*</span>band<span class="op">[</span>i<span class="op">]);</span></span>
+<span id="cb19-20"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb19-21"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-22"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:38%;">
 <div style="font-size: 60%;">
@@ -855,42 +972,42 @@ Drum: boom boom</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 22 -->
+<!-- Slide 25 -->
 </section>
 <section id="the-template-way" class="slide level2">
 <h2>The Template Way</h2>
 <div class="columns">
 <div class="column" style="width:62%;">
 <div style="font-size: 50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb18-1"><a href=""></a><span class="kw">class</span> Guitar <span class="op">{</span>                          <span class="co">// inherits from nothing</span></span>
-<span id="cb18-2"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb18-3"><a href=""></a>    <span class="dt">void</span> play<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> cout <span class="op">&lt;&lt;</span> <span class="st">"Guitar: twang"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb18-4"><a href=""></a><span class="op">};</span></span>
-<span id="cb18-5"><a href=""></a></span>
-<span id="cb18-6"><a href=""></a><span class="kw">class</span> Drum <span class="op">{</span>                            <span class="co">// inherits from nothing</span></span>
-<span id="cb18-7"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb18-8"><a href=""></a>    <span class="dt">void</span> play<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> cout <span class="op">&lt;&lt;</span> <span class="st">"Drum: boom boom"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb18-9"><a href=""></a><span class="op">};</span></span>
-<span id="cb18-10"><a href=""></a></span>
-<span id="cb18-11"><a href=""></a><span class="kw">class</span> Duck <span class="op">{</span>                            <span class="co">// not even an instrument</span></span>
-<span id="cb18-12"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb18-13"><a href=""></a>    <span class="dt">void</span> play<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> cout <span class="op">&lt;&lt;</span> <span class="st">"Duck: quack"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb18-14"><a href=""></a><span class="op">};</span></span>
-<span id="cb18-15"><a href=""></a></span>
-<span id="cb18-16"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb18-17"><a href=""></a><span class="dt">void</span> perform<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> x<span class="op">)</span> <span class="op">{</span>              <span class="co">// any type with play()</span></span>
-<span id="cb18-18"><a href=""></a>    x<span class="op">.</span>play<span class="op">();</span>                           <span class="co">// decided at compile time</span></span>
-<span id="cb18-19"><a href=""></a><span class="op">}</span></span>
-<span id="cb18-20"><a href=""></a></span>
-<span id="cb18-21"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb18-22"><a href=""></a>    Guitar g<span class="op">;</span></span>
-<span id="cb18-23"><a href=""></a>    Drum d<span class="op">;</span></span>
-<span id="cb18-24"><a href=""></a>    Duck donald<span class="op">;</span></span>
-<span id="cb18-25"><a href=""></a>    perform<span class="op">(</span>g<span class="op">);</span></span>
-<span id="cb18-26"><a href=""></a>    perform<span class="op">(</span>d<span class="op">);</span></span>
-<span id="cb18-27"><a href=""></a>    perform<span class="op">(</span>donald<span class="op">);</span></span>
-<span id="cb18-28"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb18-29"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb21-1"><a href=""></a><span class="kw">class</span> Guitar <span class="op">{</span>                          <span class="co">// inherits from nothing</span></span>
+<span id="cb21-2"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb21-3"><a href=""></a>    <span class="dt">void</span> play<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> cout <span class="op">&lt;&lt;</span> <span class="st">"Guitar: twang"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb21-4"><a href=""></a><span class="op">};</span></span>
+<span id="cb21-5"><a href=""></a></span>
+<span id="cb21-6"><a href=""></a><span class="kw">class</span> Drum <span class="op">{</span>                            <span class="co">// inherits from nothing</span></span>
+<span id="cb21-7"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb21-8"><a href=""></a>    <span class="dt">void</span> play<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> cout <span class="op">&lt;&lt;</span> <span class="st">"Drum: boom boom"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb21-9"><a href=""></a><span class="op">};</span></span>
+<span id="cb21-10"><a href=""></a></span>
+<span id="cb21-11"><a href=""></a><span class="kw">class</span> Duck <span class="op">{</span>                            <span class="co">// not even an instrument</span></span>
+<span id="cb21-12"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb21-13"><a href=""></a>    <span class="dt">void</span> play<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> cout <span class="op">&lt;&lt;</span> <span class="st">"Duck: quack"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb21-14"><a href=""></a><span class="op">};</span></span>
+<span id="cb21-15"><a href=""></a></span>
+<span id="cb21-16"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb21-17"><a href=""></a><span class="dt">void</span> perform<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> x<span class="op">)</span> <span class="op">{</span>              <span class="co">// any type with play()</span></span>
+<span id="cb21-18"><a href=""></a>    x<span class="op">.</span>play<span class="op">();</span>                           <span class="co">// decided at compile time</span></span>
+<span id="cb21-19"><a href=""></a><span class="op">}</span></span>
+<span id="cb21-20"><a href=""></a></span>
+<span id="cb21-21"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb21-22"><a href=""></a>    Guitar g<span class="op">;</span></span>
+<span id="cb21-23"><a href=""></a>    Drum d<span class="op">;</span></span>
+<span id="cb21-24"><a href=""></a>    Duck donald<span class="op">;</span></span>
+<span id="cb21-25"><a href=""></a>    perform<span class="op">(</span>g<span class="op">);</span></span>
+<span id="cb21-26"><a href=""></a>    perform<span class="op">(</span>d<span class="op">);</span></span>
+<span id="cb21-27"><a href=""></a>    perform<span class="op">(</span>donald<span class="op">);</span></span>
+<span id="cb21-28"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb21-29"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:38%;">
 <div class="fragment">
@@ -920,7 +1037,7 @@ Duck: quack</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 23 -->
+<!-- Slide 26 -->
 </section>
 <section id="what-changed" class="slide level2">
 <h2>What Changed?</h2>
@@ -978,22 +1095,78 @@ Duck: quack</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 24 -->
+<!-- Slide 27 -->
+</section>
+<section id="where-templates-win" class="slide level2">
+<h2>Where Templates Win</h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div style="font-size: 52%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb23-1"><a href=""></a><span class="co">// Guitar, Drum, Duck: no base class, as before</span></span>
+<span id="cb23-2"><a href=""></a></span>
+<span id="cb23-3"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb23-4"><a href=""></a><span class="dt">void</span> performAll<span class="op">(</span><span class="at">const</span> T band<span class="op">[],</span> <span class="dt">int</span> size<span class="op">)</span> <span class="op">{</span>     <span class="co">// any array with play()</span></span>
+<span id="cb23-5"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb23-6"><a href=""></a>        band<span class="op">[</span>i<span class="op">].</span>play<span class="op">();</span></span>
+<span id="cb23-7"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb23-8"><a href=""></a><span class="op">}</span></span>
+<span id="cb23-9"><a href=""></a></span>
+<span id="cb23-10"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb23-11"><a href=""></a>    Guitar strings<span class="op">[</span><span class="dv">2</span><span class="op">];</span>                  <span class="co">// an array of Guitars</span></span>
+<span id="cb23-12"><a href=""></a>    Drum kit<span class="op">[</span><span class="dv">1</span><span class="op">];</span>                        <span class="co">// an array of Drums</span></span>
+<span id="cb23-13"><a href=""></a>    Duck choir<span class="op">[</span><span class="dv">2</span><span class="op">];</span>                      <span class="co">// an array of Ducks</span></span>
+<span id="cb23-14"><a href=""></a></span>
+<span id="cb23-15"><a href=""></a>    performAll<span class="op">(</span>strings<span class="op">,</span> <span class="dv">2</span><span class="op">);</span>             <span class="co">// T = Guitar</span></span>
+<span id="cb23-16"><a href=""></a>    performAll<span class="op">(</span>kit<span class="op">,</span> <span class="dv">1</span><span class="op">);</span>                 <span class="co">// T = Drum</span></span>
+<span id="cb23-17"><a href=""></a>    performAll<span class="op">(</span>choir<span class="op">,</span> <span class="dv">2</span><span class="op">);</span>               <span class="co">// T = Duck</span></span>
+<span id="cb23-18"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb23-19"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:42%;">
+<div class="fragment">
+<div style="font-size: 60%;">
+<pre><code>Guitar: twang
+Guitar: twang
+Drum: boom boom
+Duck: quack
+Duck: quack</code></pre>
+</div>
+<ul>
+<li>One <code>performAll</code>, three arrays, three unrelated types. No base class, no pointers.</li>
+<li>Each array holds <strong>ONE</strong> type. The compiler writes a <code>performAll</code> for each.</li>
+</ul>
+</div>
+</div></div>
+<aside class="notes">
+<p>This is the template version of a polymorphic array: one function that plays any array, as long as every item in that array has play(). It works because each array is a single type, so the compiler knows T at every call. Keep that phrase in mind for the next slide: one type per array.</p>
+<p>Full program: cpp/template_band_sections.cpp</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 28 -->
 </section>
 <section id="where-templates-lose" class="slide level2">
 <h2>Where Templates Lose</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
 <div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb20-1"><a href=""></a><span class="co">// Guitar and Drum: no base class</span></span>
-<span id="cb20-2"><a href=""></a></span>
-<span id="cb20-3"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb20-4"><a href=""></a>    Guitar g<span class="op">;</span></span>
-<span id="cb20-5"><a href=""></a>    Drum d<span class="op">;</span></span>
-<span id="cb20-6"><a href=""></a>    Guitar<span class="op">*</span> band<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> <span class="op">{&amp;</span>g<span class="op">,</span> <span class="op">&amp;</span>d<span class="op">};</span>    <span class="co">// what type points at both?</span></span>
-<span id="cb20-7"><a href=""></a>    band<span class="op">[</span><span class="dv">0</span><span class="op">]-&gt;</span>play<span class="op">();</span></span>
-<span id="cb20-8"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb20-9"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb25-1"><a href=""></a><span class="co">// Guitar and Drum: no base class</span></span>
+<span id="cb25-2"><a href=""></a></span>
+<span id="cb25-3"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb25-4"><a href=""></a>    Guitar g<span class="op">;</span></span>
+<span id="cb25-5"><a href=""></a>    Drum d<span class="op">;</span></span>
+<span id="cb25-6"><a href=""></a>    Guitar<span class="op">*</span> band<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> <span class="op">{&amp;</span>g<span class="op">,</span> <span class="op">&amp;</span>d<span class="op">};</span>    <span class="co">// what type points at both?</span></span>
+<span id="cb25-7"><a href=""></a>    band<span class="op">[</span><span class="dv">0</span><span class="op">]-&gt;</span>play<span class="op">();</span></span>
+<span id="cb25-8"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb25-9"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div style="font-size: 50%;">
 <pre><code>error: cannot convert 'Drum*' to 'Guitar*'
@@ -1022,7 +1195,7 @@ in initialization</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 25 -->
+<!-- Slide 29 -->
 </section>
 <section id="which-tool" class="slide level2">
 <h2>Which Tool?</h2>
@@ -1063,7 +1236,7 @@ in initialization</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 26 -->
+<!-- Slide 30 -->
 </section>
 <section id="point-1" class="slide level2">
 <h2>Point</h2>
@@ -1084,14 +1257,14 @@ in initialization</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 27 -->
+<!-- Slide 31 -->
 <!-- Topic 4: Generic Programming: the Third Paradigm -->
-<!-- Slides 29–34 -->
+<!-- Slides 33–40 -->
 </section></section>
 <section>
 <section id="generic-programming-the-third-paradigm" class="title-slide slide level1 center">
 <h1>Generic Programming: the Third Paradigm</h1>
-<!-- Slide 28 -->
+<!-- Slide 32 -->
 </section>
 <section id="big-idea-3" class="slide level2 smaller">
 <h2>Big Idea</h2>
@@ -1100,7 +1273,7 @@ in initialization</code></pre>
 <li>C++ supports three of them, and you’ve now used <strong>ALL THREE</strong>.</li>
 </ul>
 <aside class="notes">
-<p>Slides 29–34</p>
+<p>Slides 33–40</p>
 <p>Now that students have felt the problem and used the tool, name the idea. This is the high-level view of the whole day.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -1113,7 +1286,7 @@ in initialization</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 29 -->
+<!-- Slide 33 -->
 </section>
 <section id="three-ways-to-write-c" class="slide level2">
 <h2>Three Ways to Write C++</h2>
@@ -1175,13 +1348,18 @@ in initialization</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 30 -->
+<!-- Slide 34 -->
 </section>
 <section id="alexander-stepanov" class="slide level2">
 <h2>Alexander Stepanov</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<p><img data-src="assets/cppcon-stepanov.PNG" style="max-height: 38vh;" alt="Alexander Stepanov"></p>
+</div><div class="column" style="width:60%;">
 <ul>
 <li>Designed the <strong>Standard Template Library</strong>, the STL. In the C++ standard since 1994.</li>
 </ul>
+</div></div>
 <blockquote>
 <p>“People confuse generic programming with using (and abusing) C++ templates. Generic programming is about abstracting and classifying algorithms and data structures.”</p>
 <p>— Alexander Stepanov, <em>Short History of STL</em></p>
@@ -1200,29 +1378,72 @@ in initialization</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 31 -->
+<!-- Slide 35 -->
+</section>
+<section class="slide level2">
+
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="assets/3_para.png" class="quarto-figure quarto-figure-center" style="height: 85vh; max-height: 85vh; width: auto; margin: 0 auto;" alt="Procedural ties a type to an algorithm, so you need a different algorithm for different types. OOP ties a container to an algorithm: a class bundles data with the operations. Generic programming separates type, container, and algorithm into building blocks you can swap out at will."></p>
+</figure>
+</div>
+<aside class="notes">
+<p>What each paradigm ties together. Procedural: the algorithm is tied to one type (sortInts only sorts ints; Topic 1’s copy-paste problem). OOP: the algorithm is tied to one container, because a class bundles its data with the operations on it (15.01’s first List<t> had average() inside it). Generic programming unties all three: type, container, and algorithm become separate building blocks. The contract is what lets any piece plug into any other.</t></p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 36 -->
+</section>
+<section id="what-makes-swapping-safe" class="slide level2">
+<h2>What Makes Swapping Safe?</h2>
+<p>What makes the swapping safe is the contract: the algorithm states what it needs (<code>&gt;</code> for <code>maxOf</code>, <code>play()</code> for <code>perform</code>, copying), and anything that meets those requirements plugs in. That’s why the “Hidden Contract” slide matters. The contract is the connector between the two halves.</p>
+<ul>
+<li>Generic programming pulls the algorithms out of the containers and the types out of both, and the contract is what lets any piece plug into any other.</li>
+</ul>
+<aside class="notes">
+
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 37 -->
 </section>
 <section id="youve-been-using-it" class="slide level2">
 <h2>You’ve Been Using It</h2>
 <div class="columns">
 <div class="column" style="width:62%;">
 <div style="font-size: 50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb22-1"><a href=""></a>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> scores <span class="op">=</span> <span class="op">{</span><span class="dv">88</span><span class="op">,</span> <span class="dv">72</span><span class="op">,</span> <span class="dv">95</span><span class="op">};</span>           <span class="co">// T = int</span></span>
-<span id="cb22-2"><a href=""></a>vector<span class="op">&lt;</span>string<span class="op">&gt;</span> pets <span class="op">=</span> <span class="op">{</span><span class="st">"Rex"</span><span class="op">,</span> <span class="st">"Ava"</span><span class="op">,</span> <span class="st">"Bo"</span><span class="op">};</span>  <span class="co">// T = string</span></span>
-<span id="cb22-3"><a href=""></a></span>
-<span id="cb22-4"><a href=""></a>sort<span class="op">(</span>scores<span class="op">.</span>begin<span class="op">(),</span> scores<span class="op">.</span>end<span class="op">());</span>          <span class="co">// any type with &lt;</span></span>
-<span id="cb22-5"><a href=""></a>sort<span class="op">(</span>pets<span class="op">.</span>begin<span class="op">(),</span> pets<span class="op">.</span>end<span class="op">());</span></span>
-<span id="cb22-6"><a href=""></a></span>
-<span id="cb22-7"><a href=""></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> s <span class="op">:</span> scores<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb22-8"><a href=""></a>    cout <span class="op">&lt;&lt;</span> s <span class="op">&lt;&lt;</span> <span class="st">" "</span><span class="op">;</span></span>
-<span id="cb22-9"><a href=""></a><span class="op">}</span></span>
-<span id="cb22-10"><a href=""></a>cout <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb22-11"><a href=""></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> string<span class="op">&amp;</span> p <span class="op">:</span> pets<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb22-12"><a href=""></a>    cout <span class="op">&lt;&lt;</span> p <span class="op">&lt;&lt;</span> <span class="st">" "</span><span class="op">;</span></span>
-<span id="cb22-13"><a href=""></a><span class="op">}</span></span>
-<span id="cb22-14"><a href=""></a>cout <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb22-15"><a href=""></a></span>
-<span id="cb22-16"><a href=""></a>cout <span class="op">&lt;&lt;</span> max<span class="op">(</span><span class="fl">2.5</span><span class="op">,</span> <span class="fl">2.9</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>               <span class="co">// the library's maxOf</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb27-1"><a href=""></a>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> scores <span class="op">=</span> <span class="op">{</span><span class="dv">88</span><span class="op">,</span> <span class="dv">72</span><span class="op">,</span> <span class="dv">95</span><span class="op">};</span>           <span class="co">// T = int</span></span>
+<span id="cb27-2"><a href=""></a>vector<span class="op">&lt;</span>string<span class="op">&gt;</span> pets <span class="op">=</span> <span class="op">{</span><span class="st">"Rex"</span><span class="op">,</span> <span class="st">"Ava"</span><span class="op">,</span> <span class="st">"Bo"</span><span class="op">};</span>  <span class="co">// T = string</span></span>
+<span id="cb27-3"><a href=""></a></span>
+<span id="cb27-4"><a href=""></a>sort<span class="op">(</span>scores<span class="op">.</span>begin<span class="op">(),</span> scores<span class="op">.</span>end<span class="op">());</span>          <span class="co">// any type with &lt;</span></span>
+<span id="cb27-5"><a href=""></a>sort<span class="op">(</span>pets<span class="op">.</span>begin<span class="op">(),</span> pets<span class="op">.</span>end<span class="op">());</span></span>
+<span id="cb27-6"><a href=""></a></span>
+<span id="cb27-7"><a href=""></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> s <span class="op">:</span> scores<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb27-8"><a href=""></a>    cout <span class="op">&lt;&lt;</span> s <span class="op">&lt;&lt;</span> <span class="st">" "</span><span class="op">;</span></span>
+<span id="cb27-9"><a href=""></a><span class="op">}</span></span>
+<span id="cb27-10"><a href=""></a>cout <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb27-11"><a href=""></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> string<span class="op">&amp;</span> p <span class="op">:</span> pets<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb27-12"><a href=""></a>    cout <span class="op">&lt;&lt;</span> p <span class="op">&lt;&lt;</span> <span class="st">" "</span><span class="op">;</span></span>
+<span id="cb27-13"><a href=""></a><span class="op">}</span></span>
+<span id="cb27-14"><a href=""></a>cout <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb27-15"><a href=""></a></span>
+<span id="cb27-16"><a href=""></a>cout <span class="op">&lt;&lt;</span> max<span class="op">(</span><span class="fl">2.5</span><span class="op">,</span> <span class="fl">2.9</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>               <span class="co">// the library's maxOf</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:38%;">
 <div class="fragment">
@@ -1253,18 +1474,17 @@ Ava Bo Rex
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 32 -->
+<!-- Slide 38 -->
 </section>
-<section id="why-not-templates-everywhere" class="slide level2">
-<h2>Why Not Templates Everywhere?</h2>
+<section id="when-not-to-use-a-template" class="slide level2">
+<h2>When Not to Use a Template</h2>
 <ul>
-<li><strong>Errors:</strong> 157 lines for one missing <code>&gt;</code>.</li>
-<li><strong>Unwritten contracts:</strong> you learn what <code>T</code> needs by reading the body, or by failing.</li>
-<li><strong>Bigger programs:</strong> one copy of the code for every type you use.</li>
-<li><strong>No mixed lists:</strong> a band chosen at run time still needs a base class and <code>virtual</code>.</li>
+<li><strong>The declaration hides what <code>T</code> needs.</strong> <code>double maxDouble(double a, double b)</code> tells you what to pass. <code>T maxOf(T a, T b)</code> doesn’t: the <code>&gt;</code> is buried in the body.</li>
+<li><strong>No mixed lists.</strong> A band chosen at run time still needs a base class and <code>virtual</code>.</li>
 </ul>
 <aside class="notes">
-<p>These are the costs from Topics 2 and 3, gathered in one place. C++20 added concepts, which let a template write its contract down, for example template <std::totally_ordered t="">; the compiler then checks the contract at the call with a short error. That is beyond this course.</std::totally_ordered></p>
+<p>The first bullet is the Hidden Contract from Topic 2, as a trade-off. An ordinary function’s parameter list states its requirements, and the compiler checks your call against that line. A virtual function’s base class writes its contract down too: Instrument declares play(), and every child must match it. A template’s requirements live only in its body, so you learn them by reading the body or by failing, as the Toy did. C++20 added concepts, which let a template write its contract in the declaration (for example, template <std::totally_ordered t="">); that is beyond this course.</std::totally_ordered></p>
+<p>The second bullet is Topic 3’s Where Templates Lose.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1276,7 +1496,7 @@ Ava Bo Rex
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 33 -->
+<!-- Slide 39 -->
 </section>
 <section id="point-2" class="slide level2">
 <h2>Point</h2>
@@ -1297,25 +1517,25 @@ Ava Bo Rex
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 34 -->
-<!-- Topic 4x: Will It Compile? -->
-<!-- Slides 36–41 -->
+<!-- Slide 40 -->
+<!-- Topic 4x: Syntax Sprint -->
+<!-- Slides 42–47 -->
 </section></section>
 <section>
-<section id="will-it-compile" class="title-slide slide level1 center">
-<h1>Will It Compile?</h1>
-<!-- Slide 35 -->
+<section id="syntax-sprint" class="title-slide slide level1 center">
+<h1>Syntax Sprint</h1>
+<!-- Slide 41 -->
 </section>
-<section id="will-it-compile-1" class="slide level2">
-<h2>Will It Compile?</h2>
+<section id="syntax-sprint-1" class="slide level2">
+<h2>Syntax Sprint</h2>
 <ul>
-<li><strong>Part 1:</strong> turn three copy-pasted functions into one template. About 5 minutes.</li>
-<li><strong>Part 2:</strong> seven calls. For each one: does it compile? If it does, what prints? About 10 minutes.</li>
-<li>Work in pairs. Write your answers down <strong>BEFORE</strong> you compile.</li>
+<li>Round 1: write a template and test it.</li>
+<li>Rounds 2 to 4: break it on purpose. Write down the first error line, then undo the change.</li>
 </ul>
 <aside class="notes">
-<p>Slides 36–41</p>
-<p>Starter file: cpp/will_it_compile/template_it_starter.cpp. The answer sheet is assets/will_it_compile_instructor.md. Every answer was checked with g++ 11.4 and -Wall -Wextra.</p>
+<p>Slides 42–47</p>
+<p>Keep it moving. Reveal each answer only after most of the room has compiled. The answer sheet is assets/syntax_sprint_instructor.md; every result was checked with g++ 11.4 and -Wall -Wextra.</p>
+<p>Full solution: cpp/syntax_sprint/sprint_solution.cpp</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1327,270 +1547,120 @@ Ava Bo Rex
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 36 -->
+<!-- Slide 42 -->
 </section>
-<section id="part-1-template-it" class="slide level2">
-<h2>Part 1: Template It</h2>
+<section id="round-1-write-it-test-it" class="slide level2">
+<h2>Round 1: Write It, Test It</h2>
+<ul>
+<li>Write a function template <code>twice</code> that takes one <code>x</code> and returns <code>x + x</code>.</li>
+<li>Test it: in <code>main</code>, print <code>twice(4)</code>, <code>twice(2.5)</code>, and <code>twice(string("ho"))</code>.</li>
+<li>Predict all three lines before you run it.</li>
+</ul>
+<aside class="notes">
+<p>No answer on this slide on purpose; students write and test before they see anything. Common slips: forgetting template <typename t="">; writing int instead of T for the return type.</typename></p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 43 -->
+</section>
+<section id="round-1-answer" class="slide level2">
+<h2>Round 1: Answer</h2>
 <div class="columns">
-<div class="column" style="width:50%;">
-<div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb24-1"><a href=""></a><span class="dt">void</span> printInts<span class="op">(</span><span class="at">const</span> <span class="dt">int</span> arr<span class="op">[],</span> <span class="dt">int</span> size<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb24-2"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb24-3"><a href=""></a>        cout <span class="op">&lt;&lt;</span> arr<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">" "</span><span class="op">;</span></span>
-<span id="cb24-4"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb24-5"><a href=""></a>    cout <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb24-6"><a href=""></a><span class="op">}</span></span>
-<span id="cb24-7"><a href=""></a></span>
-<span id="cb24-8"><a href=""></a><span class="co">// printDoubles and printStrings:</span></span>
-<span id="cb24-9"><a href=""></a><span class="co">// the same body, different types</span></span>
-<span id="cb24-10"><a href=""></a></span>
-<span id="cb24-11"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb24-12"><a href=""></a>    <span class="dt">int</span> ages<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">12</span><span class="op">};</span></span>
-<span id="cb24-13"><a href=""></a>    <span class="dt">double</span> weights<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="fl">4.5</span><span class="op">,</span> <span class="fl">22.0</span><span class="op">,</span> <span class="fl">61.3</span><span class="op">};</span></span>
-<span id="cb24-14"><a href=""></a>    string pets<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="st">"Rex"</span><span class="op">,</span> <span class="st">"Ava"</span><span class="op">,</span> <span class="st">"Bo"</span><span class="op">};</span></span>
-<span id="cb24-15"><a href=""></a></span>
-<span id="cb24-16"><a href=""></a>    printInts<span class="op">(</span>ages<span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
-<span id="cb24-17"><a href=""></a>    printDoubles<span class="op">(</span>weights<span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
-<span id="cb24-18"><a href=""></a>    printStrings<span class="op">(</span>pets<span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
-<span id="cb24-19"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb24-20"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="column" style="width:62%;">
+<div style="font-size: 60%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb29-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb29-2"><a href=""></a>T twice<span class="op">(</span>T x<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb29-3"><a href=""></a>    <span class="cf">return</span> x <span class="op">+</span> x<span class="op">;</span></span>
+<span id="cb29-4"><a href=""></a><span class="op">}</span></span>
+<span id="cb29-5"><a href=""></a></span>
+<span id="cb29-6"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb29-7"><a href=""></a>    cout <span class="op">&lt;&lt;</span> twice<span class="op">(</span><span class="dv">4</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>               <span class="co">// T = int</span></span>
+<span id="cb29-8"><a href=""></a>    cout <span class="op">&lt;&lt;</span> twice<span class="op">(</span><span class="fl">2.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>             <span class="co">// T = double</span></span>
+<span id="cb29-9"><a href=""></a>    cout <span class="op">&lt;&lt;</span> twice<span class="op">(</span>string<span class="op">(</span><span class="st">"ho"</span><span class="op">))</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>    <span class="co">// T = string</span></span>
+<span id="cb29-10"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb29-11"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div><div class="column" style="width:50%;">
+</div><div class="column" style="width:38%;">
+<div style="font-size: 60%;">
+<pre><code>8
+5
+hoho</code></pre>
+</div>
+<ul>
+<li>One template, three types. <code>+</code> adds numbers and joins strings.</li>
+</ul>
+</div></div>
+<aside class="notes">
+<p>2.5 + 2.5 is 5.0, and cout prints it as 5. For a string, + joins the two copies: “hoho”.</p>
+<p>Full program: cpp/syntax_sprint/sprint_solution.cpp</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 44 -->
+</section>
+<section id="round-2-break-it" class="slide level2">
+<h2>Round 2: Break It</h2>
+<ul>
+<li>Delete the line <code>template &lt;typename T&gt;</code>. Compile.</li>
+</ul>
+<div class="fragment">
+<div style="font-size: 60%;">
+<pre><code>error: 'T' does not name a type</code></pre>
+</div>
+<ul>
+<li>Without the template line, <code>T</code> is just a name nobody declared. Put it back.</li>
+</ul>
+</div>
+<aside class="notes">
+<p>g++ also reports “‘twice’ was not declared in this scope” at the call, because the function itself failed to compile.</p>
+<p>File: cpp/syntax_sprint/break3_no_template_line.cpp</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 45 -->
+</section>
+<section id="round-3-break-it-again" class="slide level2">
+<h2>Round 3: Break It Again</h2>
+<ul>
+<li>Change <code>twice(string("ho"))</code> to <code>twice("ho")</code>. Compile.</li>
+</ul>
 <div class="fragment">
 <div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb25-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb25-2"><a href=""></a><span class="dt">void</span> printArray<span class="op">(</span><span class="at">const</span> T arr<span class="op">[],</span> <span class="dt">int</span> size<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb25-3"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> size<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb25-4"><a href=""></a>        cout <span class="op">&lt;&lt;</span> arr<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">" "</span><span class="op">;</span></span>
-<span id="cb25-5"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb25-6"><a href=""></a>    cout <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb25-7"><a href=""></a><span class="op">}</span></span>
-<span id="cb25-8"><a href=""></a></span>
-<span id="cb25-9"><a href=""></a><span class="co">// in main:</span></span>
-<span id="cb25-10"><a href=""></a>printArray<span class="op">(</span>ages<span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
-<span id="cb25-11"><a href=""></a>printArray<span class="op">(</span>weights<span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
-<span id="cb25-12"><a href=""></a>printArray<span class="op">(</span>pets<span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>error: invalid operands of types 'const char*'
+and 'const char*' to binary 'operator+'</code></pre>
 </div>
-<div style="font-size: 55%;">
-<pre><code>3 7 12
-4.5 22 61.3
-Rex Ava Bo</code></pre>
-</div>
-</div>
-</div></div>
-<aside class="notes">
-<p>Follow the Function Template Algorithm: start from the working int version, add template <typename t="">, and change int to T only where it should vary. The size and the loop counter stay int. That’s the most common slip: changing every int to T.</typename></p>
-<p>What’s printArray’s contract? T must work with &lt;&lt;.</p>
-<p>Full programs: cpp/will_it_compile/template_it_starter.cpp and template_it_solution.cpp</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-<!-- Slide 37 -->
-</section>
-<section id="part-2-predict" class="slide level2">
-<h2>Part 2: Predict</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb27-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb27-2"><a href=""></a>T maxOf<span class="op">(</span>T a<span class="op">,</span> T b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb27-3"><a href=""></a>    <span class="cf">return</span> <span class="op">(</span>a <span class="op">&gt;</span> b<span class="op">)</span> <span class="op">?</span> a <span class="op">:</span> b<span class="op">;</span></span>
-<span id="cb27-4"><a href=""></a><span class="op">}</span></span>
-<span id="cb27-5"><a href=""></a></span>
-<span id="cb27-6"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb27-7"><a href=""></a><span class="dt">void</span> printArray<span class="op">(</span><span class="at">const</span> T arr<span class="op">[],</span> <span class="dt">int</span> size<span class="op">);</span></span>
-<span id="cb27-8"><a href=""></a></span>
-<span id="cb27-9"><a href=""></a><span class="kw">class</span> Toy <span class="op">{</span></span>
-<span id="cb27-10"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb27-11"><a href=""></a>    string name<span class="op">;</span></span>
-<span id="cb27-12"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb27-13"><a href=""></a>    Toy<span class="op">(</span><span class="at">const</span> string<span class="op">&amp;</span> n<span class="op">)</span> <span class="op">:</span> name<span class="op">(</span>n<span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
-<span id="cb27-14"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div><div class="column" style="width:50%;">
-<div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb28-1"><a href=""></a><span class="co">// 1</span></span>
-<span id="cb28-2"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb28-3"><a href=""></a><span class="co">// 2</span></span>
-<span id="cb28-4"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span><span class="ch">'a'</span><span class="op">,</span> <span class="ch">'z'</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb28-5"><a href=""></a><span class="co">// 3</span></span>
-<span id="cb28-6"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">4.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb28-7"><a href=""></a><span class="co">// 4</span></span>
-<span id="cb28-8"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">4.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb28-9"><a href=""></a><span class="co">// 5</span></span>
-<span id="cb28-10"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span>string<span class="op">(</span><span class="st">"zebra"</span><span class="op">),</span></span>
-<span id="cb28-11"><a href=""></a>              string<span class="op">(</span><span class="st">"apple"</span><span class="op">))</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb28-12"><a href=""></a><span class="co">// 6</span></span>
-<span id="cb28-13"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">(</span><span class="st">"zebra"</span><span class="op">,</span> <span class="st">"apple"</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb28-14"><a href=""></a><span class="co">// 7</span></span>
-<span id="cb28-15"><a href=""></a>Toy box<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span>Toy<span class="op">(</span><span class="st">"Slinky"</span><span class="op">),</span> Toy<span class="op">(</span><span class="st">"Yo-yo"</span><span class="op">)};</span></span>
-<span id="cb28-16"><a href=""></a>printArray<span class="op">(</span>box<span class="op">,</span> <span class="dv">2</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div></div>
-<aside class="notes">
-<p>For each call, students write “compiles” or “error,” and the output if it compiles. Give them the full 10 minutes before revealing. They can test each call in their own file once they’ve committed to an answer.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-<!-- Slide 38 -->
-</section>
-<section id="answers-14" class="slide level2">
-<h2>Answers 1–4</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: center;">#</th>
-<th>Call</th>
-<th style="text-align: center;">Compiles?</th>
-<th>Result</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: center;">1</td>
-<td><code>maxOf(10, 20)</code></td>
-<td style="text-align: center;">Yes</td>
-<td><code>20</code>, with <code>T = int</code></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">2</td>
-<td><code>maxOf('a', 'z')</code></td>
-<td style="text-align: center;">Yes</td>
-<td><code>z</code>, with <code>T = char</code>: <code>char</code> has <code>&gt;</code> too</td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">3</td>
-<td><code>maxOf(3, 4.5)</code></td>
-<td style="text-align: center;"><strong>No</strong></td>
-<td><code>deduced conflicting types for parameter 'T' ('int' and 'double')</code></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">4</td>
-<td><code>maxOf&lt;double&gt;(3, 4.5)</code></td>
-<td style="text-align: center;">Yes</td>
-<td><code>4.5</code>: we named <code>T</code>, so 3 became 3.0</td>
-</tr>
-</tbody>
-</table>
-<aside class="notes">
-<p>Call 2: char compares by character code, so ‘z’ is bigger than ‘a’. Call 3 versus call 4 is the Mixed-Type Trap from Topic 2: deduction refuses to guess, but once you name T, ordinary conversion is allowed.</p>
-<p>Full programs: cpp/will_it_compile/predict_compiles.cpp (calls 1, 2, 4, 5, 6) and call3_mixed.cpp</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-<!-- Slide 39 -->
-</section>
-<section id="answers-57" class="slide level2">
-<h2>Answers 5–7</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: center;">#</th>
-<th>Call</th>
-<th style="text-align: center;">Compiles?</th>
-<th>Result</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: center;">5</td>
-<td><code>maxOf(string("zebra"), string("apple"))</code></td>
-<td style="text-align: center;">Yes</td>
-<td><code>zebra</code>: <code>string</code>’s <code>&gt;</code> compares the letters</td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">6</td>
-<td><code>maxOf("zebra", "apple")</code></td>
-<td style="text-align: center;"><strong>Yes!</strong></td>
-<td><code>apple</code> on our machine. <strong>WRONG</strong>, and no warning</td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">7</td>
-<td><code>printArray(box, 2)</code></td>
-<td style="text-align: center;"><strong>No</strong></td>
-<td><code>no match for 'operator&lt;&lt;'</code> with <code>[with T = Toy]</code>: 270 lines from g++</td>
-</tr>
-</tbody>
-</table>
-<aside class="notes">
-<p>Call 7 is the Hidden Contract again: printArray needs &lt;&lt;, and Toy doesn’t have one. Find “required from here” and the first “error:”.</p>
-<p>Full programs: cpp/will_it_compile/predict_compiles.cpp and call7_toy.cpp</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-<!-- Slide 40 -->
-</section>
-<section id="the-sneaky-one" class="slide level2">
-<h2>The Sneaky One</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div style="font-size: 60%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb29-1"><a href=""></a>maxOf<span class="op">(</span><span class="st">"zebra"</span><span class="op">,</span> <span class="st">"apple"</span><span class="op">)</span></span>
-<span id="cb29-2"><a href=""></a><span class="co">// T = const char*</span></span>
-<span id="cb29-3"><a href=""></a></span>
-<span id="cb29-4"><a href=""></a><span class="co">// the compiler writes:</span></span>
-<span id="cb29-5"><a href=""></a><span class="at">const</span> <span class="dt">char</span><span class="op">*</span> maxOf<span class="op">(</span><span class="at">const</span> <span class="dt">char</span><span class="op">*</span> a<span class="op">,</span></span>
-<span id="cb29-6"><a href=""></a>                  <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb29-7"><a href=""></a>    <span class="cf">return</span> <span class="op">(</span>a <span class="op">&gt;</span> b<span class="op">)</span> <span class="op">?</span> a <span class="op">:</span> b<span class="op">;</span></span>
-<span id="cb29-8"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div><div class="column" style="width:50%;">
-<div style="font-size: 80%;">
 <ul>
-<li><code>"zebra"</code> isn’t a <code>string</code>. It’s a C-string, and <code>T</code> becomes a <strong>pointer</strong>.</li>
-<li><code>&gt;</code> compares the two addresses in memory, not the letters.</li>
-<li>It compiles. It runs. It’s wrong. The template kept its contract, because pointers have <code>&gt;</code>.</li>
-<li><strong>Fix:</strong> pass real <code>string</code>s, as in call 5.</li>
+<li><code>"ho"</code> is a C-string, so <code>T</code> is <code>const char*</code>. You can’t add two pointers.</li>
+<li><code>twice</code> needs <code>+</code>. A pointer breaks the contract. Put <code>string(...)</code> back.</li>
 </ul>
 </div>
-</div></div>
 <aside class="notes">
-<p>This is why slide 12 used string(“apple”). Comparing two unrelated pointers gives an unspecified result, so another compiler or another build could print zebra and look right by accident. That is worse.</p>
-<p>The contract only says “T has &gt;”. It can’t say “and &gt; means what you think it means.”</p>
+<p>This is why slide 12 used string(“apple”). The error points at the return line inside twice, with “required from here” pointing at the call in main.</p>
+<p>File: cpp/syntax_sprint/break4_c_string.cpp</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1602,7 +1672,37 @@ Rex Ava Bo</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 41 -->
+<!-- Slide 46 -->
+</section>
+<section id="round-4-it-compiles-but" class="slide level2">
+<h2>Round 4: It Compiles, But…</h2>
+<ul>
+<li>Add <code>cout &lt;&lt; twice&lt;int&gt;(2.7) &lt;&lt; endl;</code> and run it. Predict first.</li>
+</ul>
+<div class="fragment">
+<div style="font-size: 60%;">
+<pre><code>4</code></pre>
+</div>
+<ul>
+<li><code>&lt;int&gt;</code> makes it <code>twice(int)</code>, so <code>2.7</code> is chopped to <code>2</code>, and <code>2 + 2</code> is <code>4</code>.</li>
+<li>No error, no warning. You chose the direction (slide 20).</li>
+</ul>
+</div>
+<aside class="notes">
+<p>Most students will predict 5.4. Naming T as int turns the call into an ordinary function call with an int parameter, so 2.7 is converted on the way in. Only -Wconversion would warn.</p>
+<p>File: cpp/syntax_sprint/break5_name_int.cpp</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 47 -->
 </section>
 <section class="slide level2">
 
@@ -1617,7 +1717,7 @@ Rex Ava Bo</code></pre>
 <li>Virtual functions give polymorphism at run time for related types; templates give it at compile time for any type.</li>
 <li>Generic programming is the idea; templates are the tool. The STL is built on it.</li>
 </ul>
-<!-- Slide 42 -->
+<!-- Slide 48 -->
 </section>
 <section class="slide level2">
 
@@ -1628,7 +1728,7 @@ Rex Ava Bo</code></pre>
 <ul>
 <li>Class Templates (Thursday, December 10)</li>
 </ul>
-<!-- Slide 43 -->
+<!-- Slide 49 -->
 </section>
 <section class="slide level2">
 
@@ -1636,7 +1736,7 @@ Rex Ava Bo</code></pre>
 <section>
 <section id="appendix" class="title-slide slide level1 center">
 <h1>Appendix</h1>
-<!-- Slide 44 -->
+<!-- Slide 50 -->
 </section>
 <section id="the-copy-paste-problem-good-practices" class="slide level2">
 <h2>The Copy-Paste Problem: Good Practices</h2>
@@ -1645,7 +1745,7 @@ Rex Ava Bo</code></pre>
 <li>Compile with <code>-Wconversion</code> while learning; it catches silent <code>double</code> to <code>int</code> chops.</li>
 <li>Test every copy, not just the first one you wrote.</li>
 </ul>
-<!-- Slide 45 -->
+<!-- Slide 51 -->
 </section>
 <section id="the-copy-paste-problem-common-mistakes" class="slide level2">
 <h2>The Copy-Paste Problem: Common Mistakes</h2>
@@ -1654,25 +1754,25 @@ Rex Ava Bo</code></pre>
 <li>Fixing a bug in one copy and leaving it in the others.</li>
 <li>Reaching for a base class when the types are built-in, like <code>int</code>, which can’t inherit.</li>
 </ul>
-<!-- Slide 46 -->
+<!-- Slide 52 -->
 </section>
 <section id="the-copy-paste-problem-more-examples" class="slide level2">
 <h2>The Copy-Paste Problem: More Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb30-1"><a href=""></a><span class="dt">void</span> swapInts<span class="op">(</span><span class="dt">int</span><span class="op">&amp;</span> a<span class="op">,</span> <span class="dt">int</span><span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb30-2"><a href=""></a>    <span class="dt">int</span> temp <span class="op">=</span> a<span class="op">;</span></span>
-<span id="cb30-3"><a href=""></a>    a <span class="op">=</span> b<span class="op">;</span></span>
-<span id="cb30-4"><a href=""></a>    b <span class="op">=</span> temp<span class="op">;</span></span>
-<span id="cb30-5"><a href=""></a><span class="op">}</span></span>
-<span id="cb30-6"><a href=""></a></span>
-<span id="cb30-7"><a href=""></a><span class="dt">void</span> swapDoubles<span class="op">(</span><span class="dt">double</span><span class="op">&amp;</span> a<span class="op">,</span> <span class="dt">double</span><span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb30-8"><a href=""></a>    <span class="dt">double</span> temp <span class="op">=</span> a<span class="op">;</span></span>
-<span id="cb30-9"><a href=""></a>    a <span class="op">=</span> b<span class="op">;</span></span>
-<span id="cb30-10"><a href=""></a>    b <span class="op">=</span> temp<span class="op">;</span></span>
-<span id="cb30-11"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb34-1"><a href=""></a><span class="dt">void</span> swapInts<span class="op">(</span><span class="dt">int</span><span class="op">&amp;</span> a<span class="op">,</span> <span class="dt">int</span><span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb34-2"><a href=""></a>    <span class="dt">int</span> temp <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb34-3"><a href=""></a>    a <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb34-4"><a href=""></a>    b <span class="op">=</span> temp<span class="op">;</span></span>
+<span id="cb34-5"><a href=""></a><span class="op">}</span></span>
+<span id="cb34-6"><a href=""></a></span>
+<span id="cb34-7"><a href=""></a><span class="dt">void</span> swapDoubles<span class="op">(</span><span class="dt">double</span><span class="op">&amp;</span> a<span class="op">,</span> <span class="dt">double</span><span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb34-8"><a href=""></a>    <span class="dt">double</span> temp <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb34-9"><a href=""></a>    a <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb34-10"><a href=""></a>    b <span class="op">=</span> temp<span class="op">;</span></span>
+<span id="cb34-11"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Same three lines, two types. A third type means a third copy.</li>
 </ul>
-<!-- Slide 47 -->
+<!-- Slide 53 -->
 </section>
 <section id="the-copy-paste-problem-practice-problems" class="slide level2">
 <h2>The Copy-Paste Problem: Practice Problems</h2>
@@ -1681,7 +1781,7 @@ Rex Ava Bo</code></pre>
 <li>In <code>cpp/copy_paste_max.cpp</code>, fix <code>maxDouble</code> and confirm it prints 2.9.</li>
 <li>Compile the buggy version with <code>-Wconversion</code> and write down the warning.</li>
 </ol>
-<!-- Slide 48 -->
+<!-- Slide 54 -->
 </section>
 <section id="the-copy-paste-problem-ai-search-terms" class="slide level2">
 <h2>The Copy-Paste Problem: AI Search Terms</h2>
@@ -1691,7 +1791,7 @@ Rex Ava Bo</code></pre>
 <li>C++ Wconversion warning</li>
 <li>DRY principle (don’t repeat yourself)</li>
 </ul>
-<!-- Slide 49 -->
+<!-- Slide 55 -->
 </section>
 <section id="the-copy-paste-problem-questions-for-reflection" class="slide level2">
 <h2>The Copy-Paste Problem: Questions for Reflection</h2>
@@ -1699,7 +1799,7 @@ Rex Ava Bo</code></pre>
 <li>Why didn’t <code>-Wall</code> catch the <code>maxDouble</code> bug?</li>
 <li>Why can’t a <code>Comparable</code> base class work for <code>int</code>?</li>
 </ul>
-<!-- Slide 50 -->
+<!-- Slide 56 -->
 </section>
 <section id="function-templates-good-practices" class="slide level2">
 <h2>Function Templates: Good Practices</h2>
@@ -1708,7 +1808,7 @@ Rex Ava Bo</code></pre>
 <li>Use <code>typename T</code> and name the template for what it does, not for the type.</li>
 <li>Read the body to learn the contract: every operation on <code>T</code> must work.</li>
 </ul>
-<!-- Slide 51 -->
+<!-- Slide 57 -->
 </section>
 <section id="function-templates-common-mistakes" class="slide level2">
 <h2>Function Templates: Common Mistakes</h2>
@@ -1717,24 +1817,24 @@ Rex Ava Bo</code></pre>
 <li>Calling with mixed types, like <code>maxOf(3, 4.5)</code>.</li>
 <li>Passing C-strings and expecting letters to be compared.</li>
 </ul>
-<!-- Slide 52 -->
+<!-- Slide 58 -->
 </section>
 <section id="function-templates-more-examples" class="slide level2">
 <h2>Function Templates: More Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb31-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb31-2"><a href=""></a><span class="dt">void</span> swapValues<span class="op">(</span>T<span class="op">&amp;</span> a<span class="op">,</span> T<span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb31-3"><a href=""></a>    T temp <span class="op">=</span> a<span class="op">;</span>            <span class="co">// T needs a copy</span></span>
-<span id="cb31-4"><a href=""></a>    a <span class="op">=</span> b<span class="op">;</span>                 <span class="co">// and assignment</span></span>
-<span id="cb31-5"><a href=""></a>    b <span class="op">=</span> temp<span class="op">;</span></span>
-<span id="cb31-6"><a href=""></a><span class="op">}</span></span>
-<span id="cb31-7"><a href=""></a></span>
-<span id="cb31-8"><a href=""></a>string a <span class="op">=</span> <span class="st">"cat"</span><span class="op">,</span> b <span class="op">=</span> <span class="st">"dog"</span><span class="op">;</span></span>
-<span id="cb31-9"><a href=""></a>swapValues<span class="op">(</span>a<span class="op">,</span> b<span class="op">);</span>                                 <span class="co">// dog cat</span></span>
-<span id="cb31-10"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">&lt;</span>string<span class="op">&gt;(</span><span class="st">"zebra"</span><span class="op">,</span> <span class="st">"apple"</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="co">// zebra</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb35-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb35-2"><a href=""></a><span class="dt">void</span> swapValues<span class="op">(</span>T<span class="op">&amp;</span> a<span class="op">,</span> T<span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb35-3"><a href=""></a>    T temp <span class="op">=</span> a<span class="op">;</span>            <span class="co">// T needs a copy</span></span>
+<span id="cb35-4"><a href=""></a>    a <span class="op">=</span> b<span class="op">;</span>                 <span class="co">// and assignment</span></span>
+<span id="cb35-5"><a href=""></a>    b <span class="op">=</span> temp<span class="op">;</span></span>
+<span id="cb35-6"><a href=""></a><span class="op">}</span></span>
+<span id="cb35-7"><a href=""></a></span>
+<span id="cb35-8"><a href=""></a>string a <span class="op">=</span> <span class="st">"cat"</span><span class="op">,</span> b <span class="op">=</span> <span class="st">"dog"</span><span class="op">;</span></span>
+<span id="cb35-9"><a href=""></a>swapValues<span class="op">(</span>a<span class="op">,</span> b<span class="op">);</span>                                 <span class="co">// dog cat</span></span>
+<span id="cb35-10"><a href=""></a>cout <span class="op">&lt;&lt;</span> maxOf<span class="op">&lt;</span>string<span class="op">&gt;(</span><span class="st">"zebra"</span><span class="op">,</span> <span class="st">"apple"</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="co">// zebra</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Naming <code>T</code> as <code>string</code> turns the C-strings into real <code>string</code>s.</li>
 </ul>
-<!-- Slide 53 -->
+<!-- Slide 59 -->
 </section>
 <section id="function-templates-practice-problems" class="slide level2">
 <h2>Function Templates: Practice Problems</h2>
@@ -1743,7 +1843,7 @@ Rex Ava Bo</code></pre>
 <li>Write <code>swapValues&lt;T&gt;</code> and use it on two <code>Toy</code>s. Does it compile? Why?</li>
 <li>Give Toy an <code>operator&gt;</code> so <code>maxOf</code> works on Toys.</li>
 </ol>
-<!-- Slide 54 -->
+<!-- Slide 60 -->
 </section>
 <section id="function-templates-ai-search-terms" class="slide level2">
 <h2>Function Templates: AI Search Terms</h2>
@@ -1753,7 +1853,7 @@ Rex Ava Bo</code></pre>
 <li>C++ template instantiation</li>
 <li>C++ explicit template arguments</li>
 </ul>
-<!-- Slide 55 -->
+<!-- Slide 61 -->
 </section>
 <section id="function-templates-questions-for-reflection" class="slide level2">
 <h2>Function Templates: Questions for Reflection</h2>
@@ -1761,7 +1861,7 @@ Rex Ava Bo</code></pre>
 <li>Who writes <code>maxOf&lt;int&gt;</code>: you or the compiler?</li>
 <li>Why does a template error point at your call and not at the template?</li>
 </ul>
-<!-- Slide 56 -->
+<!-- Slide 62 -->
 </section>
 <section id="two-kinds-of-polymorphism-good-practices" class="slide level2">
 <h2>Two Kinds of Polymorphism: Good Practices</h2>
@@ -1770,7 +1870,7 @@ Rex Ava Bo</code></pre>
 <li>Use templates when unrelated types share one algorithm known at compile time.</li>
 <li>They mix: a template can take objects from a class hierarchy.</li>
 </ul>
-<!-- Slide 57 -->
+<!-- Slide 63 -->
 </section>
 <section id="two-kinds-of-polymorphism-common-mistakes" class="slide level2">
 <h2>Two Kinds of Polymorphism: Common Mistakes</h2>
@@ -1779,24 +1879,24 @@ Rex Ava Bo</code></pre>
 <li>Trying to put unrelated types in one array.</li>
 <li>Forgetting <code>virtual</code> and expecting a template to do runtime dispatch.</li>
 </ul>
-<!-- Slide 58 -->
+<!-- Slide 64 -->
 </section>
 <section id="two-kinds-of-polymorphism-more-examples" class="slide level2">
 <h2>Two Kinds of Polymorphism: More Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb32-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb32-2"><a href=""></a><span class="dt">void</span> performTwice<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> x<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb32-3"><a href=""></a>    x<span class="op">.</span>play<span class="op">();</span></span>
-<span id="cb32-4"><a href=""></a>    x<span class="op">.</span>play<span class="op">();</span></span>
-<span id="cb32-5"><a href=""></a><span class="op">}</span></span>
-<span id="cb32-6"><a href=""></a></span>
-<span id="cb32-7"><a href=""></a>Guitar g<span class="op">;</span>          <span class="co">// a child of Instrument</span></span>
-<span id="cb32-8"><a href=""></a>Duck d<span class="op">;</span>            <span class="co">// a child of nothing</span></span>
-<span id="cb32-9"><a href=""></a>performTwice<span class="op">(</span>g<span class="op">);</span>   <span class="co">// twang, twang</span></span>
-<span id="cb32-10"><a href=""></a>performTwice<span class="op">(</span>d<span class="op">);</span>   <span class="co">// quack, quack</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb36-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb36-2"><a href=""></a><span class="dt">void</span> performTwice<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> x<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb36-3"><a href=""></a>    x<span class="op">.</span>play<span class="op">();</span></span>
+<span id="cb36-4"><a href=""></a>    x<span class="op">.</span>play<span class="op">();</span></span>
+<span id="cb36-5"><a href=""></a><span class="op">}</span></span>
+<span id="cb36-6"><a href=""></a></span>
+<span id="cb36-7"><a href=""></a>Guitar g<span class="op">;</span>          <span class="co">// a child of Instrument</span></span>
+<span id="cb36-8"><a href=""></a>Duck d<span class="op">;</span>            <span class="co">// a child of nothing</span></span>
+<span id="cb36-9"><a href=""></a>performTwice<span class="op">(</span>g<span class="op">);</span>   <span class="co">// twang, twang</span></span>
+<span id="cb36-10"><a href=""></a>performTwice<span class="op">(</span>d<span class="op">);</span>   <span class="co">// quack, quack</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>A template doesn’t care whether <code>T</code> has a base class, only whether it has <code>play()</code>.</li>
 </ul>
-<!-- Slide 59 -->
+<!-- Slide 65 -->
 </section>
 <section id="two-kinds-of-polymorphism-practice-problems" class="slide level2">
 <h2>Two Kinds of Polymorphism: Practice Problems</h2>
@@ -1805,7 +1905,7 @@ Rex Ava Bo</code></pre>
 <li>Add a <code>Duck</code> to <code>cpp/virtual_band.cpp</code>. What do you have to change?</li>
 <li>Explain why <code>Instrument* band[2]</code> works and <code>Guitar* band[2]</code> doesn’t.</li>
 </ol>
-<!-- Slide 60 -->
+<!-- Slide 66 -->
 </section>
 <section id="two-kinds-of-polymorphism-ai-search-terms" class="slide level2">
 <h2>Two Kinds of Polymorphism: AI Search Terms</h2>
@@ -1815,7 +1915,7 @@ Rex Ava Bo</code></pre>
 <li>C++ duck typing templates</li>
 <li>C++ virtual function versus template</li>
 </ul>
-<!-- Slide 61 -->
+<!-- Slide 67 -->
 </section>
 <section id="two-kinds-of-polymorphism-questions-for-reflection" class="slide level2">
 <h2>Two Kinds of Polymorphism: Questions for Reflection</h2>
@@ -1823,7 +1923,7 @@ Rex Ava Bo</code></pre>
 <li>Which kind of polymorphism did <code>clone()</code> need, and why?</li>
 <li>Why is the Duck welcome in one band and not the other?</li>
 </ul>
-<!-- Slide 62 -->
+<!-- Slide 68 -->
 </section>
 <section id="generic-programming-good-practices" class="slide level2">
 <h2>Generic Programming: Good Practices</h2>
@@ -1832,7 +1932,7 @@ Rex Ava Bo</code></pre>
 <li>Pick the paradigm for each job; one program can use all three.</li>
 <li>Treat templates as a tool for generic programming, not the goal.</li>
 </ul>
-<!-- Slide 63 -->
+<!-- Slide 69 -->
 </section>
 <section id="generic-programming-common-mistakes" class="slide level2">
 <h2>Generic Programming: Common Mistakes</h2>
@@ -1841,22 +1941,22 @@ Rex Ava Bo</code></pre>
 <li>Rewriting <code>std::max</code> or <code>std::swap</code> by hand.</li>
 <li>Confusing generic programming with “using templates.”</li>
 </ul>
-<!-- Slide 64 -->
+<!-- Slide 70 -->
 </section>
 <section id="generic-programming-more-examples" class="slide level2">
 <h2>Generic Programming: More Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb33-1"><a href=""></a>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> weights <span class="op">=</span> <span class="op">{</span><span class="fl">61.3</span><span class="op">,</span> <span class="fl">4.5</span><span class="op">,</span> <span class="fl">22.0</span><span class="op">};</span></span>
-<span id="cb33-2"><a href=""></a>sort<span class="op">(</span>weights<span class="op">.</span>begin<span class="op">(),</span> weights<span class="op">.</span>end<span class="op">());</span>       <span class="co">// 4.5 22 61.3</span></span>
-<span id="cb33-3"><a href=""></a></span>
-<span id="cb33-4"><a href=""></a>cout <span class="op">&lt;&lt;</span> min<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">7</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>                  <span class="co">// 3</span></span>
-<span id="cb33-5"><a href=""></a>cout <span class="op">&lt;&lt;</span> max<span class="op">(</span>string<span class="op">(</span><span class="st">"cat"</span><span class="op">),</span> string<span class="op">(</span><span class="st">"dog"</span><span class="op">));</span>  <span class="co">// dog</span></span>
-<span id="cb33-6"><a href=""></a></span>
-<span id="cb33-7"><a href=""></a><span class="dt">int</span> m <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> n <span class="op">=</span> <span class="dv">2</span><span class="op">;</span></span>
-<span id="cb33-8"><a href=""></a>swap<span class="op">(</span>m<span class="op">,</span> n<span class="op">);</span>                                 <span class="co">// m is 2, n is 1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb37-1"><a href=""></a>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> weights <span class="op">=</span> <span class="op">{</span><span class="fl">61.3</span><span class="op">,</span> <span class="fl">4.5</span><span class="op">,</span> <span class="fl">22.0</span><span class="op">};</span></span>
+<span id="cb37-2"><a href=""></a>sort<span class="op">(</span>weights<span class="op">.</span>begin<span class="op">(),</span> weights<span class="op">.</span>end<span class="op">());</span>       <span class="co">// 4.5 22 61.3</span></span>
+<span id="cb37-3"><a href=""></a></span>
+<span id="cb37-4"><a href=""></a>cout <span class="op">&lt;&lt;</span> min<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">7</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>                  <span class="co">// 3</span></span>
+<span id="cb37-5"><a href=""></a>cout <span class="op">&lt;&lt;</span> max<span class="op">(</span>string<span class="op">(</span><span class="st">"cat"</span><span class="op">),</span> string<span class="op">(</span><span class="st">"dog"</span><span class="op">));</span>  <span class="co">// dog</span></span>
+<span id="cb37-6"><a href=""></a></span>
+<span id="cb37-7"><a href=""></a><span class="dt">int</span> m <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> n <span class="op">=</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb37-8"><a href=""></a>swap<span class="op">(</span>m<span class="op">,</span> n<span class="op">);</span>                                 <span class="co">// m is 2, n is 1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><code>sort</code>, <code>min</code>, <code>max</code>, and <code>swap</code> are all function templates from the standard library.</li>
 </ul>
-<!-- Slide 65 -->
+<!-- Slide 71 -->
 </section>
 <section id="generic-programming-practice-problems" class="slide level2">
 <h2>Generic Programming: Practice Problems</h2>
@@ -1865,7 +1965,7 @@ Rex Ava Bo</code></pre>
 <li>Sort a <code>vector&lt;string&gt;</code> of pet names with <code>std::sort</code>.</li>
 <li>Classify three programs you’ve written as procedural, object-oriented, or generic.</li>
 </ol>
-<!-- Slide 66 -->
+<!-- Slide 72 -->
 </section>
 <section id="generic-programming-ai-search-terms" class="slide level2">
 <h2>Generic Programming: AI Search Terms</h2>
@@ -1875,7 +1975,7 @@ Rex Ava Bo</code></pre>
 <li>C++ multi-paradigm language</li>
 <li>C++20 concepts</li>
 </ul>
-<!-- Slide 67 -->
+<!-- Slide 73 -->
 </section>
 <section id="generic-programming-questions-for-reflection" class="slide level2">
 <h2>Generic Programming: Questions for Reflection</h2>
@@ -1883,7 +1983,7 @@ Rex Ava Bo</code></pre>
 <li>What did Stepanov mean when he said generic programming is not the same as using templates?</li>
 <li>Which paradigm would you use for a program that stores a user’s drawings? Why?</li>
 </ul>
-<!-- Slide 68 -->
+<!-- Slide 74 -->
 
 </section></section>
     </div>
@@ -1921,7 +2021,7 @@ Rex Ava Bo</code></pre>
 'autoAnimateDuration': 1,
 'autoAnimateUnmatched': true,
 'jumpToSlide': true,
-'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true,"numbers":true},
 'smaller': false,
  
         // Display controls in the bottom right corner

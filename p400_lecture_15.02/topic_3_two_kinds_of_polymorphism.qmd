@@ -1,8 +1,8 @@
 <!-- Topic 3: Two Kinds of Polymorphism -->
-<!-- Slides 21–27 -->
+<!-- Slides 24–31 -->
 
 # Two Kinds of Polymorphism
-<!-- Slide 20 -->
+<!-- Slide 23 -->
 
 ## Big Idea {.smaller}
 
@@ -10,12 +10,12 @@
 - For three weeks we got it at **RUN** time. Templates get it at **COMPILE** time.
 
 ::: notes
-Slides 21–27
+Slides 24–31
 
 Same task twice: make a band play. First the way students know (13.02 and 14.01), then with a template.
 :::
 
-<!-- Slide 21 -->
+<!-- Slide 24 -->
 
 ---
 
@@ -72,7 +72,7 @@ A quick recap, not a reteach. Point at the three things this needs: a shared bas
 Full program: cpp/virtual_band.cpp
 :::
 
-<!-- Slide 22 -->
+<!-- Slide 25 -->
 
 ---
 
@@ -141,7 +141,7 @@ This is sometimes called duck typing: if it has play(), it can perform.
 Full program: cpp/template_band.cpp
 :::
 
-<!-- Slide 23 -->
+<!-- Slide 26 -->
 
 ---
 
@@ -159,7 +159,66 @@ Full program: cpp/template_band.cpp
 The last row connects to Topic 2's Hidden Contract. With virtual, the compiler checks Guitar against Instrument when Guitar is written. With templates, the check happens only when perform is called with a type, which is why the errors show up at the call and run 157 lines.
 :::
 
-<!-- Slide 24 -->
+<!-- Slide 27 -->
+
+---
+
+## Where Templates Win
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 52%;"}
+~~~cpp
+// Guitar, Drum, Duck: no base class, as before
+
+template <typename T>
+void performAll(const T band[], int size) {     // any array with play()
+    for (int i = 0; i < size; i++) {
+        band[i].play();
+    }
+}
+
+int main() {
+    Guitar strings[2];                  // an array of Guitars
+    Drum kit[1];                        // an array of Drums
+    Duck choir[2];                      // an array of Ducks
+
+    performAll(strings, 2);             // T = Guitar
+    performAll(kit, 1);                 // T = Drum
+    performAll(choir, 2);               // T = Duck
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Guitar: twang
+Guitar: twang
+Drum: boom boom
+Duck: quack
+Duck: quack
+~~~
+:::
+
+- One `performAll`, three arrays, three unrelated types. No base class, no pointers.
+- Each array holds **ONE** type. The compiler writes a `performAll` for each.
+:::
+:::
+
+::::
+
+::: notes
+This is the template version of a polymorphic array: one function that plays any array, as long as every item in that array has play(). It works because each array is a single type, so the compiler knows T at every call. Keep that phrase in mind for the next slide: one type per array.
+
+Full program: cpp/template_band_sections.cpp
+:::
+
+<!-- Slide 28 -->
 
 ---
 
@@ -206,7 +265,7 @@ This is the trade-off, and it's the reason templates do not replace inheritance.
 Full program: cpp/template_band_array.cpp (it does not compile, on purpose)
 :::
 
-<!-- Slide 25 -->
+<!-- Slide 29 -->
 
 ---
 
@@ -234,7 +293,7 @@ Full program: cpp/template_band_array.cpp (it does not compile, on purpose)
 Ask each one before revealing. The third is the bridge to Thursday: a list class holds one type at a time, but the same class code works for every type. Thursday students build List<T>.
 :::
 
-<!-- Slide 26 -->
+<!-- Slide 30 -->
 
 ---
 
@@ -248,4 +307,4 @@ Ask each one before revealing. The third is the bridge to Thursday: a list class
 
 :::
 
-<!-- Slide 27 -->
+<!-- Slide 31 -->

@@ -1,0 +1,345 @@
+# Last Time
+
+::: {.incremental}
++ **Exception Hierarchies**
++ **Custom Exception Classes**
++ **Catch Order**
++ **Exception Safety**
++ **Copying Polymorphic Objects with clone()**
+:::
+
+::: notes
+Thursday showed that exceptions are an inheritance hierarchy, built custom exceptions from runtime_error, ordered catches from specific to general, let destructors clean up, and let polymorphic objects copy themselves with clone(). Three weeks of runtime polymorphism. Today: a different way to write code once for many types.
+:::
+
+<!-- Slide 2 -->
+
+# Today's Agenda
+
+- The Copy-Paste Problem
+- Function Templates
+- Two Kinds of Polymorphism
+- Generic Programming: the Third Paradigm
+
+::: notes
+Reading: textbook Chapter 16, the function templates section; learncpp, Function templates (https://www.learncpp.com/cpp-tutorial/function-templates/).
+:::
+
+<!-- Slide 3 -->
+
+{{< include topic_1_the_copy_paste_problem.qmd >}}
+
+{{< include topic_2_function_templates.qmd >}}
+
+{{< include topic_3_two_kinds_of_polymorphism.qmd >}}
+
+{{< include topic_4_generic_programming_the_third_paradigm.qmd >}}
+
+{{< include topic_4x_will_it_compile.qmd >}}
+
+---
+
+# Key Takeaways
+
+- Copy-pasting one algorithm for each type means one more place to be wrong.
+- A function template is written once; the compiler writes a version for each type you use.
+- Every template has an unwritten contract: each operation in the body must work for `T`.
+- Virtual functions give polymorphism at run time for related types; templates give it at compile time for any type.
+- Generic programming is the idea; templates are the tool. The STL is built on it.
+
+<!-- Slide 43 -->
+
+---
+
+# Next Time
+
+- Class Templates (Thursday, December 10)
+
+<!-- Slide 44 -->
+
+---
+
+# Appendix
+
+<!-- Slide 45 -->
+
+## The Copy-Paste Problem: Good Practices
+
+- When two functions differ only in their types, stop and look for the one algorithm underneath.
+- Compile with `-Wconversion` while learning; it catches silent `double` to `int` chops.
+- Test every copy, not just the first one you wrote.
+
+<!-- Slide 46 -->
+
+---
+
+## The Copy-Paste Problem: Common Mistakes
+
+- Changing the return type of a copied function and forgetting the parameters.
+- Fixing a bug in one copy and leaving it in the others.
+- Reaching for a base class when the types are built-in, like `int`, which can't inherit.
+
+<!-- Slide 47 -->
+
+---
+
+## The Copy-Paste Problem: More Examples
+
+~~~cpp
+void swapInts(int& a, int& b) {
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+void swapDoubles(double& a, double& b) {
+    double temp = a;
+    a = b;
+    b = temp;
+}
+~~~
+
+- Same three lines, two types. A third type means a third copy.
+
+<!-- Slide 48 -->
+
+---
+
+## The Copy-Paste Problem: Practice Problems
+
+1. Find two functions in your homework that differ only in type.
+2. In `cpp/copy_paste_max.cpp`, fix `maxDouble` and confirm it prints 2.9.
+3. Compile the buggy version with `-Wconversion` and write down the warning.
+
+<!-- Slide 49 -->
+
+---
+
+## The Copy-Paste Problem: AI Search Terms
+
+- C++ code duplication across types
+- C++ implicit conversion double to int
+- C++ Wconversion warning
+- DRY principle (don't repeat yourself)
+
+<!-- Slide 50 -->
+
+---
+
+## The Copy-Paste Problem: Questions for Reflection
+
+- Why didn't `-Wall` catch the `maxDouble` bug?
+- Why can't a `Comparable` base class work for `int`?
+
+<!-- Slide 51 -->
+
+---
+
+## Function Templates: Good Practices
+
+- Write and test the function for one real type first, then turn it into a template.
+- Use `typename T` and name the template for what it does, not for the type.
+- Read the body to learn the contract: every operation on `T` must work.
+
+<!-- Slide 52 -->
+
+---
+
+## Function Templates: Common Mistakes
+
+- Changing every `int` to `T`, including sizes and loop counters.
+- Calling with mixed types, like `maxOf(3, 4.5)`.
+- Passing C-strings and expecting letters to be compared.
+
+<!-- Slide 53 -->
+
+---
+
+## Function Templates: More Examples
+
+~~~cpp
+template <typename T>
+void swapValues(T& a, T& b) {
+    T temp = a;            // T needs a copy
+    a = b;                 // and assignment
+    b = temp;
+}
+
+string a = "cat", b = "dog";
+swapValues(a, b);                                 // dog cat
+cout << maxOf<string>("zebra", "apple") << endl;  // zebra
+~~~
+
+- Naming `T` as `string` turns the C-strings into real `string`s.
+
+<!-- Slide 54 -->
+
+---
+
+## Function Templates: Practice Problems
+
+1. Write `minOf<T>` and test it with `int`, `double`, and `string`.
+2. Write `swapValues<T>` and use it on two `Toy`s. Does it compile? Why?
+3. Give Toy an `operator>` so `maxOf` works on Toys.
+
+<!-- Slide 55 -->
+
+---
+
+## Function Templates: AI Search Terms
+
+- C++ function template
+- C++ template argument deduction
+- C++ template instantiation
+- C++ explicit template arguments
+
+<!-- Slide 56 -->
+
+---
+
+## Function Templates: Questions for Reflection
+
+- Who writes `maxOf<int>`: you or the compiler?
+- Why does a template error point at your call and not at the template?
+
+<!-- Slide 57 -->
+
+---
+
+## Two Kinds of Polymorphism: Good Practices
+
+- Use virtual functions when related types must share one list chosen at run time.
+- Use templates when unrelated types share one algorithm known at compile time.
+- They mix: a template can take objects from a class hierarchy.
+
+<!-- Slide 58 -->
+
+---
+
+## Two Kinds of Polymorphism: Common Mistakes
+
+- Thinking templates replace inheritance.
+- Trying to put unrelated types in one array.
+- Forgetting `virtual` and expecting a template to do runtime dispatch.
+
+<!-- Slide 59 -->
+
+---
+
+## Two Kinds of Polymorphism: More Examples
+
+~~~cpp
+template <typename T>
+void performTwice(const T& x) {
+    x.play();
+    x.play();
+}
+
+Guitar g;          // a child of Instrument
+Duck d;            // a child of nothing
+performTwice(g);   // twang, twang
+performTwice(d);   // quack, quack
+~~~
+
+- A template doesn't care whether `T` has a base class, only whether it has `play()`.
+
+<!-- Slide 60 -->
+
+---
+
+## Two Kinds of Polymorphism: Practice Problems
+
+1. Add a `Trumpet` to `cpp/template_band.cpp` without any base class.
+2. Add a `Duck` to `cpp/virtual_band.cpp`. What do you have to change?
+3. Explain why `Instrument* band[2]` works and `Guitar* band[2]` doesn't.
+
+<!-- Slide 61 -->
+
+---
+
+## Two Kinds of Polymorphism: AI Search Terms
+
+- C++ static versus dynamic polymorphism
+- C++ compile-time polymorphism templates
+- C++ duck typing templates
+- C++ virtual function versus template
+
+<!-- Slide 62 -->
+
+---
+
+## Two Kinds of Polymorphism: Questions for Reflection
+
+- Which kind of polymorphism did `clone()` need, and why?
+- Why is the Duck welcome in one band and not the other?
+
+<!-- Slide 63 -->
+
+---
+
+## Generic Programming: Good Practices
+
+- Look in the standard library before writing a template: `max`, `min`, `swap`, and `sort` already exist.
+- Pick the paradigm for each job; one program can use all three.
+- Treat templates as a tool for generic programming, not the goal.
+
+<!-- Slide 64 -->
+
+---
+
+## Generic Programming: Common Mistakes
+
+- Writing a template for code that only ever uses one type.
+- Rewriting `std::max` or `std::swap` by hand.
+- Confusing generic programming with "using templates."
+
+<!-- Slide 65 -->
+
+---
+
+## Generic Programming: More Examples
+
+~~~cpp
+vector<double> weights = {61.3, 4.5, 22.0};
+sort(weights.begin(), weights.end());       // 4.5 22 61.3
+
+cout << min(3, 7) << endl;                  // 3
+cout << max(string("cat"), string("dog"));  // dog
+
+int m = 1, n = 2;
+swap(m, n);                                 // m is 2, n is 1
+~~~
+
+- `sort`, `min`, `max`, and `swap` are all function templates from the standard library.
+
+<!-- Slide 66 -->
+
+---
+
+## Generic Programming: Practice Problems
+
+1. Replace `maxOf` in `cpp/max_template.cpp` with `std::max`.
+2. Sort a `vector<string>` of pet names with `std::sort`.
+3. Classify three programs you've written as procedural, object-oriented, or generic.
+
+<!-- Slide 67 -->
+
+---
+
+## Generic Programming: AI Search Terms
+
+- generic programming paradigm
+- Alexander Stepanov STL history
+- C++ multi-paradigm language
+- C++20 concepts
+
+<!-- Slide 68 -->
+
+---
+
+## Generic Programming: Questions for Reflection
+
+- What did Stepanov mean when he said generic programming is not the same as using templates?
+- Which paradigm would you use for a program that stores a user's drawings? Why?
+
+<!-- Slide 69 -->

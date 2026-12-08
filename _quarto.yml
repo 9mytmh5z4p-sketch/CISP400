@@ -33,6 +33,8 @@ format:
     css: styles/styles.css
     theme: serif
     slide-number: true
+    menu:
+      numbers: true      # slide numbers in the slide menu (lower-left icon)
     navigation-mode: linear
     transition: slide
     incremental: false

@@ -35,7 +35,7 @@ Reading: textbook Chapter 16, the function templates section; learncpp, Function
 
 {{< include topic_4_generic_programming_the_third_paradigm.qmd >}}
 
-{{< include topic_4x_will_it_compile.qmd >}}
+{{< include topic_4x_syntax_sprint.qmd >}}
 
 ---
 
@@ -47,7 +47,7 @@ Reading: textbook Chapter 16, the function templates section; learncpp, Function
 - Virtual functions give polymorphism at run time for related types; templates give it at compile time for any type.
 - Generic programming is the idea; templates are the tool. The STL is built on it.
 
-<!-- Slide 42 -->
+<!-- Slide 48 -->
 
 ---
 
@@ -55,13 +55,13 @@ Reading: textbook Chapter 16, the function templates section; learncpp, Function
 
 - Class Templates (Thursday, December 10)
 
-<!-- Slide 43 -->
+<!-- Slide 49 -->
 
 ---
 
 # Appendix
 
-<!-- Slide 44 -->
+<!-- Slide 50 -->
 
 ## The Copy-Paste Problem: Good Practices
 
@@ -69,7 +69,7 @@ Reading: textbook Chapter 16, the function templates section; learncpp, Function
 - Compile with `-Wconversion` while learning; it catches silent `double` to `int` chops.
 - Test every copy, not just the first one you wrote.
 
-<!-- Slide 45 -->
+<!-- Slide 51 -->
 
 ---
 
@@ -79,7 +79,7 @@ Reading: textbook Chapter 16, the function templates section; learncpp, Function
 - Fixing a bug in one copy and leaving it in the others.
 - Reaching for a base class when the types are built-in, like `int`, which can't inherit.
 
-<!-- Slide 46 -->
+<!-- Slide 52 -->
 
 ---
 
@@ -101,7 +101,7 @@ void swapDoubles(double& a, double& b) {
 
 - Same three lines, two types. A third type means a third copy.
 
-<!-- Slide 47 -->
+<!-- Slide 53 -->
 
 ---
 
@@ -111,7 +111,7 @@ void swapDoubles(double& a, double& b) {
 2. In `cpp/copy_paste_max.cpp`, fix `maxDouble` and confirm it prints 2.9.
 3. Compile the buggy version with `-Wconversion` and write down the warning.
 
-<!-- Slide 48 -->
+<!-- Slide 54 -->
 
 ---
 
@@ -122,7 +122,7 @@ void swapDoubles(double& a, double& b) {
 - C++ Wconversion warning
 - DRY principle (don't repeat yourself)
 
-<!-- Slide 49 -->
+<!-- Slide 55 -->
 
 ---
 
@@ -131,7 +131,7 @@ void swapDoubles(double& a, double& b) {
 - Why didn't `-Wall` catch the `maxDouble` bug?
 - Why can't a `Comparable` base class work for `int`?
 
-<!-- Slide 50 -->
+<!-- Slide 56 -->
 
 ---
 
@@ -141,7 +141,7 @@ void swapDoubles(double& a, double& b) {
 - Use `typename T` and name the template for what it does, not for the type.
 - Read the body to learn the contract: every operation on `T` must work.
 
-<!-- Slide 51 -->
+<!-- Slide 57 -->
 
 ---
 
@@ -151,7 +151,7 @@ void swapDoubles(double& a, double& b) {
 - Calling with mixed types, like `maxOf(3, 4.5)`.
 - Passing C-strings and expecting letters to be compared.
 
-<!-- Slide 52 -->
+<!-- Slide 58 -->
 
 ---
 
@@ -172,7 +172,7 @@ cout << maxOf<string>("zebra", "apple") << endl;  // zebra
 
 - Naming `T` as `string` turns the C-strings into real `string`s.
 
-<!-- Slide 53 -->
+<!-- Slide 59 -->
 
 ---
 
@@ -182,7 +182,7 @@ cout << maxOf<string>("zebra", "apple") << endl;  // zebra
 2. Write `swapValues<T>` and use it on two `Toy`s. Does it compile? Why?
 3. Give Toy an `operator>` so `maxOf` works on Toys.
 
-<!-- Slide 54 -->
+<!-- Slide 60 -->
 
 ---
 
@@ -193,7 +193,7 @@ cout << maxOf<string>("zebra", "apple") << endl;  // zebra
 - C++ template instantiation
 - C++ explicit template arguments
 
-<!-- Slide 55 -->
+<!-- Slide 61 -->
 
 ---
 
@@ -202,7 +202,7 @@ cout << maxOf<string>("zebra", "apple") << endl;  // zebra
 - Who writes `maxOf<int>`: you or the compiler?
 - Why does a template error point at your call and not at the template?
 
-<!-- Slide 56 -->
+<!-- Slide 62 -->
 
 ---
 
@@ -212,7 +212,7 @@ cout << maxOf<string>("zebra", "apple") << endl;  // zebra
 - Use templates when unrelated types share one algorithm known at compile time.
 - They mix: a template can take objects from a class hierarchy.
 
-<!-- Slide 57 -->
+<!-- Slide 63 -->
 
 ---
 
@@ -222,7 +222,7 @@ cout << maxOf<string>("zebra", "apple") << endl;  // zebra
 - Trying to put unrelated types in one array.
 - Forgetting `virtual` and expecting a template to do runtime dispatch.
 
-<!-- Slide 58 -->
+<!-- Slide 64 -->
 
 ---
 
@@ -243,7 +243,7 @@ performTwice(d);   // quack, quack
 
 - A template doesn't care whether `T` has a base class, only whether it has `play()`.
 
-<!-- Slide 59 -->
+<!-- Slide 65 -->
 
 ---
 
@@ -253,7 +253,7 @@ performTwice(d);   // quack, quack
 2. Add a `Duck` to `cpp/virtual_band.cpp`. What do you have to change?
 3. Explain why `Instrument* band[2]` works and `Guitar* band[2]` doesn't.
 
-<!-- Slide 60 -->
+<!-- Slide 66 -->
 
 ---
 
@@ -264,7 +264,7 @@ performTwice(d);   // quack, quack
 - C++ duck typing templates
 - C++ virtual function versus template
 
-<!-- Slide 61 -->
+<!-- Slide 67 -->
 
 ---
 
@@ -273,7 +273,7 @@ performTwice(d);   // quack, quack
 - Which kind of polymorphism did `clone()` need, and why?
 - Why is the Duck welcome in one band and not the other?
 
-<!-- Slide 62 -->
+<!-- Slide 68 -->
 
 ---
 
@@ -283,7 +283,7 @@ performTwice(d);   // quack, quack
 - Pick the paradigm for each job; one program can use all three.
 - Treat templates as a tool for generic programming, not the goal.
 
-<!-- Slide 63 -->
+<!-- Slide 69 -->
 
 ---
 
@@ -293,7 +293,7 @@ performTwice(d);   // quack, quack
 - Rewriting `std::max` or `std::swap` by hand.
 - Confusing generic programming with "using templates."
 
-<!-- Slide 64 -->
+<!-- Slide 70 -->
 
 ---
 
@@ -312,7 +312,7 @@ swap(m, n);                                 // m is 2, n is 1
 
 - `sort`, `min`, `max`, and `swap` are all function templates from the standard library.
 
-<!-- Slide 65 -->
+<!-- Slide 71 -->
 
 ---
 
@@ -322,7 +322,7 @@ swap(m, n);                                 // m is 2, n is 1
 2. Sort a `vector<string>` of pet names with `std::sort`.
 3. Classify three programs you've written as procedural, object-oriented, or generic.
 
-<!-- Slide 66 -->
+<!-- Slide 72 -->
 
 ---
 
@@ -333,7 +333,7 @@ swap(m, n);                                 // m is 2, n is 1
 - C++ multi-paradigm language
 - C++20 concepts
 
-<!-- Slide 67 -->
+<!-- Slide 73 -->
 
 ---
 
@@ -342,4 +342,4 @@ swap(m, n);                                 // m is 2, n is 1
 - What did Stepanov mean when he said generic programming is not the same as using templates?
 - Which paradigm would you use for a program that stores a user's drawings? Why?
 
-<!-- Slide 68 -->
+<!-- Slide 74 -->

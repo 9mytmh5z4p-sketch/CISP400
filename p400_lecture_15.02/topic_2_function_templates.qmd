@@ -1,5 +1,5 @@
 <!-- Topic 2: Function Templates -->
-<!-- Slides 11–19 -->
+<!-- Slides 11–22 -->
 
 # Function Templates
 <!-- Slide 10 -->
@@ -10,7 +10,7 @@
 - The compiler writes the copies, and it never forgets to change a type.
 
 ::: notes
-Slides 11–19
+Slides 11–22
 :::
 
 <!-- Slide 11 -->
@@ -32,7 +32,6 @@ T maxOf(T a, T b) {
 int main() {
     cout << "Bigger: " << maxOf(3, 7) << endl;         // T = int
     cout << "Bigger: " << maxOf(2.5, 2.9) << endl;     // T = double
-    // string(...): a plain "apple" is a trap (see the activity)
     cout << "Bigger: " << maxOf(string("apple"),
                                 string("pear")) << endl;  // T = string
     return 0;
@@ -61,7 +60,7 @@ Bigger: pear
 ::: notes
 Same main as Topic 1, same three calls. The bug is gone because there is no second copy to get wrong: wherever the function says T, the compiler puts the same type.
 
-string("apple") is there on purpose. A plain "apple" is a C-string, not a string, and that is a trap for the activity.
+string("apple") is there on purpose: a plain "apple" is a C-string, not a string. Don't raise it now; the Syntax Sprint's Round 3 shows what goes wrong.
 
 Full program: cpp/max_template.cpp
 :::
@@ -170,7 +169,8 @@ int main() {
 ::: {.column width="45%"}
 ::: {.fragment}
 ::: {style="font-size: 80%;"}
-- **No!** `T` can be any type, as long as every line of the body works for it.
+- Does `maxOf(a, b)` compile for two Toys? **No!**
+- `T` can be any type, as long as every line of the body works for it.
 - `maxOf` uses `>`. What does `>` mean for a Toy? Nobody said.
 - The contract is never written down. You find it by reading the body.
 :::
@@ -218,14 +218,35 @@ Two fixes: give Toy an operator> (operator overloading, earlier this semester), 
 
 ---
 
+## Before You Use a Template
+
+- Before you use a template with a type, make sure that type supports every operation the template uses. For `maxOf`, that's `>`.
+- If the template passes or returns `T` by value, as `maxOf` does, the type must be copyable.
+
+::: notes
+For maxOf, the operation is >. The copy matters because maxOf takes a and b by value and returns a T by value, so T must be copyable.
+:::
+
+<!-- Slide 17 -->
+
+---
+
 ## The Mixed-Type Trap
 
 :::: {.columns}
 
-::: {.column width="50%"}
+::: {.column width="55%"}
 ::: {style="font-size: 60%;"}
 ~~~cpp
-cout << maxOf(3, 4.5) << endl;
+template <typename T>
+T maxOf(T a, T b) {           // a and b: the SAME T
+    return (a > b) ? a : b;
+}
+
+int main() {
+    cout << maxOf(3, 4.5) << endl;
+    return 0;
+}
 ~~~
 :::
 
@@ -241,18 +262,13 @@ parameter 'T' ('int' and 'double')
 :::
 :::
 
-::: {.column width="50%"}
+::: {.column width="45%"}
 ::: {.fragment}
-::: {style="font-size: 60%;"}
-~~~cpp
-cout << maxOf<double>(3, 4.5) << endl;
-cout << maxOf(3.0, 4.5) << endl;
-~~~
-:::
-
-::: {style="font-size: 80%;"}
-- `T` is ONE type. 3 says `int`; 4.5 says `double`.
-- Fix it: name `T` yourself with `<double>`, or make both arguments match.
+::: {style="font-size: 72%;"}
+- The compiler reads each argument on its own: `3` says `T` is `int`. `4.5` says `T` is `double`.
+- `T` can only be **ONE** type.
+- While it's figuring out `T`, the compiler **NEVER** converts. Not `int` to `double`, not `double` to `int`. It refuses to guess.
+- Figuring out `T` from the arguments is called **template argument deduction**.
 :::
 :::
 :::
@@ -260,12 +276,109 @@ cout << maxOf(3.0, 4.5) << endl;
 ::::
 
 ::: notes
-The hand-written maxDouble would have quietly converted 3 to 3.0. A template refuses to guess. Both fixed lines print 4.5.
+Template argument deduction matches each argument's exact type against T, with no conversions, so the two answers conflict and the call fails. An ordinary function like Topic 1's maxDouble would have converted silently; that's how 2.9 became 2.
 
-Full programs: cpp/mixed_types.cpp (does not compile) and cpp/mixed_types_fixed.cpp
+Full program: cpp/mixed_types.cpp (it does not compile, on purpose)
 :::
 
-<!-- Slide 17 -->
+<!-- Slide 18 -->
+
+---
+
+## Two Letters: T and U
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+template <typename T, typename U>
+T maxOf(T a, U b) {                     // returns a T
+    return (a > b) ? a : b;
+}
+
+int main() {
+    cout << maxOf(3, 4.5) << endl;      // T = int, U = double
+    cout << maxOf(4.5, 3) << endl;      // T = double, U = int
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+4
+4.5
+~~~
+:::
+
+- Now `a` and `b` can be different types. It compiles!
+- But the function returns a `T`. In the first call `T` is `int`, so `4.5` comes back as `4`.
+- Swap the arguments and you get a different answer. No error, no warning.
+:::
+:::
+
+::::
+
+::: notes
+U is the conventional second letter after T. Two type parameters fix the deduction conflict, since each argument gets its own letter, but they raise a new question: which type does the function return? Here it's T, the type of the first argument, so the answer depends on argument order. Only -Wconversion warns: "conversion from 'double' to 'int' may change value."
+
+Modern C++ can let the compiler work out a return type that fits both (auto, or std::common_type); that's beyond this course. The simpler fix is the next slide: one T, and you choose it.
+
+Full program: cpp/two_type_params.cpp
+:::
+
+<!-- Slide 19 -->
+
+---
+
+## You Choose the Direction
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+cout << maxOf<double>(3, 4.5) << endl;  // T = double
+cout << maxOf(3.0, 4.5) << endl;        // both doubles
+cout << maxOf<int>(3, 4.5) << endl;     // T = int
+~~~
+:::
+
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+4.5
+4.5
+4
+~~~
+:::
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 72%;"}
+- `<double>` names `T` first, so the function is `maxOf(double, double)`. Then the usual conversion runs: `3` becomes `3.0`. Nothing lost.
+- `maxOf(3.0, 4.5)`: both arguments are already `double`s, so `T` is `double` and nothing needs converting.
+- `<int>` makes it `maxOf(int, int)`, so `4.5` is chopped to `4`. That's Topic 1's bug, and you asked for it.
+- The compiler won't pick a direction for you. **YOU** pick, so pick the one that loses nothing.
+:::
+:::
+:::
+
+::::
+
+::: notes
+Once T is named, the call is an ordinary function call, and ordinary conversions apply. int to double is safe (widening); double to int drops the fraction (narrowing). g++ -Wall says nothing about the 4; only -Wconversion (here, -Wfloat-conversion) warns: "conversion from 'double' to 'int' changes value from '4.5e+0' to '4'".
+
+Full program: cpp/mixed_types_fixed.cpp
+:::
+
+<!-- Slide 20 -->
 
 ---
 
@@ -280,7 +393,7 @@ Full programs: cpp/mixed_types.cpp (does not compile) and cpp/mixed_types_fixed.
 Starting from a working int version is the practical way to write a template; the compiler gives much clearer errors for ordinary functions.
 :::
 
-<!-- Slide 18 -->
+<!-- Slide 21 -->
 
 ---
 
@@ -294,4 +407,4 @@ Starting from a working int version is the practical way to write a template; th
 
 :::
 
-<!-- Slide 19 -->
+<!-- Slide 22 -->

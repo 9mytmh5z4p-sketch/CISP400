@@ -121,8 +121,8 @@ CISP 400 will not meet on October 27, October 29, November 10, or November 17, 2
 | Thursday, November 26, 2026 | No class — Thanksgiving Recess |
 | Tuesday, December 1, 2026 | 14.01 — Abstract Classes and Polymorphic Data Structures |
 | Thursday, December 3, 2026 | 14.02 — Exception Hierarchies and Safety |
-| Tuesday, December 8, 2026 | 15.02 — Function Templates |
-| Thursday, December 10, 2026 | 15.01 — The Standard Template Library: Why STL Was Invented |
+| Tuesday, December 8, 2026 | 15.02 — Generic Programming and Function Templates |
+| Thursday, December 10, 2026 | 15.01 — Class Templates |
 
 
 

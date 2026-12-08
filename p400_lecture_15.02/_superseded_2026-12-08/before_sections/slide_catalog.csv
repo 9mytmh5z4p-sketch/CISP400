@@ -1,0 +1,71 @@
+Slide Number,Topic,Subject,Title,Category,Filename
+1,Course Framing,,CISP 400 Object-Oriented Programming,Section Divider,
+2,Course Framing,,Last Time,Progression Map,
+3,Course Framing,,Today's Agenda,Agenda,
+4,Topic 1: The Copy-Paste Problem,,The Copy-Paste Problem,Section Divider,
+5,Topic 1: The Copy-Paste Problem,The Copy-Paste Problem,Big Idea,Motivating Question,
+6,Topic 1: The Copy-Paste Problem,The Copy-Paste Problem,What Does This Print?,Predict,copy_paste_max.cpp
+7,Topic 1: The Copy-Paste Problem,The Copy-Paste Problem,The Copy-Paste Bug,Trace,copy_paste_max.cpp
+8,Topic 1: The Copy-Paste Problem,The Copy-Paste Problem,Can't OOP Fix It?,Error Example,comparable_attempt.cpp
+9,Topic 1: The Copy-Paste Problem,The Copy-Paste Problem,The Question,Motivating Question,
+10,Topic 2: Function Templates,,Function Templates,Section Divider,
+11,Topic 2: Function Templates,Function Templates,Big Idea,Motivating Question,
+12,Topic 2: Function Templates,Function Templates,One maxOf,Code Block w/output,max_template.cpp
+13,Topic 2: Function Templates,Function Templates,Template Anatomy,Anatomy,
+14,Topic 2: Function Templates,Function Templates,What the Compiler Writes,Code Block,
+15,Topic 2: Function Templates,Function Templates,The Hidden Contract,Predict,template_error.cpp
+16,Topic 2: Function Templates,Function Templates,Reading a Template Error,Error Example,template_error.cpp
+17,Topic 2: Function Templates,Function Templates,Before You Use a Template,Checklist,
+18,Topic 2: Function Templates,Function Templates,The Mixed-Type Trap,Error Example,mixed_types.cpp
+19,Topic 2: Function Templates,Function Templates,You Choose the Direction,Code Block w/output,mixed_types_fixed.cpp
+20,Topic 2: Function Templates,Function Templates,Function Template Algorithm,Process Pattern,
+21,Topic 2: Function Templates,Function Templates,Point,Summary,
+22,Topic 3: Two Kinds of Polymorphism,,Two Kinds of Polymorphism,Section Divider,
+23,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,Big Idea,Motivating Question,
+24,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,The OOP Way,Code Block w/output,virtual_band.cpp
+25,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,The Template Way,Predict,template_band.cpp
+26,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,What Changed?,Contrast,
+27,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,Where Templates Lose,Error Example,template_band_array.cpp
+28,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,Which Tool?,Decision Point,
+29,Topic 3: Two Kinds of Polymorphism,Two Kinds of Polymorphism,Point,Summary,
+30,Topic 4: Generic Programming: the Third Paradigm,,Generic Programming: the Third Paradigm,Section Divider,
+31,Topic 4: Generic Programming: the Third Paradigm,Generic Programming: the Third Paradigm,Big Idea,Motivating Question,
+32,Topic 4: Generic Programming: the Third Paradigm,Generic Programming: the Third Paradigm,Three Ways to Write C++,Contrast,
+33,Topic 4: Generic Programming: the Third Paradigm,Generic Programming: the Third Paradigm,Alexander Stepanov,Text,
+34,Topic 4: Generic Programming: the Third Paradigm,Generic Programming: the Third Paradigm,You've Been Using It,Code Block w/output,stl_preview.cpp
+35,Topic 4: Generic Programming: the Third Paradigm,Generic Programming: the Third Paradigm,Why Not Templates Everywhere?,Enumerate,
+36,Topic 4: Generic Programming: the Third Paradigm,Generic Programming: the Third Paradigm,Point,Summary,
+37,Topic 4x: Will It Compile?,,Will It Compile?,Section Divider,
+38,Topic 4x: Will It Compile?,Will It Compile?,Will It Compile?,Setup,will_it_compile_instructor.md
+39,Topic 4x: Will It Compile?,Will It Compile?,Part 1: Template It,Before/After,template_it_starter.cpp; template_it_solution.cpp
+40,Topic 4x: Will It Compile?,Will It Compile?,Part 2: Predict,Predict,predict_compiles.cpp
+41,Topic 4x: Will It Compile?,Will It Compile?,Answers 1–4,Review,call3_mixed.cpp
+42,Topic 4x: Will It Compile?,Will It Compile?,Answers 5–7,Review,call7_toy.cpp
+43,Topic 4x: Will It Compile?,Will It Compile?,The Sneaky One,Error Example,predict_compiles.cpp
+44,Course Wrap-Up,,Key Takeaways,Summary,
+45,Course Wrap-Up,,Next Time,Text,
+46,Appendix,,Appendix,Section Divider,
+47,Appendix,The Copy-Paste Problem,The Copy-Paste Problem: Good Practices,Appendix - Good Practices,
+48,Appendix,The Copy-Paste Problem,The Copy-Paste Problem: Common Mistakes,Appendix - Common Mistakes,
+49,Appendix,The Copy-Paste Problem,The Copy-Paste Problem: More Examples,Appendix - More Examples,
+50,Appendix,The Copy-Paste Problem,The Copy-Paste Problem: Practice Problems,Appendix - Practice,
+51,Appendix,The Copy-Paste Problem,The Copy-Paste Problem: AI Search Terms,Appendix - AI Search Terms,
+52,Appendix,The Copy-Paste Problem,The Copy-Paste Problem: Questions for Reflection,Appendix - Reflection,
+53,Appendix,Function Templates,Function Templates: Good Practices,Appendix - Good Practices,
+54,Appendix,Function Templates,Function Templates: Common Mistakes,Appendix - Common Mistakes,
+55,Appendix,Function Templates,Function Templates: More Examples,Appendix - More Examples,
+56,Appendix,Function Templates,Function Templates: Practice Problems,Appendix - Practice,
+57,Appendix,Function Templates,Function Templates: AI Search Terms,Appendix - AI Search Terms,
+58,Appendix,Function Templates,Function Templates: Questions for Reflection,Appendix - Reflection,
+59,Appendix,Two Kinds of Polymorphism,Two Kinds of Polymorphism: Good Practices,Appendix - Good Practices,
+60,Appendix,Two Kinds of Polymorphism,Two Kinds of Polymorphism: Common Mistakes,Appendix - Common Mistakes,
+61,Appendix,Two Kinds of Polymorphism,Two Kinds of Polymorphism: More Examples,Appendix - More Examples,
+62,Appendix,Two Kinds of Polymorphism,Two Kinds of Polymorphism: Practice Problems,Appendix - Practice,
+63,Appendix,Two Kinds of Polymorphism,Two Kinds of Polymorphism: AI Search Terms,Appendix - AI Search Terms,
+64,Appendix,Two Kinds of Polymorphism,Two Kinds of Polymorphism: Questions for Reflection,Appendix - Reflection,
+65,Appendix,Generic Programming: the Third Paradigm,Generic Programming: Good Practices,Appendix - Good Practices,
+66,Appendix,Generic Programming: the Third Paradigm,Generic Programming: Common Mistakes,Appendix - Common Mistakes,
+67,Appendix,Generic Programming: the Third Paradigm,Generic Programming: More Examples,Appendix - More Examples,
+68,Appendix,Generic Programming: the Third Paradigm,Generic Programming: Practice Problems,Appendix - Practice,
+69,Appendix,Generic Programming: the Third Paradigm,Generic Programming: AI Search Terms,Appendix - AI Search Terms,
+70,Appendix,Generic Programming: the Third Paradigm,Generic Programming: Questions for Reflection,Appendix - Reflection,
