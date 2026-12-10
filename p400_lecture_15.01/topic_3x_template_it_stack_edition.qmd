@@ -1,8 +1,8 @@
 <!-- Topic 3x: Template It: Stack Edition -->
-<!-- Slides 31–36 -->
+<!-- Slides 37–42 -->
 
 # Template It: Stack Edition
-<!-- Slide 30 -->
+<!-- Slide 36 -->
 
 ## Template It: Stack Edition
 
@@ -12,14 +12,14 @@
 - Work in pairs. Follow the Class Template Algorithm.
 
 ::: notes
-Slides 31–36
+Slides 37–42
 
 Starter file: cpp/stack_activity/stack_starter.cpp. The answer sheet is assets/stack_activity_instructor.md. Every answer was checked with g++ 11.4 and -Wall -Wextra.
 
 A stack is a list where you only touch the top: push puts an item on top, pop takes the top one off. Last in, first out, like a stack of plates. Undo in every program works this way.
 :::
 
-<!-- Slide 31 -->
+<!-- Slide 37 -->
 
 ---
 
@@ -76,7 +76,7 @@ StackFull and StackEmpty are already in the starter, both children of runtime_er
 Common slips: changing count to T; forgetting const T& on push; writing Stack moves; with no <string>; looping until StackEmpty is thrown instead of checking size().
 :::
 
-<!-- Slide 32 -->
+<!-- Slide 38 -->
 
 ---
 
@@ -137,7 +137,7 @@ Some students will write while (true) inside a try and let StackEmpty end the lo
 Full program: cpp/stack_activity/stack_solution.cpp
 :::
 
-<!-- Slide 33 -->
+<!-- Slide 39 -->
 
 ---
 
@@ -187,7 +187,7 @@ Stack<double> b = a;
 For each: compiles or error; if it compiles, what happens when it runs. Each question is its own file in cpp/stack_activity/ (q1 to q5), using stack.h.
 :::
 
-<!-- Slide 34 -->
+<!-- Slide 40 -->
 
 ---
 
@@ -207,7 +207,7 @@ Question 3: templates compose. Stack<Stack<int>> is a stack whose items are whol
 Files: cpp/stack_activity/q1_no_type.cpp, q2_int_to_string.cpp, q3_stack_of_stacks.cpp. The q3 file also pops the stored stack back off and prints its size (2).
 :::
 
-<!-- Slide 35 -->
+<!-- Slide 41 -->
 
 ---
 
@@ -228,4 +228,4 @@ Question 5 surprises people because an int converts to a double. But Stack<int> 
 Files: cpp/stack_activity/q4_empty_pop.cpp, q5_different_types.cpp
 :::
 
-<!-- Slide 36 -->
+<!-- Slide 42 -->

@@ -1,0 +1,459 @@
+<!-- Topic 1: From Function Templates to Class Templates -->
+<!-- Slides 5–14 -->
+
+# From Function Templates to Class Templates
+<!-- Slide 4 -->
+
+## Big Idea {.smaller}
+
+- No `vector` in the final project. No library containers at all.
+- So we **BUILD** our own, once, for every type.
+
+::: notes
+Slides 5–14
+
+The final project (Genetic Algorithm Robots) bans <vector>, stacks, queues, and every library container. Students may build any class they like. Tasks 9.3 and 10.2 ask them to keep the average fitness of every generation, and that is a list. Today they build one that works for any type.
+:::
+
+<!-- Slide 5 -->
+
+---
+
+## A Working IntList
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 45%;"}
+~~~cpp
+#include <iostream>
+using namespace std;
+
+const int CAPACITY = 10;
+
+class IntList {
+private:
+    int items[CAPACITY];    // the storage
+    int count;              // how many are in use
+
+public:
+    IntList() : count(0) { }
+
+    void add(int value) {
+        items[count] = value;
+        count++;
+    }
+
+    int get(int i) const { return items[i]; }
+    int size() const { return count; }
+
+    double average() const {
+        double total = 0;
+        for (int i = 0; i < count; i++) {
+            total += items[i];
+        }
+        return total / count;
+    }
+};
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {style="font-size: 45%;"}
+~~~cpp
+int main() {
+    IntList fitness;        // one score for each robot
+    fitness.add(12);
+    fitness.add(40);
+    fitness.add(31);
+
+    for (int i = 0; i < fitness.size(); i++) {
+        cout << "Robot " << i << ": "
+             << fitness.get(i) << endl;
+    }
+    cout << "Average: " << fitness.average() << endl;
+    return 0;
+}
+~~~
+:::
+
+::: {.fragment}
+::: {style="font-size: 55%;"}
+~~~
+Robot 0: 12
+Robot 1: 40
+Robot 2: 31
+Average: 27.6667
+~~~
+:::
+:::
+:::
+
+::::
+
+::: notes
+The whole program, so students see the class in context: the class on the left, main on the right. Ask them to predict the output before revealing it. The next slide zooms in on the class.
+
+Add an 11th item, or call get(99), and this class misbehaves. That's Topic 3; leave it for now.
+
+Full program: cpp/int_list.cpp
+:::
+
+<!-- Slide 6 -->
+
+---
+
+## Zoom In: The Class
+
+:::: {.columns}
+
+::: {.column width="60%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class IntList {
+private:
+    int items[CAPACITY];    // the storage
+    int count;              // how many are in use
+
+public:
+    IntList() : count(0) { }
+
+    void add(int value) {
+        items[count] = value;
+        count++;
+    }
+
+    int get(int i) const { return items[i]; }
+    int size() const { return count; }
+
+    double average() const {
+        double total = 0;
+        for (int i = 0; i < count; i++) {
+            total += items[i];
+        }
+        return total / count;
+    }
+};
+~~~
+:::
+:::
+
+::: {.column width="40%"}
+::: {style="font-size: 80%;"}
+- An array that keeps count. You've written this since Week 3.
+- `add` puts a value at `items[count]`, then counts it.
+- `get(i)` hands back one item. `average()` loops over the ones in use.
+- Every `int` here is about to matter.
+:::
+:::
+
+::::
+
+::: notes
+The last bullet sets up the class template on slide 9: some of these ints hold values (they'll become T), and some count things (they stay int).
+:::
+
+<!-- Slide 7 -->
+
+---
+
+## The Robot Needs More Lists
+
+- Fitness for each robot: `int`. Average fitness for each generation: `double`. The best robot's moves: `string`.
+- Copy `IntList` three times?
+- **No!** Tuesday's lesson: write it **ONCE**, and let the compiler fill in the type.
+
+::: notes
+Tuesday templated a function. Today the same idea applies to a whole class: every member that holds, takes, or gives back a value gets T.
+:::
+
+<!-- Slide 8 -->
+
+---
+
+## A Class Template
+
+:::: {.columns}
+
+::: {.column width="60%"}
+::: {style="font-size: 52%;"}
+~~~cpp
+template <typename T>
+class List {
+private:
+    T items[CAPACITY];      // was: int items[CAPACITY]
+    int count;              // stays int: it counts
+
+public:
+    List() : count(0) { }
+
+    void add(const T& value) {      // was: int value
+        items[count] = value;
+        count++;
+    }
+
+    T get(int i) const { return items[i]; }     // was: int get
+    int size() const { return count; }
+
+    double average() const {
+        double total = 0;
+        for (int i = 0; i < count; i++) {
+            total += items[i];
+        }
+        return total / count;
+    }
+};
+~~~
+:::
+:::
+
+::: {.column width="40%"}
+::: {style="font-size: 85%;"}
+- `template <typename T>` goes above the **class**.
+- Three `int`s became `T`: what's stored, what goes in, what comes out.
+- `count`, `size()`, and `get`'s `i` stay `int`. They count; they don't hold.
+- `const T&`: `T` might be big. Don't copy it.
+:::
+:::
+
+::::
+
+::: notes
+This is Tuesday's Function Template Algorithm applied to a class: start from the working int version, add the template line, and change only the ints that should vary. The common slip is changing count or i to T.
+
+Leave average() alone for now. Ask students to keep an eye on it; Topic 2 comes back to it.
+:::
+
+<!-- Slide 9 -->
+
+---
+
+## One List, Two Types
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 50%;"}
+~~~cpp
+int main() {
+    List<double> generations;       // average fitness, each generation
+    generations.add(21.5);
+    generations.add(27.3);
+    generations.add(34.8);
+
+    List<string> moves;             // the best robot's moves
+    moves.add("North");
+    moves.add("East");
+    moves.add("East");
+
+    for (int i = 0; i < generations.size(); i++) {
+        cout << "Generation " << i << ": "
+             << generations.get(i) << endl;
+    }
+    cout << "Overall: " << generations.average() << endl;
+
+    for (int i = 0; i < moves.size(); i++) {
+        cout << moves.get(i) << " ";
+    }
+    cout << endl;
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Generation 0: 21.5
+Generation 1: 27.3
+Generation 2: 34.8
+Overall: 27.8667
+North East East
+~~~
+:::
+
+- `List<double>` and `List<string>`: the same `<...>` as `vector<int>`.
+- The compiler writes two classes. You wrote one.
+:::
+:::
+
+::::
+
+::: notes
+moves.add("North") is fine: T is already string, so "North" becomes a string on the way in. That's different from Tuesday's maxOf("zebra", "apple"), where T was deduced from the C-strings themselves.
+
+Full program: cpp/list_template.cpp
+:::
+
+<!-- Slide 10 -->
+
+---
+
+## The Whole Program
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 42%;"}
+~~~cpp
+#include <iostream>
+#include <string>
+using namespace std;
+
+const int CAPACITY = 10;
+
+template <typename T>
+class List {
+private:
+    T items[CAPACITY];      // was: int items[CAPACITY]
+    int count;              // stays int: it counts
+
+public:
+    List() : count(0) { }
+
+    void add(const T& value) {      // was: int value
+        items[count] = value;
+        count++;
+    }
+
+    T get(int i) const { return items[i]; }     // was: int get
+    int size() const { return count; }
+
+    double average() const {
+        double total = 0;
+        for (int i = 0; i < count; i++) {
+            total += items[i];
+        }
+        return total / count;
+    }
+};
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {style="font-size: 42%;"}
+~~~cpp
+int main() {
+    List<double> generations;       // average fitness, each generation
+    generations.add(21.5);
+    generations.add(27.3);
+    generations.add(34.8);
+
+    List<string> moves;             // the best robot's moves
+    moves.add("North");
+    moves.add("East");
+    moves.add("East");
+
+    for (int i = 0; i < generations.size(); i++) {
+        cout << "Generation " << i << ": "
+             << generations.get(i) << endl;
+    }
+    cout << "Overall: " << generations.average() << endl;
+
+    for (int i = 0; i < moves.size(); i++) {
+        cout << moves.get(i) << " ";
+    }
+    cout << endl;
+    return 0;
+}
+~~~
+:::
+
+::: {.fragment}
+::: {style="font-size: 50%;"}
+~~~
+Generation 0: 21.5
+Generation 1: 27.3
+Generation 2: 34.8
+Overall: 27.8667
+North East East
+~~~
+:::
+:::
+:::
+
+::::
+
+::: notes
+Slides 9 and 10 together, as one file: the class template on the left, main on the right. This is the shape of a program students could start their final project from, with List<T> moved into a header.
+
+Full program: cpp/list_template.cpp
+:::
+
+<!-- Slide 11 -->
+
+---
+
+## You Must Name T
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+List fitness;          // which T?
+fitness.add(12);
+~~~
+:::
+
+::: {style="font-size: 50%;"}
+~~~
+error: class template argument
+deduction failed:
+note:   couldn't deduce template
+parameter 'T'
+~~~
+:::
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 85%;"}
+- `maxOf(3, 7)` worked because the compiler looked at the arguments.
+- `List fitness;` has no arguments to look at.
+- **Rule:** a class template gets its type in the angle brackets. `List<int>`.
+:::
+:::
+
+::::
+
+::: notes
+The add(12) on the next line doesn't help: the compiler needs T when fitness is declared, not later. Newer C++ can sometimes deduce a class template's type from constructor arguments (class template argument deduction); with no arguments there's nothing to deduce. Older compilers say "missing template arguments before 'fitness'".
+
+Full program: cpp/list_no_type.cpp (it does not compile, on purpose)
+:::
+
+<!-- Slide 12 -->
+
+---
+
+## Class Template Algorithm
+
+- Write the class for one real type, and test it.
+- Put `template <typename T>` above the class.
+- Change that type to `T` only where a value is stored, passed in, or returned.
+- Use it with the type in angle brackets: `List<int>`, `List<string>`.
+- Keep the whole class in a header file, member functions included.
+
+::: notes
+The last step matters for the final project: the compiler needs the whole template wherever it's used, so a class template is not split into a .h and a .cpp the way ordinary classes are. Member functions defined inside the class, as here, keep that simple.
+:::
+
+<!-- Slide 13 -->
+
+---
+
+## Point
+
+- A class template is a whole class written once, with the type left open.
+
+**Bottom Line: You can't use `vector`. You can build one.**
+
+::: notes
+
+:::
+
+<!-- Slide 14 -->

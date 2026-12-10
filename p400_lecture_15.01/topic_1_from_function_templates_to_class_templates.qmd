@@ -1,5 +1,5 @@
 <!-- Topic 1: From Function Templates to Class Templates -->
-<!-- Slides 5–12 -->
+<!-- Slides 5–16 -->
 
 # From Function Templates to Class Templates
 <!-- Slide 4 -->
@@ -10,7 +10,7 @@
 - So we **BUILD** our own, once, for every type.
 
 ::: notes
-Slides 5–12
+Slides 5–16
 
 The final project (Genetic Algorithm Robots) bans <vector>, stacks, queues, and every library container. Students may build any class they like. Tasks 9.3 and 10.2 ask them to keep the average fitness of every generation, and that is a list. Today they build one that works for any type.
 :::
@@ -23,9 +23,12 @@ The final project (Genetic Algorithm Robots) bans <vector>, stacks, queues, and 
 
 :::: {.columns}
 
-::: {.column width="60%"}
-::: {style="font-size: 55%;"}
+::: {.column width="55%"}
+::: {style="font-size: 45%;"}
 ~~~cpp
+#include <iostream>
+using namespace std;
+
 const int CAPACITY = 10;
 
 class IntList {
@@ -56,9 +59,27 @@ public:
 :::
 :::
 
-::: {.column width="40%"}
+::: {.column width="45%"}
+::: {style="font-size: 45%;"}
+~~~cpp
+int main() {
+    IntList fitness;        // one score for each robot
+    fitness.add(12);
+    fitness.add(40);
+    fitness.add(31);
+
+    for (int i = 0; i < fitness.size(); i++) {
+        cout << "Robot " << i << ": "
+             << fitness.get(i) << endl;
+    }
+    cout << "Average: " << fitness.average() << endl;
+    return 0;
+}
+~~~
+:::
+
 ::: {.fragment}
-::: {style="font-size: 60%;"}
+::: {style="font-size: 55%;"}
 ~~~
 Robot 0: 12
 Robot 1: 40
@@ -66,24 +87,13 @@ Robot 2: 31
 Average: 27.6667
 ~~~
 :::
-
-- `main` adds three fitness scores, prints each with `get(i)`, then the average.
-- An array that keeps count. You've written this since Week 3.
 :::
 :::
 
 ::::
 
 ::: notes
-main:
-
-    IntList fitness;
-    fitness.add(12);
-    fitness.add(40);
-    fitness.add(31);
-    for (int i = 0; i < fitness.size(); i++)
-        cout << "Robot " << i << ": " << fitness.get(i) << endl;
-    cout << "Average: " << fitness.average() << endl;
+The whole program, so students see the class in context: the class on the left, main on the right. Ask them to predict the output before revealing it. The next slide zooms in on the class.
 
 Add an 11th item, or call get(99), and this class misbehaves. That's Topic 3; leave it for now.
 
@@ -91,6 +101,60 @@ Full program: cpp/int_list.cpp
 :::
 
 <!-- Slide 6 -->
+
+---
+
+## Zoom In: The Class
+
+:::: {.columns}
+
+::: {.column width="60%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class IntList {
+private:
+    int items[CAPACITY];    // the storage
+    int count;              // how many are in use
+
+public:
+    IntList() : count(0) { }
+
+    void add(int value) {
+        items[count] = value;
+        count++;
+    }
+
+    int get(int i) const { return items[i]; }
+    int size() const { return count; }
+
+    double average() const {
+        double total = 0;
+        for (int i = 0; i < count; i++) {
+            total += items[i];
+        }
+        return total / count;
+    }
+};
+~~~
+:::
+:::
+
+::: {.column width="40%"}
+::: {style="font-size: 80%;"}
+- An array that keeps count. You've written this since Week 3.
+- `add` puts a value at `items[count]`, then counts it.
+- `get(i)` hands back one item. `average()` loops over the ones in use.
+- Every `int` here is about to matter.
+:::
+:::
+
+::::
+
+::: notes
+The last bullet sets up the class template on slide 9: some of these ints hold values (they'll become T), and some count things (they stay int).
+:::
+
+<!-- Slide 7 -->
 
 ---
 
@@ -104,11 +168,11 @@ Full program: cpp/int_list.cpp
 Tuesday templated a function. Today the same idea applies to a whole class: every member that holds, takes, or gives back a value gets T.
 :::
 
-<!-- Slide 7 -->
+<!-- Slide 8 -->
 
 ---
 
-## Template It
+## A Class Template
 
 :::: {.columns}
 
@@ -161,7 +225,7 @@ This is Tuesday's Function Template Algorithm applied to a class: start from the
 Leave average() alone for now. Ask students to keep an eye on it; Topic 2 comes back to it.
 :::
 
-<!-- Slide 8 -->
+<!-- Slide 9 -->
 
 ---
 
@@ -224,7 +288,103 @@ moves.add("North") is fine: T is already string, so "North" becomes a string on 
 Full program: cpp/list_template.cpp
 :::
 
-<!-- Slide 9 -->
+<!-- Slide 10 -->
+
+---
+
+## The Whole Program
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 42%;"}
+~~~cpp
+#include <iostream>
+#include <string>
+using namespace std;
+
+const int CAPACITY = 10;
+
+template <typename T>
+class List {
+private:
+    T items[CAPACITY];      // was: int items[CAPACITY]
+    int count;              // stays int: it counts
+
+public:
+    List() : count(0) { }
+
+    void add(const T& value) {      // was: int value
+        items[count] = value;
+        count++;
+    }
+
+    T get(int i) const { return items[i]; }     // was: int get
+    int size() const { return count; }
+
+    double average() const {
+        double total = 0;
+        for (int i = 0; i < count; i++) {
+            total += items[i];
+        }
+        return total / count;
+    }
+};
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {style="font-size: 42%;"}
+~~~cpp
+int main() {
+    List<double> generations;       // average fitness, each generation
+    generations.add(21.5);
+    generations.add(27.3);
+    generations.add(34.8);
+
+    List<string> moves;             // the best robot's moves
+    moves.add("North");
+    moves.add("East");
+    moves.add("East");
+
+    for (int i = 0; i < generations.size(); i++) {
+        cout << "Generation " << i << ": "
+             << generations.get(i) << endl;
+    }
+    cout << "Overall: " << generations.average() << endl;
+
+    for (int i = 0; i < moves.size(); i++) {
+        cout << moves.get(i) << " ";
+    }
+    cout << endl;
+    return 0;
+}
+~~~
+:::
+
+::: {.fragment}
+::: {style="font-size: 50%;"}
+~~~
+Generation 0: 21.5
+Generation 1: 27.3
+Generation 2: 34.8
+Overall: 27.8667
+North East East
+~~~
+:::
+:::
+:::
+
+::::
+
+::: notes
+Slides 9 and 10 together, as one file: the class template on the left, main on the right. This is the shape of a program students could start their final project from, with List<T> moved into a header.
+
+Full program: cpp/list_template.cpp
+:::
+
+<!-- Slide 11 -->
 
 ---
 
@@ -266,7 +426,7 @@ The add(12) on the next line doesn't help: the compiler needs T when fitness is 
 Full program: cpp/list_no_type.cpp (it does not compile, on purpose)
 :::
 
-<!-- Slide 10 -->
+<!-- Slide 12 -->
 
 ---
 
@@ -282,7 +442,42 @@ Full program: cpp/list_no_type.cpp (it does not compile, on purpose)
 The last step matters for the final project: the compiler needs the whole template wherever it's used, so a class template is not split into a .h and a .cpp the way ordinary classes are. Member functions defined inside the class, as here, keep that simple.
 :::
 
-<!-- Slide 11 -->
+<!-- Slide 13 -->
+
+---
+
+## More Than One Type Parameter
+
+| Class template | Its parameters | You'd write |
+|---|---|---|
+| `pair` | two types | `pair<string, int>`: a name and a score |
+| `map` | a key type and a value type | `map<string, double>`: a robot's fitness, looked up by name |
+| `array` | a type and a **number** | `array<int, 10>`: our `List<T>` with `CAPACITY` built in |
+| `vector` | a type, plus a hidden second one | `vector<int>` is really `vector<int, allocator<int>>` |
+
+- Two or more parameters are **COMMON** in the standard library. You'll meet `map<string, int>` the first week you use the STL.
+
+::: notes
+All four are real standard library class templates. vector's second parameter (the allocator, which decides how memory is obtained) has a default, so nobody writes it; the compiler treats vector<int> and vector<int, allocator<int>> as the same type. array's second parameter is a value, not a type: a non-type template parameter.
+
+Checked with g++ 11.4: pair<string, int>, map<string, double>, array<int, 10>, and is_same<vector<int>, vector<int, allocator<int>>> all compile as described.
+:::
+
+<!-- Slide 14 -->
+
+---
+
+## Why You Rarely See T and U
+
+- **Class templates name parameters by job:** `map` calls its key type `Key`, and `vector` calls its second one `Allocator`. In a class, you use those names all through the body, so a real name pays off.
+- **`T` and `U` show up mostly in function templates**, like Tuesday's `maxOf(T a, U b)`, where the two types do the same job.
+- **For this course:** you'll write class templates with one `T`. Reading `map<Key, T>` or `pair<T1, T2>` is the skill for what comes next.
+
+::: notes
+The standard's own parameter names: pair uses T1 and T2; map uses Key, T, Compare, and Allocator (the value type really is called T there); vector uses T and Allocator; array uses T and N.
+:::
+
+<!-- Slide 15 -->
 
 ---
 
@@ -296,4 +491,4 @@ The last step matters for the final project: the compiler needs the whole templa
 
 :::
 
-<!-- Slide 12 -->
+<!-- Slide 16 -->

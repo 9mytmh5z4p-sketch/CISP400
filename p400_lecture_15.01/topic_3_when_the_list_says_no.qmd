@@ -1,8 +1,8 @@
 <!-- Topic 3: When the List Says No -->
-<!-- Slides 23–29 -->
+<!-- Slides 29–35 -->
 
 # When the List Says No
-<!-- Slide 22 -->
+<!-- Slide 28 -->
 
 ## Big Idea {.smaller}
 
@@ -10,12 +10,12 @@
 - And a template can't know what "error" looks like for every `T`. It can always **THROW**.
 
 ::: notes
-Slides 23–29
+Slides 29–35
 
 The first line is 14.02's Big Idea, word for word on purpose. Topic 1 left two holes in List: get with a bad index, and add past CAPACITY. Today we fill them.
 :::
 
-<!-- Slide 23 -->
+<!-- Slide 29 -->
 
 ---
 
@@ -63,7 +63,7 @@ Undefined behavior: get(99) reads memory that isn't part of the list. This is th
 Full program: cpp/get_out_of_range.cpp
 :::
 
-<!-- Slide 24 -->
+<!-- Slide 30 -->
 
 ---
 
@@ -105,7 +105,7 @@ Ask students to predict before revealing; most will guess 11 or a crash. In memo
 Full program: cpp/add_too_many.cpp
 :::
 
-<!-- Slide 25 -->
+<!-- Slide 31 -->
 
 ---
 
@@ -122,11 +122,11 @@ This is the strongest argument for exceptions in the whole course: with a templa
 If someone asks "why not return a bool and pass the item back by reference?": it works, and it's the C way, but every caller has to remember to check the bool, and callers forget. That's 14.02's point about return values: they can be silently ignored. An exception can't.
 :::
 
-<!-- Slide 26 -->
+<!-- Slide 32 -->
 
 ---
 
-## Throw It
+## Throw It Instead
 
 :::: {.columns}
 
@@ -141,18 +141,18 @@ public:
 
 // inside List<T>
 void add(const T& value) {
-    if (count == CAPACITY) {
+    if (count == CAPACITY) {                    // CHECK FIRST: is there room?
         throw ListFull();                       // our own
     }
-    items[count] = value;
+    items[count] = value;                       // only then touch the array
     count++;
 }
 
 T get(int i) const {
-    if (i < 0 || i >= count) {
+    if (i < 0 || i >= count) {                  // CHECK FIRST: a real item?
         throw std::out_of_range("no item " + std::to_string(i));
     }
-    return items[i];
+    return items[i];                            // only then touch the array
 }
 
 // outside the class
@@ -189,7 +189,7 @@ Before this fix, average of an empty List<double> printed "Average: nan" with g+
 The complete header is cpp/list_safe.h. It's a reasonable starting point for the final project.
 :::
 
-<!-- Slide 27 -->
+<!-- Slide 33 -->
 
 ---
 
@@ -256,7 +256,7 @@ Task 9.5 of the final project asks for "at least one lambda or functor, one asse
 Full program: cpp/list_says_no.cpp with cpp/list_safe.h
 :::
 
-<!-- Slide 28 -->
+<!-- Slide 34 -->
 
 ---
 
@@ -270,4 +270,4 @@ Full program: cpp/list_says_no.cpp with cpp/list_safe.h
 
 :::
 
-<!-- Slide 29 -->
+<!-- Slide 35 -->

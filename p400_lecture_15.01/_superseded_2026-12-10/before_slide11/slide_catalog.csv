@@ -1,0 +1,65 @@
+Slide Number,Topic,Subject,Title,Category,Filename
+1,Course Framing,,CISP 400 Object-Oriented Programming,Section Divider,
+2,Course Framing,,Last Time,Progression Map,
+3,Course Framing,,Today's Agenda,Agenda,
+4,Topic 1: From Function Templates to Class Templates,,From Function Templates to Class Templates,Section Divider,
+5,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,Big Idea,Motivating Question,
+6,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,A Working IntList,Code Block w/output,int_list.cpp
+7,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,Zoom In: The Class,Code Block,int_list.cpp
+8,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,The Robot Needs More Lists,Motivating Question,
+9,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,A Class Template,Before/After,list_template.cpp
+10,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,"One List, Two Types",Code Block w/output,list_template.cpp
+11,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,You Must Name T,Error Example,list_no_type.cpp
+12,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,Class Template Algorithm,Process Pattern,
+13,Topic 1: From Function Templates to Class Templates,From Function Templates to Class Templates,Point,Summary,
+14,"Topic 2: One List, Every Type",,"One List, Every Type",Section Divider,
+15,"Topic 2: One List, Every Type","One List, Every Type",Big Idea,Motivating Question,
+16,"Topic 2: One List, Every Type","One List, Every Type",Why Did Slide 10 Compile?,Predict,list_template.cpp
+17,"Topic 2: One List, Every Type","One List, Every Type",Call It and See,Error Example,string_average.cpp
+18,"Topic 2: One List, Every Type","One List, Every Type",Should average() Even Be in List?,Before/After,generic_average.cpp; list_v2.h
+19,"Topic 2: One List, Every Type","One List, Every Type",A List of Toys,Error Example,toy_list.cpp
+20,"Topic 2: One List, Every Type","One List, Every Type",The List Contract,Contrast,list_v2.h
+21,"Topic 2: One List, Every Type","One List, Every Type",Can We Copy a List?,Code Block w/output,copy_list.cpp
+22,"Topic 2: One List, Every Type","One List, Every Type",Point,Summary,
+23,Topic 3: When the List Says No,,When the List Says No,Section Divider,
+24,Topic 3: When the List Says No,When the List Says No,Big Idea,Motivating Question,
+25,Topic 3: When the List Says No,When the List Says No,What Does get(99) Return?,Predict,get_out_of_range.cpp
+26,Topic 3: When the List Says No,When the List Says No,One Too Many,Predict,add_too_many.cpp
+27,Topic 3: When the List Says No,When the List Says No,Return an Error Value?,Decision Point,
+28,Topic 3: When the List Says No,When the List Says No,Throw It,Code Block,list_safe.h
+29,Topic 3: When the List Says No,When the List Says No,Catch It,Code Block w/output,list_says_no.cpp
+30,Topic 3: When the List Says No,When the List Says No,Point,Summary,
+31,Topic 3x: Template It: Stack Edition,,Template It: Stack Edition,Section Divider,
+32,Topic 3x: Template It: Stack Edition,Template It: Stack Edition,Template It: Stack Edition,Setup,stack_activity_instructor.md
+33,Topic 3x: Template It: Stack Edition,Template It: Stack Edition,Part 1: The IntStack,Setup,stack_starter.cpp
+34,Topic 3x: Template It: Stack Edition,Template It: Stack Edition,Part 1: Answer,Before/After,stack_solution.cpp
+35,Topic 3x: Template It: Stack Edition,Template It: Stack Edition,Part 2: Will It Compile?,Predict,q1_no_type.cpp to q5_different_types.cpp; stack.h
+36,Topic 3x: Template It: Stack Edition,Template It: Stack Edition,Part 2: Answers 1–3,Review,
+37,Topic 3x: Template It: Stack Edition,Template It: Stack Edition,Part 2: Answers 4–5,Review,
+38,Topic 4: The Semester and What's Next,,The Semester and What's Next,Section Divider,
+39,Topic 4: The Semester and What's Next,The Semester and What's Next,Big Idea,Motivating Question,
+40,Topic 4: The Semester and What's Next,The Semester and What's Next,The Semester in One Picture,Progression Map,
+41,Topic 4: The Semester and What's Next,The Semester and What's Next,What's Next: The STL,Connect,
+42,Topic 4: The Semester and What's Next,The Semester and What's Next,The Final Project,Transfer,list_safe.h
+43,Topic 4: The Semester and What's Next,The Semester and What's Next,Point,Summary,
+44,Topic 4: The Semester and What's Next,The Semester and What's Next,Questions?,Text,
+45,Course Wrap-Up,,Key Takeaways,Summary,
+46,Appendix,,Appendix,Section Divider,
+47,Appendix,From Function Templates to Class Templates,From Function Templates to Class Templates: Good Practices,Appendix - Good Practices,
+48,Appendix,From Function Templates to Class Templates,From Function Templates to Class Templates: Common Mistakes,Appendix - Common Mistakes,
+49,Appendix,From Function Templates to Class Templates,From Function Templates to Class Templates: More Examples,Appendix - More Examples,
+50,Appendix,From Function Templates to Class Templates,From Function Templates to Class Templates: Practice Problems,Appendix - Practice,
+51,Appendix,From Function Templates to Class Templates,From Function Templates to Class Templates: AI Search Terms,Appendix - AI Search Terms,
+52,Appendix,From Function Templates to Class Templates,From Function Templates to Class Templates: Questions for Reflection,Appendix - Reflection,
+53,Appendix,"One List, Every Type","One List, Every Type: Good Practices",Appendix - Good Practices,
+54,Appendix,"One List, Every Type","One List, Every Type: Common Mistakes",Appendix - Common Mistakes,
+55,Appendix,"One List, Every Type","One List, Every Type: More Examples",Appendix - More Examples,
+56,Appendix,"One List, Every Type","One List, Every Type: Practice Problems",Appendix - Practice,
+57,Appendix,"One List, Every Type","One List, Every Type: AI Search Terms",Appendix - AI Search Terms,
+58,Appendix,"One List, Every Type","One List, Every Type: Questions for Reflection",Appendix - Reflection,
+59,Appendix,When the List Says No,When the List Says No: Good Practices,Appendix - Good Practices,
+60,Appendix,When the List Says No,When the List Says No: Common Mistakes,Appendix - Common Mistakes,
+61,Appendix,When the List Says No,When the List Says No: More Examples,Appendix - More Examples,
+62,Appendix,When the List Says No,When the List Says No: Practice Problems,Appendix - Practice,
+63,Appendix,When the List Says No,When the List Says No: AI Search Terms,Appendix - AI Search Terms,
+64,Appendix,When the List Says No,When the List Says No: Questions for Reflection,Appendix - Reflection,

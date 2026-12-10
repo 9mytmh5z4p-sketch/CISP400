@@ -1,0 +1,327 @@
+<!-- Topic 2: One List, Every Type -->
+<!-- Slides 18–26 -->
+
+# One List, Every Type
+<!-- Slide 17 -->
+
+## Big Idea {.smaller}
+
+- A class template has a contract too: what `T` must be able to do.
+- The array inside the class, `T items[CAPACITY]`, is built the moment you make a `List<T>`. So the compiler checks it **EVERY** time.
+- Each member function is checked only when you **CALL** it.
+
+::: notes
+Slides 18–26
+
+From here on, List<T> lives in a header (cpp/list.h), the way it would in the final project. Every program in this topic includes it.
+:::
+
+<!-- Slide 18 -->
+
+---
+
+## Why Did Slide 10 Compile?
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+// inside List<T>
+double average() const {
+    double total = 0;
+    for (int i = 0; i < count; i++) {
+        total += items[i];
+    }
+    return total / count;
+}
+~~~
+:::
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+// slide 10: compiled and ran
+List<string> moves;
+moves.add("North");
+moves.add("East");
+moves.add("East");
+~~~
+:::
+
+::: {style="font-size: 85%;"}
+- `total += items[i]` can't add a `string` to a `double`.
+- And `List<string>` compiled anyway. Why?
+:::
+:::
+
+::::
+
+::: notes
+Let students argue for a minute. The usual guesses: "the compiler skipped it" (close), "strings can be added to doubles" (no). The next slide answers it.
+:::
+
+<!-- Slide 19 -->
+
+---
+
+## Call It and See
+
+::: {style="font-size: 55%;"}
+~~~cpp
+List<string> moves;
+moves.add("North");
+moves.add("East");
+cout << moves.average() << endl;        // line 12
+~~~
+:::
+
+::: {style="font-size: 45%;"}
+~~~
+list.h: In instantiation of 'double List<T>::average() const
+    [with T = std::__cxx11::basic_string<char>]':
+string_average.cpp:12:26:   required from here
+list.h:27:19: error: no match for 'operator+=' (operand types are 'double'
+    and 'const std::__cxx11::basic_string<char>')
+~~~
+:::
+
+- The compiler writes a member function of a class template only when something **CALLS** it. Slide 10 never did.
+- And what is `basic_string<char>`? Next slide.
+
+::: notes
+Real g++ 11 output, wrapped to fit. This is different from an ordinary class, where every member function is compiled whether you call it or not. Each member function of a class template has its own contract, checked only when it is used.
+
+Full program: cpp/string_average.cpp (it does not compile, on purpose)
+:::
+
+<!-- Slide 20 -->
+
+---
+
+## Where Did basic_string Come From?
+
+```{=html}
+<pre style="font-size: 48%; padding: 0.6em;"><code>list.h: In instantiation of 'double List&lt;T&gt;::average() const
+    [with T = std::__cxx11::<mark style="background: #ffe58a; font-weight: bold;">basic_string&lt;char&gt;</mark>]':</code></pre>
+```
+
+| The class template | With its type filled in | Its nickname |
+|---|---|---|
+| `List<T>` | `List<int>` | (none) |
+| `basic_string<T>` | `basic_string<char>` | **`string`** |
+
+- `string` isn't a class of its own. It's the library's class template `basic_string`, with `char` filled in.
+- `string` is to `basic_string<char>` what `List<int>` is to `List<T>`: one version of a class template.
+- Error messages use the real name, not the nickname. You've been using a class template since Week 1.
+
+::: notes
+The standard library defines string roughly as:
+
+    typedef basic_string<char> string;
+
+so string is only a nickname (an alias) for basic_string<char>, and the compiler reports the real type when it tells you what T is. The same template makes wstring (basic_string<wchar_t>) and u16string (basic_string<char16_t>). basic_string really has two more parameters, the character traits and the allocator, both with defaults, like vector's allocator on slide 14.
+
+The __cxx11 part is g++ bookkeeping: when C++11 changed the rules for strings, g++ moved its string into an internal namespace named __cxx11 so old and new compiled code wouldn't mix. Clang and Visual Studio print the name differently. Tell students to read past it.
+:::
+
+<!-- Slide 21 -->
+
+---
+
+## Should average() Even Be in List?
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 52%;"}
+~~~cpp
+// outside the class: an algorithm, not a member
+template <typename T>
+double average(const List<T>& list) {
+    double total = 0;
+    for (int i = 0; i < list.size(); i++) {
+        total += list.get(i);
+    }
+    return total / list.size();
+}
+
+int main() {
+    List<double> generations;
+    generations.add(21.5);
+    generations.add(27.3);
+    generations.add(34.8);
+
+    List<string> moves;        // nothing inside to trip over
+    moves.add("North");
+    moves.add("East");
+
+    cout << "Overall: " << average(generations) << endl;
+    cout << "Moves: " << moves.size() << endl;
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {style="font-size: 60%;"}
+~~~
+Overall: 27.8667
+Moves: 2
+~~~
+:::
+
+::: {style="font-size: 85%;"}
+- Tuesday's Stepanov: keep the **algorithm** apart from the **container**.
+- Now `List` holds anything. Only lists of numbers get averaged.
+:::
+:::
+
+::::
+
+::: notes
+A function template that takes a List<T>: Tuesday's tool and Thursday's tool together. The List class keeps only what every list needs: add, get, size. This is how the STL is built: vector holds things; sort, count, and max are separate function templates.
+
+average(moves) would still fail, at the call, with the same += error. The difference is that List itself no longer promises something it can't do for half its types.
+
+Full program: cpp/generic_average.cpp with cpp/list_v2.h. Topic 3 uses list_v2.h.
+:::
+
+<!-- Slide 22 -->
+
+---
+
+## A List of Toys
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+class Toy {
+private:
+    string name;
+public:
+    Toy(const string& n) : name(n) { }  // the only constructor
+};
+
+int main() {
+    List<Toy> box;                // nothing else, not even add
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+::: {style="font-size: 50%;"}
+~~~
+In instantiation of
+'List<T>::List() [with T = Toy]':
+error: no matching function for
+call to 'Toy::Toy()'
+~~~
+:::
+
+- `T items[CAPACITY]` builds 10 Toys the moment a List exists.
+- To build them, it needs `Toy()`, and there isn't one.
+:::
+:::
+
+::::
+
+::: notes
+Ask: we never called add, get, or average. Why does this fail? Because the storage isn't a member function: the array of 10 T objects is created by List's constructor. Every List<T> needs a T that can be built with no arguments.
+
+Two fixes: give Toy a default constructor, or store Toy* pointers instead (List<Toy*>), which is how 14.01's HashList did it.
+
+Full program: cpp/toy_list.cpp (it does not compile, on purpose)
+:::
+
+<!-- Slide 23 -->
+
+---
+
+## The List Contract
+
+| Part | What `T` needs | Checked when? |
+|---|---|---|
+| `T items[CAPACITY]` | A default constructor | **Always**: every `List<T>` |
+| `add` | Copy assignment: `items[count] = value` | When you call it |
+| `get` | A copy constructor: it returns a `T` by value | When you call it |
+| `average(list)`, outside the class | `total += item` works with a `double` | Only for the lists you average |
+
+- `int`, `double`: everything. `string`: everything but `average`. Toy: not even a `List<Toy>`.
+
+::: notes
+This is Tuesday's Hidden Contract, split up by member function. When students build their own lists for the final project, this is the checklist for what their T must support. A Robot class used in a List<Robot> needs a default constructor.
+:::
+
+<!-- Slide 24 -->
+
+---
+
+## Can We Copy a List?
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 55%;"}
+~~~cpp
+List<int> original;
+original.add(12);
+original.add(40);
+
+List<int> backup = original;   // the compiler's copy
+backup.add(99);
+
+cout << "original: " << original.size()
+     << " items" << endl;
+cout << "backup:   " << backup.size()
+     << " items" << endl;
+~~~
+:::
+:::
+
+::: {.column width="45%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+original: 2 items
+backup:   3 items
+~~~
+:::
+
+- Yes. The array is **INSIDE** the object, so the copy gets its own array.
+- HashList held a **pointer**, so its copy shared one array. That crashed.
+:::
+:::
+
+::::
+
+::: notes
+No new syntax here: the compiler's copy constructor copies the array element by element because the array is a member, not a pointer to memory somewhere else. The program ends cleanly, with no double free.
+
+The catch for the final project: if a student switches to new T[capacity] to get a bigger list, they are back to HashList's problem and need the Rule of Three (Week 8) or = delete (14.01).
+
+Full program: cpp/copy_list.cpp
+:::
+
+<!-- Slide 25 -->
+
+---
+
+## Point
+
+- Making a `List<T>` builds its array, so `T` is checked right then. Each member function is checked only when you call it.
+
+**Bottom Line: Before you write `List<YourType>`, check what the class asks of `YourType`.**
+
+::: notes
+
+:::
+
+<!-- Slide 26 -->

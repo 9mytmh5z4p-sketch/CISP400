@@ -1,25 +1,26 @@
 <!-- Topic 2: One List, Every Type -->
-<!-- Slides 14–21 -->
+<!-- Slides 18–27 -->
 
 # One List, Every Type
-<!-- Slide 13 -->
+<!-- Slide 17 -->
 
 ## Big Idea {.smaller}
 
-- A class template has a contract too, and the compiler checks it piece by piece.
-- The storage: **ALWAYS**. Each member function: only when you **USE** it.
+- A class template has a contract too: what `T` must be able to do.
+- The array inside the class, `T items[CAPACITY]`, is built the moment you make a `List<T>`. So the compiler checks it **EVERY** time.
+- Each member function is checked only when you **CALL** it.
 
 ::: notes
-Slides 14–21
+Slides 18–27
 
 From here on, List<T> lives in a header (cpp/list.h), the way it would in the final project. Every program in this topic includes it.
 :::
 
-<!-- Slide 14 -->
+<!-- Slide 18 -->
 
 ---
 
-## Why Did Slide 9 Compile?
+## Why Did Slide 10 Compile?
 
 :::: {.columns}
 
@@ -41,7 +42,7 @@ double average() const {
 ::: {.column width="50%"}
 ::: {style="font-size: 55%;"}
 ~~~cpp
-// slide 9: compiled and ran
+// slide 10: compiled and ran
 List<string> moves;
 moves.add("North");
 moves.add("East");
@@ -61,33 +62,72 @@ moves.add("East");
 Let students argue for a minute. The usual guesses: "the compiler skipped it" (close), "strings can be added to doubles" (no). The next slide answers it.
 :::
 
-<!-- Slide 15 -->
+<!-- Slide 19 -->
 
 ---
 
 ## Call It and See
 
-::: {style="font-size: 55%;"}
+:::: {.columns}
+
+::: {.column width="52%"}
+::: {style="font-size: 42%;"}
+~~~ {.cpp code-line-numbers="true"}
+// string_average.cpp -- List<string> is fine until average() (does not compile)
+#include <iostream>
+#include <string>
+#include "list.h"
+using namespace std;
+
+int main() {
+    List<string> moves;
+    moves.add("North");
+    moves.add("East");
+    cout << moves.get(0) << endl;           // fine
+    cout << moves.average() << endl;        // the average of "North" and "East"?
+    return 0;
+}
+~~~
+:::
+
+::: {style="font-size: 42%;"}
 ~~~cpp
-List<string> moves;
-moves.add("North");
-moves.add("East");
-cout << moves.average() << endl;        // line 12
+// list.h, lines 24-30, inside List<T>
+24    double average() const {
+25        double total = 0;
+26        for (int i = 0; i < count; i++) {
+27            total += items[i];          // list.h:27
+28        }
+29        return total / count;
+30    }
 ~~~
 :::
+:::
 
-::: {style="font-size: 45%;"}
+::: {.column width="48%"}
+::: {.fragment}
+::: {style="font-size: 40%;"}
 ~~~
-list.h: In instantiation of 'double List<T>::average() const
-    [with T = std::__cxx11::basic_string<char>]':
+list.h: In instantiation of
+  'double List<T>::average() const
+  [with T = std::__cxx11::basic_string<char>]':
 string_average.cpp:12:26:   required from here
-list.h:27:19: error: no match for 'operator+=' (operand types are 'double'
-    and 'const std::__cxx11::basic_string<char>')
+list.h:27:19: error: no match for 'operator+='
+  (operand types are 'double' and
+  'const std::__cxx11::basic_string<char>')
 ~~~
 :::
 
-- The compiler writes a member function of a class template only when something **CALLS** it. Slide 9 never did.
-- `basic_string<char>` is `string`.
+::: {style="font-size: 72%;"}
+- `required from here` points at line 12: **YOUR** call to `average()`.
+- `list.h:27` is where it broke: `total += items[i]` can't add a `string` to a `double`.
+- The compiler writes a member function of a class template only when something **CALLS** it. Slide 10 never did.
+- And what is `basic_string<char>`? Next slide.
+:::
+:::
+:::
+
+::::
 
 ::: notes
 Real g++ 11 output, wrapped to fit. This is different from an ordinary class, where every member function is compiled whether you call it or not. Each member function of a class template has its own contract, checked only when it is used.
@@ -95,7 +135,105 @@ Real g++ 11 output, wrapped to fit. This is different from an ordinary class, wh
 Full program: cpp/string_average.cpp (it does not compile, on purpose)
 :::
 
-<!-- Slide 16 -->
+<!-- Slide 20 -->
+
+---
+
+## Where Did basic_string Come From?
+
+```{=html}
+<pre style="font-size: 48%; padding: 0.6em;"><code>list.h: In instantiation of 'double List&lt;T&gt;::average() const
+    [with T = std::__cxx11::<mark style="background: #ffe58a; font-weight: bold;">basic_string&lt;char&gt;</mark>]':</code></pre>
+```
+
+| The class template | With its type filled in | Its nickname |
+|---|---|---|
+| `List<T>` | `List<int>` | (none) |
+| `basic_string<T>` | `basic_string<char>` | **`string`** |
+
+- `string` isn't a class of its own. It's the library's class template `basic_string`, with `char` filled in.
+- `string` is to `basic_string<char>` what `List<int>` is to `List<T>`: one version of a class template.
+- Error messages use the real name, not the nickname. You've been using a class template since Week 1.
+
+::: notes
+The standard library defines string roughly as:
+
+    typedef basic_string<char> string;
+
+so string is only a nickname (an alias) for basic_string<char>, and the compiler reports the real type when it tells you what T is. The same template makes wstring (basic_string<wchar_t>) and u16string (basic_string<char16_t>). basic_string really has two more parameters, the character traits and the allocator, both with defaults, like vector's allocator on slide 14.
+
+The __cxx11 part is g++ bookkeeping: when C++11 changed the rules for strings, g++ moved its string into an internal namespace named __cxx11 so old and new compiled code wouldn't mix. Clang and Visual Studio print the name differently. Tell students to read past it.
+:::
+
+<!-- Slide 21 -->
+
+---
+
+## Make Your Own Nickname
+
+:::: {.columns}
+
+::: {.column width="62%"}
+::: {style="font-size: 45%;"}
+~~~cpp
+// nickname.cpp -- give a filled-in class template a shorter name
+#include <iostream>
+#include <string>
+#include "list.h"
+using namespace std;
+
+using FitnessList = List<double>;       // FitnessList means List<double>
+using MoveList = List<string>;          // MoveList means List<string>
+
+int main() {
+    FitnessList generations;            // same as List<double> generations;
+    generations.add(21.5);
+    generations.add(27.3);
+
+    MoveList moves;                     // same as List<string> moves;
+    moves.add("North");
+    moves.add("East");
+
+    cout << "Overall: " << generations.average() << endl;
+    cout << "First move: " << moves.get(0) << endl;
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="38%"}
+::: {.fragment}
+::: {style="font-size: 55%;"}
+~~~
+Overall: 24.4
+First move: North
+~~~
+:::
+
+::: {style="font-size: 75%;"}
+- `using Nickname = Template<Type>;`
+- `FitnessList` **IS** `List<double>`. Nothing new is created; it's a second name.
+- The library did the same thing for `string`.
+:::
+:::
+:::
+
+::::
+
+::: notes
+The older spelling is typedef List<double> FitnessList; (the form the library uses for string). Both mean the same thing; using reads left to right like an assignment, so it's the one to teach.
+
+Students have seen this once before, without the explanation: 05.02's RAII topic wrote using FileHandle = unique_ptr<FILE, FileCloser>; which is a nickname for a class template with two parameters.
+
+For the final project: using Population = List<Robot>; reads better than repeating List<Robot> everywhere.
+
+Beyond this course: an alias template keeps T open, for example template <typename T> using Grid = List<List<T>>;
+
+Full program: cpp/nickname.cpp
+:::
+
+<!-- Slide 22 -->
 
 ---
 
@@ -158,7 +296,7 @@ average(moves) would still fail, at the call, with the same += error. The differ
 Full program: cpp/generic_average.cpp with cpp/list_v2.h. Topic 3 uses list_v2.h.
 :::
 
-<!-- Slide 17 -->
+<!-- Slide 23 -->
 
 ---
 
@@ -210,7 +348,7 @@ Two fixes: give Toy a default constructor, or store Toy* pointers instead (List<
 Full program: cpp/toy_list.cpp (it does not compile, on purpose)
 :::
 
-<!-- Slide 18 -->
+<!-- Slide 24 -->
 
 ---
 
@@ -229,7 +367,7 @@ Full program: cpp/toy_list.cpp (it does not compile, on purpose)
 This is Tuesday's Hidden Contract, split up by member function. When students build their own lists for the final project, this is the checklist for what their T must support. A Robot class used in a List<Robot> needs a default constructor.
 :::
 
-<!-- Slide 19 -->
+<!-- Slide 25 -->
 
 ---
 
@@ -279,13 +417,13 @@ The catch for the final project: if a student switches to new T[capacity] to get
 Full program: cpp/copy_list.cpp
 :::
 
-<!-- Slide 20 -->
+<!-- Slide 26 -->
 
 ---
 
 ## Point
 
-- Storage: always checked. Member functions: checked when used.
+- Making a `List<T>` builds its array, so `T` is checked right then. Each member function is checked only when you call it.
 
 **Bottom Line: Before you write `List<YourType>`, check what the class asks of `YourType`.**
 
@@ -293,4 +431,4 @@ Full program: cpp/copy_list.cpp
 
 :::
 
-<!-- Slide 21 -->
+<!-- Slide 27 -->

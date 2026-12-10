@@ -1,8 +1,8 @@
 <!-- Topic 4: The Semester and What's Next -->
-<!-- Slides 38–43 -->
+<!-- Slides 44–49 -->
 
 # The Semester and What's Next
-<!-- Slide 37 -->
+<!-- Slide 43 -->
 
 ## Big Idea {.smaller}
 
@@ -10,12 +10,12 @@
 - Today you built a container for **EVERY** type.
 
 ::: notes
-Slides 38–43
+Slides 44–49
 
 The last topic of the last class meeting. Keep it short: one picture of the semester, where the STL fits, and the final project.
 :::
 
-<!-- Slide 38 -->
+<!-- Slide 44 -->
 
 ---
 
@@ -36,7 +36,7 @@ List<T> is procedural inside (a loop in average), a class (constructor, private 
 Week ranges follow the syllabus schedule.
 :::
 
-<!-- Slide 39 -->
+<!-- Slide 45 -->
 
 ---
 
@@ -57,7 +57,7 @@ Students met sort, count_if, and find_if with lambdas in Week 9; now they know t
 After this course, students should reach for vector before writing their own list.
 :::
 
-<!-- Slide 40 -->
+<!-- Slide 46 -->
 
 ---
 
@@ -75,7 +75,7 @@ Task 9.5 also asks for a lambda or functor and an assertion; those are Week 9. E
 Leave time here for project questions.
 :::
 
-<!-- Slide 41 -->
+<!-- Slide 47 -->
 
 ---
 
@@ -89,7 +89,7 @@ Leave time here for project questions.
 
 :::
 
-<!-- Slide 42 -->
+<!-- Slide 48 -->
 
 ---
 
@@ -101,4 +101,4 @@ Leave time here for project questions.
 The last slide of the semester. Add your own closing words here.
 :::
 
-<!-- Slide 43 -->
+<!-- Slide 49 -->

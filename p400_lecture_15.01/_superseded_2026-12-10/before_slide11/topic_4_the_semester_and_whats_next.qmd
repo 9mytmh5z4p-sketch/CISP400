@@ -1,0 +1,104 @@
+<!-- Topic 4: The Semester and What's Next -->
+<!-- Slides 39–44 -->
+
+# The Semester and What's Next
+<!-- Slide 38 -->
+
+## Big Idea {.smaller}
+
+- In Week 1 you wrote functions for one type.
+- Today you built a container for **EVERY** type.
+
+::: notes
+Slides 39–44
+
+The last topic of the last class meeting. Keep it short: one picture of the semester, where the STL fits, and the final project.
+:::
+
+<!-- Slide 39 -->
+
+---
+
+## The Semester in One Picture
+
+| | The question you learned to answer | What you built |
+|---|---|---|
+| **Procedural** (Weeks 1–2) | What steps, on which memory? | Functions, pointers, references |
+| **Objects** (Weeks 3–10) | What things exist, and what do they own? | Classes, constructors, operators, deep copies, lambdas |
+| **Hierarchies** (Weeks 11–14) | How are these things related? | Inheritance, virtual functions, abstract classes, exceptions |
+| **Generic** (Week 15) | What works for any type? | `maxOf<T>`, `List<T>`, `Stack<T>` |
+
+- No row replaced the one above it. `List<T>` uses all four.
+
+::: notes
+List<T> is procedural inside (a loop in average), a class (constructor, private data), part of a hierarchy (ListFull is a runtime_error), and generic. That's what a multi-paradigm language means in practice.
+
+Week ranges follow the syllabus schedule.
+:::
+
+<!-- Slide 40 -->
+
+---
+
+## What's Next: The STL
+
+| You built | The standard library has | Header |
+|---|---|---|
+| `List<T>` | `vector<T>`: grows as needed, no `CAPACITY` | `<vector>` |
+| `Stack<T>` | `stack<T>`: push, pop, top | `<stack>` |
+| `average(list)` | `accumulate`, plus `sort`, `max`, `count_if` | `<numeric>`, `<algorithm>` |
+| `ListFull`, `out_of_range` | `vector::at` throws `out_of_range`, like your `get` | `<vector>` |
+
+- The **S**tandard **T**emplate **L**ibrary: Stepanov's idea, the containers and algorithms you've been building by hand.
+
+::: notes
+Students met sort, count_if, and find_if with lambdas in Week 9; now they know those are function templates. vector is a class template like List, with one big difference: it grows by allocating a bigger array and copying, which is the dynamic storage and Rule of Three work from Weeks 3 and 8, done for you.
+
+After this course, students should reach for vector before writing their own list.
+:::
+
+<!-- Slide 41 -->
+
+---
+
+## The Final Project
+
+- **Genetic Algorithm Robots.** Due **Thursday, December 17, 2026**, the last day of the semester.
+- No `vector`, no library containers. Build your own: start from today's `List<T>`.
+- Tasks 9.3 and 10.2: a `List<double>` of each generation's average fitness.
+- Task 9.5: one exception path. `ListFull`, `out_of_range`, or your own.
+- Keep templates in a header. Check what your `List<Robot>` asks of `Robot`.
+
+::: notes
+Task 9.5 also asks for a lambda or functor and an assertion; those are Week 9. Extra Credit is due the same day.
+
+Leave time here for project questions.
+:::
+
+<!-- Slide 42 -->
+
+---
+
+## Point
+
+- Build it once to understand it. Then use the library, and know what's inside.
+
+**Bottom Line: For the final project, build your own. After December 17, reach for the STL.**
+
+::: notes
+
+:::
+
+<!-- Slide 43 -->
+
+---
+
+## Questions?
+
+- Final project due **Thursday, December 17, 2026**.
+
+::: notes
+The last slide of the semester. Add your own closing words here.
+:::
+
+<!-- Slide 44 -->

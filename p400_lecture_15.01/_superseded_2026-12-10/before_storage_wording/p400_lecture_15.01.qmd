@@ -1,0 +1,266 @@
+# Last Time
+
+::: {.incremental}
++ **The Copy-Paste Problem**
++ **Function Templates**
++ **Two Kinds of Polymorphism**
++ **Generic Programming: the Third Paradigm**
+:::
+
+::: notes
+Tuesday wrote one maxOf for every type, read the unwritten contract, compared templates with virtual functions, and named the idea: generic programming. Today the same idea for a whole class, the last class meeting of the semester.
+:::
+
+<!-- Slide 2 -->
+
+# Today's Agenda
+
+- From Function Templates to Class Templates
+- One List, Every Type
+- When the List Says No
+- The Semester and What's Next
+
+::: notes
+Reading: textbook Chapter 16, the class templates section; learncpp, Templates and classes (https://www.learncpp.com/cpp-tutorial/template-classes/).
+
+The final project is due Thursday, December 17, the last day of the semester.
+:::
+
+<!-- Slide 3 -->
+
+{{< include topic_1_from_function_templates_to_class_templates.qmd >}}
+
+{{< include topic_2_one_list_every_type.qmd >}}
+
+{{< include topic_3_when_the_list_says_no.qmd >}}
+
+{{< include topic_3x_template_it_stack_edition.qmd >}}
+
+{{< include topic_4_the_semester_and_whats_next.qmd >}}
+
+---
+
+# Key Takeaways
+
+- A class template is a whole class written once; you name the type when you use it: `List<int>`.
+- The storage is checked for every `T`; each member function only when it's called.
+- Keep algorithms like `average` outside the container, as function templates.
+- A template can't pick an error value for every `T`, so check first and throw.
+- For the final project, build your own. After December 17, reach for the STL.
+
+<!-- Slide 48 -->
+
+---
+
+# Appendix
+
+<!-- Slide 49 -->
+
+## From Function Templates to Class Templates: Good Practices
+
+- Start from a working class for one type, then template it.
+- Change a type to `T` only where a value is stored, passed in, or returned.
+- Pass `T` by `const T&`; a `T` might be big.
+
+<!-- Slide 50 -->
+
+---
+
+## From Function Templates to Class Templates: Common Mistakes
+
+- Changing counters and sizes to `T`.
+- Declaring `List fitness;` without `<int>`.
+- Splitting a class template into a `.h` and a `.cpp` like an ordinary class.
+
+<!-- Slide 51 -->
+
+---
+
+## From Function Templates to Class Templates: More Examples
+
+~~~cpp
+template <typename T>
+class List {
+    ...
+    void add(const T& value);           // declared inside
+};
+
+template <typename T>                   // defined outside: say it again
+void List<T>::add(const T& value) {     // and name the class as List<T>
+    items[count] = value;
+    count++;
+}
+~~~
+
+- Member functions can be defined outside the class, but each needs its own `template <typename T>` and `List<T>::`. Keep it in the header.
+
+<!-- Slide 52 -->
+
+---
+
+## From Function Templates to Class Templates: Practice Problems
+
+1. Add a `clear()` member function to `List<T>` that empties the list.
+2. Make a `List<char>` of a robot's last five moves, as `'N'`, `'E'`, `'S'`, `'W'`.
+3. Rewrite `size()` and `get()` outside the class.
+
+<!-- Slide 53 -->
+
+---
+
+## From Function Templates to Class Templates: AI Search Terms
+
+- C++ class template
+- C++ class template member function outside class
+- C++ class template argument deduction
+- C++ templates in header files
+
+<!-- Slide 54 -->
+
+---
+
+## From Function Templates to Class Templates: Questions for Reflection
+
+- Why must `List` be told its type when `maxOf` didn't have to be?
+- Why do class templates live entirely in header files?
+
+<!-- Slide 55 -->
+
+---
+
+## One List, Every Type: Good Practices
+
+- Before writing `List<YourType>`, check what `List` asks of `YourType`.
+- Give classes you'll store a default constructor, or store pointers.
+- Keep algorithms that only some types support outside the class.
+
+<!-- Slide 56 -->
+
+---
+
+## One List, Every Type: Common Mistakes
+
+- Assuming a class template is fully checked when it compiles once.
+- Storing a type with no default constructor in an array-based list.
+- Switching to `new T[capacity]` and forgetting the copy problem.
+
+<!-- Slide 57 -->
+
+---
+
+## One List, Every Type: More Examples
+
+~~~cpp
+List<Toy*> box;                     // a pointer has a default: fine
+box.add(new Toy("Slinky"));
+box.add(new Toy("Yo-yo"));
+for (int i = 0; i < box.size(); i++) {
+    cout << box.get(i)->getName() << endl;
+}
+for (int i = 0; i < box.size(); i++) {
+    delete box.get(i);              // the List doesn't own them; we do
+}
+~~~
+
+- Toy has no default constructor, but `Toy*` does. The cost: deleting them is your job, as in 14.01.
+
+<!-- Slide 58 -->
+
+---
+
+## One List, Every Type: Practice Problems
+
+1. Give Toy a default constructor so `List<Toy>` compiles.
+2. Write `template <typename T> T largest(const List<T>& list)`.
+3. Which types can use `largest`? Write the contract.
+
+<!-- Slide 59 -->
+
+---
+
+## One List, Every Type: AI Search Terms
+
+- C++ implicit instantiation of class template members
+- C++ template requirements on type parameters
+- C++ default constructible
+- C++ separate algorithms from containers
+
+<!-- Slide 60 -->
+
+---
+
+## One List, Every Type: Questions for Reflection
+
+- Why did `List<string>` compile until `average()` was called?
+- Why is copying a `List` safe when copying a HashList wasn't?
+
+<!-- Slide 61 -->
+
+---
+
+## When the List Says No: Good Practices
+
+- Check before you touch the array.
+- Use a standard exception when one says what you mean; otherwise write your own.
+- In a header, write `std::` instead of `using namespace std`.
+
+<!-- Slide 62 -->
+
+---
+
+## When the List Says No: Common Mistakes
+
+- Returning a made-up "error value" from a template.
+- Letting a check happen after the array has changed.
+- Using exceptions to end an ordinary loop.
+
+<!-- Slide 63 -->
+
+---
+
+## When the List Says No: More Examples
+
+~~~cpp
+List<int> scores;
+try {
+    scores.add(12);
+    cout << scores.get(5) << endl;
+}
+catch (const exception& e) {        // ListFull and out_of_range alike
+    cout << "Refused: " << e.what() << endl;
+}
+~~~
+
+- Output: `Refused: no item 5`. Both of `List`'s exceptions are children of `exception` (14.02).
+
+<!-- Slide 64 -->
+
+---
+
+## When the List Says No: Practice Problems
+
+1. Make `get` throw a custom `ListIndexError` instead of `out_of_range`.
+2. Add a `remove()` that throws when the list is empty.
+3. Use `List<T>` with one exception path in your final project.
+
+<!-- Slide 65 -->
+
+---
+
+## When the List Says No: AI Search Terms
+
+- C++ out_of_range exception
+- C++ bounds checking class
+- C++ undefined behavior array out of bounds
+- C++ using namespace std in header files
+
+<!-- Slide 66 -->
+
+---
+
+## When the List Says No: Questions for Reflection
+
+- Why can't a template return an error value?
+- Why did the 11th `add` print 101 on our machine?
+
+<!-- Slide 67 -->

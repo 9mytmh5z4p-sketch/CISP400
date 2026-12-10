@@ -22,18 +22,18 @@ public:
     List() : count(0) { }
 
     void add(const T& value) {
-        if (count == CAPACITY) {
+        if (count == CAPACITY) {                    // check first: is there room?
             throw ListFull();                       // our own exception
         }
-        items[count] = value;
+        items[count] = value;                       // only then touch the array
         count++;
     }
 
     T get(int i) const {
-        if (i < 0 || i >= count) {
+        if (i < 0 || i >= count) {                  // check first: a real item?
             throw std::out_of_range("no item " + std::to_string(i));
         }
-        return items[i];
+        return items[i];                            // only then touch the array
     }
 
     int size() const { return count; }

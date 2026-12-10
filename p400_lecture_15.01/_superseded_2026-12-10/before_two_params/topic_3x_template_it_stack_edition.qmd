@@ -1,0 +1,231 @@
+<!-- Topic 3x: Template It: Stack Edition -->
+<!-- Slides 33–38 -->
+
+# Template It: Stack Edition
+<!-- Slide 32 -->
+
+## Template It: Stack Edition
+
+- A stack: you only touch the top. `push` puts an item on, `pop` takes the top one off. Last in, first out, like undo.
+- **Part 1:** turn a working `IntStack` into `Stack<T>`, then use it to undo a robot's moves. About 8 minutes.
+- **Part 2:** five lines. Does each one compile? If it does, what happens when it runs? About 7 minutes.
+- Work in pairs. Follow the Class Template Algorithm.
+
+::: notes
+Slides 33–38
+
+Starter file: cpp/stack_activity/stack_starter.cpp. The answer sheet is assets/stack_activity_instructor.md. Every answer was checked with g++ 11.4 and -Wall -Wextra.
+
+A stack is a list where you only touch the top: push puts an item on top, pop takes the top one off. Last in, first out, like a stack of plates. Undo in every program works this way.
+:::
+
+<!-- Slide 33 -->
+
+---
+
+## Part 1: The IntStack
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 50%;"}
+~~~cpp
+class IntStack {
+private:
+    int items[CAPACITY];
+    int count;              // the top is items[count - 1]
+
+public:
+    IntStack() : count(0) { }
+
+    void push(int value) {
+        if (count == CAPACITY) {
+            throw StackFull();
+        }
+        items[count] = value;
+        count++;
+    }
+
+    int pop() {             // remove and return the top item
+        if (count == 0) {
+            throw StackEmpty();
+        }
+        count--;
+        return items[count];
+    }
+
+    int size() const { return count; }
+};
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {style="font-size: 80%;"}
+- Make it `Stack<T>`.
+- Then in `main`: a `Stack<string>` of moves, "North", "East", "East".
+- Pop every move to undo it.
+:::
+:::
+
+::::
+
+::: notes
+StackFull and StackEmpty are already in the starter, both children of runtime_error. No standard exception says "full" or "empty," so they're custom, by Topic 3's rule.
+
+Common slips: changing count to T; forgetting const T& on push; writing Stack moves; with no <string>; looping until StackEmpty is thrown instead of checking size().
+:::
+
+<!-- Slide 34 -->
+
+---
+
+## Part 1: Answer
+
+:::: {.columns}
+
+::: {.column width="58%"}
+::: {style="font-size: 50%;"}
+~~~cpp
+template <typename T>
+class Stack {
+private:
+    T items[CAPACITY];              // was: int
+    int count;                      // stays int
+public:
+    Stack() : count(0) { }
+    void push(const T& value) { ... }   // was: int value
+    T pop() { ... }                     // was: int pop()
+    int size() const { return count; }
+};
+
+int main() {
+    Stack<string> moves;
+    moves.push("North");
+    moves.push("East");
+    moves.push("East");
+    while (moves.size() > 0) {      // check, don't crash
+        string last = moves.pop();
+        cout << "Undo " << last << endl;
+    }
+    return 0;
+}
+~~~
+:::
+:::
+
+::: {.column width="42%"}
+::: {.fragment}
+::: {style="font-size: 60%;"}
+~~~
+Undo East
+Undo East
+Undo North
+~~~
+:::
+
+- The bodies of `push` and `pop` don't change at all.
+- Check `size()` before you pop. `StackEmpty` is for mistakes, not for ending a loop.
+:::
+:::
+
+::::
+
+::: notes
+Some students will write while (true) inside a try and let StackEmpty end the loop. It works, but exceptions shouldn't be normal control flow (11.01's When to Throw). The exception is for the caller who forgot to check, which is Part 2's question 4.
+
+Full program: cpp/stack_activity/stack_solution.cpp
+:::
+
+<!-- Slide 35 -->
+
+---
+
+## Part 2: Will It Compile?
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+// 1
+Stack s;
+s.push(80);
+
+// 2
+Stack<string> moves;
+moves.push(80);
+
+// 3
+Stack<int> today;
+today.push(80);
+Stack<Stack<int>> history;
+history.push(today);
+cout << history.size() << endl;
+~~~
+:::
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 60%;"}
+~~~cpp
+// 4
+Stack<double> energy;
+cout << energy.pop() << endl;
+
+// 5
+Stack<int> a;
+a.push(80);
+Stack<double> b = a;
+~~~
+:::
+:::
+
+::::
+
+::: notes
+For each: compiles or error; if it compiles, what happens when it runs. Each question is its own file in cpp/stack_activity/ (q1 to q5), using stack.h.
+:::
+
+<!-- Slide 36 -->
+
+---
+
+## Part 2: Answers 1–3
+
+| # | Compiles? | What happens |
+|:-:|:-:|---|
+| 1 | **No** | `couldn't deduce template parameter 'T'`: a class template must be named |
+| 2 | **No** | `cannot convert 'int' to 'const std::__cxx11::basic_string<char>&'`: an `int` doesn't become a `string` |
+| 3 | **Yes** | Prints `1`. A `Stack<int>` is a type like any other, so it can be `T` |
+
+::: notes
+Question 2: students coming from Python or JavaScript expect 80 to turn into "80". C++ has no such conversion; to_string(80) does it on purpose.
+
+Question 3: templates compose. Stack<Stack<int>> is a stack whose items are whole stacks, the same idea as vector<vector<int>>, a grid. It works because Stack<int> keeps Stack's contract: it has a default constructor and can be copied (the array is inside it, as in Topic 2).
+
+Files: cpp/stack_activity/q1_no_type.cpp, q2_int_to_string.cpp, q3_stack_of_stacks.cpp. The q3 file also pops the stored stack back off and prints its size (2).
+:::
+
+<!-- Slide 37 -->
+
+---
+
+## Part 2: Answers 4–5
+
+| # | Compiles? | What happens |
+|:-:|:-:|---|
+| 4 | **Yes!** | Then `terminate called after throwing an instance of 'StackEmpty'`. Compiling isn't working |
+| 5 | **No** | `conversion from 'Stack<int>' to non-scalar type 'Stack<double>' requested` |
+
+- `Stack<int>` and `Stack<double>` are two **different** classes. The compiler wrote both.
+
+::: notes
+Question 4 is where StackEmpty belongs: the caller didn't check size(), and nobody caught the throw. Templates check types, not behavior.
+
+Question 5 surprises people because an int converts to a double. But Stack<int> and Stack<double> are two separate classes the compiler wrote from one pattern, with no conversion between them, the way Guitar and Drum had none on Tuesday.
+
+Files: cpp/stack_activity/q4_empty_pop.cpp, q5_different_types.cpp
+:::
+
+<!-- Slide 38 -->

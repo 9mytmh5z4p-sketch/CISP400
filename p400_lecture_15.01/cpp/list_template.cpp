@@ -32,7 +32,7 @@ public:
 };
 
 int main() {
-    List<double> generations;       // average fitness of each generation
+    List<double> generations;       // average fitness, each generation
     generations.add(21.5);
     generations.add(27.3);
     generations.add(34.8);
@@ -43,7 +43,8 @@ int main() {
     moves.add("East");
 
     for (int i = 0; i < generations.size(); i++) {
-        cout << "Generation " << i << ": " << generations.get(i) << endl;
+        cout << "Generation " << i << ": "
+             << generations.get(i) << endl;
     }
     cout << "Overall: " << generations.average() << endl;
 

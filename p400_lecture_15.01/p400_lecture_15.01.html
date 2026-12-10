@@ -254,7 +254,7 @@ Dr.&nbsp;Caleb Fowler
       }</style></aside>
 <!-- Slide 3 -->
 <!-- Topic 1: From Function Templates to Class Templates -->
-<!-- Slides 5–12 -->
+<!-- Slides 5–16 -->
 </section>
 
 <section>
@@ -269,7 +269,7 @@ Dr.&nbsp;Caleb Fowler
 <li>So we <strong>BUILD</strong> our own, once, for every type.</li>
 </ul>
 <aside class="notes">
-<p>Slides 5–12</p>
+<p>Slides 5–16</p>
 <p>The final project (Genetic Algorithm Robots) bans <vector>, stacks, queues, and every library container. Students may build any class they like. Tasks 9.3 and 10.2 ask them to keep the average fitness of every generation, and that is a list. Today they build one that works for any type.</vector></p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -287,58 +287,65 @@ Dr.&nbsp;Caleb Fowler
 <section id="a-working-intlist" class="slide level2">
 <h2>A Working IntList</h2>
 <div class="columns">
-<div class="column" style="width:60%;">
-<div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb1-1"><a href=""></a><span class="at">const</span> <span class="dt">int</span> CAPACITY <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
-<span id="cb1-2"><a href=""></a></span>
-<span id="cb1-3"><a href=""></a><span class="kw">class</span> IntList <span class="op">{</span></span>
-<span id="cb1-4"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb1-5"><a href=""></a>    <span class="dt">int</span> items<span class="op">[</span>CAPACITY<span class="op">];</span>    <span class="co">// the storage</span></span>
-<span id="cb1-6"><a href=""></a>    <span class="dt">int</span> count<span class="op">;</span>              <span class="co">// how many are in use</span></span>
-<span id="cb1-7"><a href=""></a></span>
-<span id="cb1-8"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb1-9"><a href=""></a>    IntList<span class="op">()</span> <span class="op">:</span> count<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
+<div class="column" style="width:55%;">
+<div style="font-size: 45%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb1-1"><a href=""></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb1-2"><a href=""></a><span class="kw">using</span> <span class="kw">namespace</span> std<span class="op">;</span></span>
+<span id="cb1-3"><a href=""></a></span>
+<span id="cb1-4"><a href=""></a><span class="at">const</span> <span class="dt">int</span> CAPACITY <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb1-5"><a href=""></a></span>
+<span id="cb1-6"><a href=""></a><span class="kw">class</span> IntList <span class="op">{</span></span>
+<span id="cb1-7"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb1-8"><a href=""></a>    <span class="dt">int</span> items<span class="op">[</span>CAPACITY<span class="op">];</span>    <span class="co">// the storage</span></span>
+<span id="cb1-9"><a href=""></a>    <span class="dt">int</span> count<span class="op">;</span>              <span class="co">// how many are in use</span></span>
 <span id="cb1-10"><a href=""></a></span>
-<span id="cb1-11"><a href=""></a>    <span class="dt">void</span> add<span class="op">(</span><span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb1-12"><a href=""></a>        items<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
-<span id="cb1-13"><a href=""></a>        count<span class="op">++;</span></span>
-<span id="cb1-14"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb1-15"><a href=""></a></span>
-<span id="cb1-16"><a href=""></a>    <span class="dt">int</span> get<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> items<span class="op">[</span>i<span class="op">];</span> <span class="op">}</span></span>
-<span id="cb1-17"><a href=""></a>    <span class="dt">int</span> size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> count<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb1-11"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb1-12"><a href=""></a>    IntList<span class="op">()</span> <span class="op">:</span> count<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
+<span id="cb1-13"><a href=""></a></span>
+<span id="cb1-14"><a href=""></a>    <span class="dt">void</span> add<span class="op">(</span><span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-15"><a href=""></a>        items<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb1-16"><a href=""></a>        count<span class="op">++;</span></span>
+<span id="cb1-17"><a href=""></a>    <span class="op">}</span></span>
 <span id="cb1-18"><a href=""></a></span>
-<span id="cb1-19"><a href=""></a>    <span class="dt">double</span> average<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
-<span id="cb1-20"><a href=""></a>        <span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb1-21"><a href=""></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb1-22"><a href=""></a>            total <span class="op">+=</span> items<span class="op">[</span>i<span class="op">];</span></span>
-<span id="cb1-23"><a href=""></a>        <span class="op">}</span></span>
-<span id="cb1-24"><a href=""></a>        <span class="cf">return</span> total <span class="op">/</span> count<span class="op">;</span></span>
-<span id="cb1-25"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb1-26"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-19"><a href=""></a>    <span class="dt">int</span> get<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> items<span class="op">[</span>i<span class="op">];</span> <span class="op">}</span></span>
+<span id="cb1-20"><a href=""></a>    <span class="dt">int</span> size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> count<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb1-21"><a href=""></a></span>
+<span id="cb1-22"><a href=""></a>    <span class="dt">double</span> average<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb1-23"><a href=""></a>        <span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-24"><a href=""></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb1-25"><a href=""></a>            total <span class="op">+=</span> items<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb1-26"><a href=""></a>        <span class="op">}</span></span>
+<span id="cb1-27"><a href=""></a>        <span class="cf">return</span> total <span class="op">/</span> count<span class="op">;</span></span>
+<span id="cb1-28"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb1-29"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div><div class="column" style="width:40%;">
+</div><div class="column" style="width:45%;">
+<div style="font-size: 45%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb2-1"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href=""></a>    IntList fitness<span class="op">;</span>        <span class="co">// one score for each robot</span></span>
+<span id="cb2-3"><a href=""></a>    fitness<span class="op">.</span>add<span class="op">(</span><span class="dv">12</span><span class="op">);</span></span>
+<span id="cb2-4"><a href=""></a>    fitness<span class="op">.</span>add<span class="op">(</span><span class="dv">40</span><span class="op">);</span></span>
+<span id="cb2-5"><a href=""></a>    fitness<span class="op">.</span>add<span class="op">(</span><span class="dv">31</span><span class="op">);</span></span>
+<span id="cb2-6"><a href=""></a></span>
+<span id="cb2-7"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> fitness<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb2-8"><a href=""></a>        cout <span class="op">&lt;&lt;</span> <span class="st">"Robot "</span> <span class="op">&lt;&lt;</span> i <span class="op">&lt;&lt;</span> <span class="st">": "</span></span>
+<span id="cb2-9"><a href=""></a>             <span class="op">&lt;&lt;</span> fitness<span class="op">.</span>get<span class="op">(</span>i<span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb2-10"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb2-11"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Average: "</span> <span class="op">&lt;&lt;</span> fitness<span class="op">.</span>average<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb2-12"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-13"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <div class="fragment">
-<div style="font-size: 60%;">
+<div style="font-size: 55%;">
 <pre><code>Robot 0: 12
 Robot 1: 40
 Robot 2: 31
 Average: 27.6667</code></pre>
 </div>
-<ul>
-<li><code>main</code> adds three fitness scores, prints each with <code>get(i)</code>, then the average.</li>
-<li>An array that keeps count. You’ve written this since Week 3.</li>
-</ul>
 </div>
 </div></div>
 <aside class="notes">
-<p>main:</p>
-<pre><code>IntList fitness;
-fitness.add(12);
-fitness.add(40);
-fitness.add(31);
-for (int i = 0; i &lt; fitness.size(); i++)
-    cout &lt;&lt; "Robot " &lt;&lt; i &lt;&lt; ": " &lt;&lt; fitness.get(i) &lt;&lt; endl;
-cout &lt;&lt; "Average: " &lt;&lt; fitness.average() &lt;&lt; endl;</code></pre>
+<p>The whole program, so students see the class in context: the class on the left, main on the right. Ask them to predict the output before revealing it. The next slide zooms in on the class.</p>
 <p>Add an 11th item, or call get(99), and this class misbehaves. That’s Topic 3; leave it for now.</p>
 <p>Full program: cpp/int_list.cpp</p>
 <style type="text/css">
@@ -353,6 +360,61 @@ cout &lt;&lt; "Average: " &lt;&lt; fitness.average() &lt;&lt; endl;</code></pre>
           display:block!important;
       }</style></aside>
 <!-- Slide 6 -->
+</section>
+<section id="zoom-in-the-class" class="slide level2">
+<h2>Zoom In: The Class</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<div style="font-size: 55%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb4-1"><a href=""></a><span class="kw">class</span> IntList <span class="op">{</span></span>
+<span id="cb4-2"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb4-3"><a href=""></a>    <span class="dt">int</span> items<span class="op">[</span>CAPACITY<span class="op">];</span>    <span class="co">// the storage</span></span>
+<span id="cb4-4"><a href=""></a>    <span class="dt">int</span> count<span class="op">;</span>              <span class="co">// how many are in use</span></span>
+<span id="cb4-5"><a href=""></a></span>
+<span id="cb4-6"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb4-7"><a href=""></a>    IntList<span class="op">()</span> <span class="op">:</span> count<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
+<span id="cb4-8"><a href=""></a></span>
+<span id="cb4-9"><a href=""></a>    <span class="dt">void</span> add<span class="op">(</span><span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-10"><a href=""></a>        items<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb4-11"><a href=""></a>        count<span class="op">++;</span></span>
+<span id="cb4-12"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb4-13"><a href=""></a></span>
+<span id="cb4-14"><a href=""></a>    <span class="dt">int</span> get<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> items<span class="op">[</span>i<span class="op">];</span> <span class="op">}</span></span>
+<span id="cb4-15"><a href=""></a>    <span class="dt">int</span> size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> count<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb4-16"><a href=""></a></span>
+<span id="cb4-17"><a href=""></a>    <span class="dt">double</span> average<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb4-18"><a href=""></a>        <span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-19"><a href=""></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb4-20"><a href=""></a>            total <span class="op">+=</span> items<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb4-21"><a href=""></a>        <span class="op">}</span></span>
+<span id="cb4-22"><a href=""></a>        <span class="cf">return</span> total <span class="op">/</span> count<span class="op">;</span></span>
+<span id="cb4-23"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb4-24"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:40%;">
+<div style="font-size: 80%;">
+<ul>
+<li>An array that keeps count. You’ve written this since Week 3.</li>
+<li><code>add</code> puts a value at <code>items[count]</code>, then counts it.</li>
+<li><code>get(i)</code> hands back one item. <code>average()</code> loops over the ones in use.</li>
+<li>Every <code>int</code> here is about to matter.</li>
+</ul>
+</div>
+</div></div>
+<aside class="notes">
+<p>The last bullet sets up the class template on slide 9: some of these ints hold values (they’ll become T), and some count things (they stay int).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 7 -->
 </section>
 <section id="the-robot-needs-more-lists" class="slide level2">
 <h2>The Robot Needs More Lists</h2>
@@ -374,38 +436,38 @@ cout &lt;&lt; "Average: " &lt;&lt; fitness.average() &lt;&lt; endl;</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 7 -->
+<!-- Slide 8 -->
 </section>
-<section id="template-it" class="slide level2">
-<h2>Template It</h2>
+<section id="a-class-template" class="slide level2">
+<h2>A Class Template</h2>
 <div class="columns">
 <div class="column" style="width:60%;">
 <div style="font-size: 52%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb4-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb4-2"><a href=""></a><span class="kw">class</span> List <span class="op">{</span></span>
-<span id="cb4-3"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb4-4"><a href=""></a>    T items<span class="op">[</span>CAPACITY<span class="op">];</span>      <span class="co">// was: int items[CAPACITY]</span></span>
-<span id="cb4-5"><a href=""></a>    <span class="dt">int</span> count<span class="op">;</span>              <span class="co">// stays int: it counts</span></span>
-<span id="cb4-6"><a href=""></a></span>
-<span id="cb4-7"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb4-8"><a href=""></a>    List<span class="op">()</span> <span class="op">:</span> count<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
-<span id="cb4-9"><a href=""></a></span>
-<span id="cb4-10"><a href=""></a>    <span class="dt">void</span> add<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> value<span class="op">)</span> <span class="op">{</span>      <span class="co">// was: int value</span></span>
-<span id="cb4-11"><a href=""></a>        items<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
-<span id="cb4-12"><a href=""></a>        count<span class="op">++;</span></span>
-<span id="cb4-13"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb4-14"><a href=""></a></span>
-<span id="cb4-15"><a href=""></a>    T get<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> items<span class="op">[</span>i<span class="op">];</span> <span class="op">}</span>     <span class="co">// was: int get</span></span>
-<span id="cb4-16"><a href=""></a>    <span class="dt">int</span> size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> count<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb4-17"><a href=""></a></span>
-<span id="cb4-18"><a href=""></a>    <span class="dt">double</span> average<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
-<span id="cb4-19"><a href=""></a>        <span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb4-20"><a href=""></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb4-21"><a href=""></a>            total <span class="op">+=</span> items<span class="op">[</span>i<span class="op">];</span></span>
-<span id="cb4-22"><a href=""></a>        <span class="op">}</span></span>
-<span id="cb4-23"><a href=""></a>        <span class="cf">return</span> total <span class="op">/</span> count<span class="op">;</span></span>
-<span id="cb4-24"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb4-25"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb5-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb5-2"><a href=""></a><span class="kw">class</span> List <span class="op">{</span></span>
+<span id="cb5-3"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb5-4"><a href=""></a>    T items<span class="op">[</span>CAPACITY<span class="op">];</span>      <span class="co">// was: int items[CAPACITY]</span></span>
+<span id="cb5-5"><a href=""></a>    <span class="dt">int</span> count<span class="op">;</span>              <span class="co">// stays int: it counts</span></span>
+<span id="cb5-6"><a href=""></a></span>
+<span id="cb5-7"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb5-8"><a href=""></a>    List<span class="op">()</span> <span class="op">:</span> count<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
+<span id="cb5-9"><a href=""></a></span>
+<span id="cb5-10"><a href=""></a>    <span class="dt">void</span> add<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> value<span class="op">)</span> <span class="op">{</span>      <span class="co">// was: int value</span></span>
+<span id="cb5-11"><a href=""></a>        items<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb5-12"><a href=""></a>        count<span class="op">++;</span></span>
+<span id="cb5-13"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb5-14"><a href=""></a></span>
+<span id="cb5-15"><a href=""></a>    T get<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> items<span class="op">[</span>i<span class="op">];</span> <span class="op">}</span>     <span class="co">// was: int get</span></span>
+<span id="cb5-16"><a href=""></a>    <span class="dt">int</span> size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> count<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb5-17"><a href=""></a></span>
+<span id="cb5-18"><a href=""></a>    <span class="dt">double</span> average<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb5-19"><a href=""></a>        <span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-20"><a href=""></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb5-21"><a href=""></a>            total <span class="op">+=</span> items<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb5-22"><a href=""></a>        <span class="op">}</span></span>
+<span id="cb5-23"><a href=""></a>        <span class="cf">return</span> total <span class="op">/</span> count<span class="op">;</span></span>
+<span id="cb5-24"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb5-25"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:40%;">
 <div style="font-size: 85%;">
@@ -431,36 +493,36 @@ cout &lt;&lt; "Average: " &lt;&lt; fitness.average() &lt;&lt; endl;</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 8 -->
+<!-- Slide 9 -->
 </section>
 <section id="one-list-two-types" class="slide level2">
 <h2>One List, Two Types</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
 <div style="font-size: 50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb5-1"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb5-2"><a href=""></a>    List<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> generations<span class="op">;</span>       <span class="co">// average fitness, each generation</span></span>
-<span id="cb5-3"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">21.5</span><span class="op">);</span></span>
-<span id="cb5-4"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">27.3</span><span class="op">);</span></span>
-<span id="cb5-5"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">34.8</span><span class="op">);</span></span>
-<span id="cb5-6"><a href=""></a></span>
-<span id="cb5-7"><a href=""></a>    List<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span>             <span class="co">// the best robot's moves</span></span>
-<span id="cb5-8"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"North"</span><span class="op">);</span></span>
-<span id="cb5-9"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
-<span id="cb5-10"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
-<span id="cb5-11"><a href=""></a></span>
-<span id="cb5-12"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> generations<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb5-13"><a href=""></a>        cout <span class="op">&lt;&lt;</span> <span class="st">"Generation "</span> <span class="op">&lt;&lt;</span> i <span class="op">&lt;&lt;</span> <span class="st">": "</span></span>
-<span id="cb5-14"><a href=""></a>             <span class="op">&lt;&lt;</span> generations<span class="op">.</span>get<span class="op">(</span>i<span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb5-15"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb5-16"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Overall: "</span> <span class="op">&lt;&lt;</span> generations<span class="op">.</span>average<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb5-17"><a href=""></a></span>
-<span id="cb5-18"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> moves<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb5-19"><a href=""></a>        cout <span class="op">&lt;&lt;</span> moves<span class="op">.</span>get<span class="op">(</span>i<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">" "</span><span class="op">;</span></span>
-<span id="cb5-20"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb5-21"><a href=""></a>    cout <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb5-22"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb5-23"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb6-1"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href=""></a>    List<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> generations<span class="op">;</span>       <span class="co">// average fitness, each generation</span></span>
+<span id="cb6-3"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">21.5</span><span class="op">);</span></span>
+<span id="cb6-4"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">27.3</span><span class="op">);</span></span>
+<span id="cb6-5"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">34.8</span><span class="op">);</span></span>
+<span id="cb6-6"><a href=""></a></span>
+<span id="cb6-7"><a href=""></a>    List<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span>             <span class="co">// the best robot's moves</span></span>
+<span id="cb6-8"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"North"</span><span class="op">);</span></span>
+<span id="cb6-9"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
+<span id="cb6-10"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
+<span id="cb6-11"><a href=""></a></span>
+<span id="cb6-12"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> generations<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb6-13"><a href=""></a>        cout <span class="op">&lt;&lt;</span> <span class="st">"Generation "</span> <span class="op">&lt;&lt;</span> i <span class="op">&lt;&lt;</span> <span class="st">": "</span></span>
+<span id="cb6-14"><a href=""></a>             <span class="op">&lt;&lt;</span> generations<span class="op">.</span>get<span class="op">(</span>i<span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb6-15"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb6-16"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Overall: "</span> <span class="op">&lt;&lt;</span> generations<span class="op">.</span>average<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb6-17"><a href=""></a></span>
+<span id="cb6-18"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> moves<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb6-19"><a href=""></a>        cout <span class="op">&lt;&lt;</span> moves<span class="op">.</span>get<span class="op">(</span>i<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">" "</span><span class="op">;</span></span>
+<span id="cb6-20"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb6-21"><a href=""></a>    cout <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb6-22"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb6-23"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:42%;">
 <div class="fragment">
@@ -491,15 +553,104 @@ North East East</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 9 -->
+<!-- Slide 10 -->
+</section>
+<section id="the-whole-program" class="slide level2">
+<h2>The Whole Program</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div style="font-size: 42%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb8-1"><a href=""></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb8-2"><a href=""></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb8-3"><a href=""></a><span class="kw">using</span> <span class="kw">namespace</span> std<span class="op">;</span></span>
+<span id="cb8-4"><a href=""></a></span>
+<span id="cb8-5"><a href=""></a><span class="at">const</span> <span class="dt">int</span> CAPACITY <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb8-6"><a href=""></a></span>
+<span id="cb8-7"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb8-8"><a href=""></a><span class="kw">class</span> List <span class="op">{</span></span>
+<span id="cb8-9"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb8-10"><a href=""></a>    T items<span class="op">[</span>CAPACITY<span class="op">];</span>      <span class="co">// was: int items[CAPACITY]</span></span>
+<span id="cb8-11"><a href=""></a>    <span class="dt">int</span> count<span class="op">;</span>              <span class="co">// stays int: it counts</span></span>
+<span id="cb8-12"><a href=""></a></span>
+<span id="cb8-13"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb8-14"><a href=""></a>    List<span class="op">()</span> <span class="op">:</span> count<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
+<span id="cb8-15"><a href=""></a></span>
+<span id="cb8-16"><a href=""></a>    <span class="dt">void</span> add<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> value<span class="op">)</span> <span class="op">{</span>      <span class="co">// was: int value</span></span>
+<span id="cb8-17"><a href=""></a>        items<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb8-18"><a href=""></a>        count<span class="op">++;</span></span>
+<span id="cb8-19"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb8-20"><a href=""></a></span>
+<span id="cb8-21"><a href=""></a>    T get<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> items<span class="op">[</span>i<span class="op">];</span> <span class="op">}</span>     <span class="co">// was: int get</span></span>
+<span id="cb8-22"><a href=""></a>    <span class="dt">int</span> size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> count<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb8-23"><a href=""></a></span>
+<span id="cb8-24"><a href=""></a>    <span class="dt">double</span> average<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb8-25"><a href=""></a>        <span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-26"><a href=""></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb8-27"><a href=""></a>            total <span class="op">+=</span> items<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb8-28"><a href=""></a>        <span class="op">}</span></span>
+<span id="cb8-29"><a href=""></a>        <span class="cf">return</span> total <span class="op">/</span> count<span class="op">;</span></span>
+<span id="cb8-30"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb8-31"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:45%;">
+<div style="font-size: 42%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb9-1"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href=""></a>    List<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> generations<span class="op">;</span>       <span class="co">// average fitness, each generation</span></span>
+<span id="cb9-3"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">21.5</span><span class="op">);</span></span>
+<span id="cb9-4"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">27.3</span><span class="op">);</span></span>
+<span id="cb9-5"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">34.8</span><span class="op">);</span></span>
+<span id="cb9-6"><a href=""></a></span>
+<span id="cb9-7"><a href=""></a>    List<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span>             <span class="co">// the best robot's moves</span></span>
+<span id="cb9-8"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"North"</span><span class="op">);</span></span>
+<span id="cb9-9"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
+<span id="cb9-10"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
+<span id="cb9-11"><a href=""></a></span>
+<span id="cb9-12"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> generations<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb9-13"><a href=""></a>        cout <span class="op">&lt;&lt;</span> <span class="st">"Generation "</span> <span class="op">&lt;&lt;</span> i <span class="op">&lt;&lt;</span> <span class="st">": "</span></span>
+<span id="cb9-14"><a href=""></a>             <span class="op">&lt;&lt;</span> generations<span class="op">.</span>get<span class="op">(</span>i<span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb9-15"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb9-16"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Overall: "</span> <span class="op">&lt;&lt;</span> generations<span class="op">.</span>average<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb9-17"><a href=""></a></span>
+<span id="cb9-18"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> moves<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb9-19"><a href=""></a>        cout <span class="op">&lt;&lt;</span> moves<span class="op">.</span>get<span class="op">(</span>i<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">" "</span><span class="op">;</span></span>
+<span id="cb9-20"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb9-21"><a href=""></a>    cout <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb9-22"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-23"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div style="font-size: 50%;">
+<pre><code>Generation 0: 21.5
+Generation 1: 27.3
+Generation 2: 34.8
+Overall: 27.8667
+North East East</code></pre>
+</div>
+</div>
+</div></div>
+<aside class="notes">
+<p>Slides 9 and 10 together, as one file: the class template on the left, main on the right. This is the shape of a program students could start their final project from, with List<t> moved into a header.</t></p>
+<p>Full program: cpp/list_template.cpp</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 11 -->
 </section>
 <section id="you-must-name-t" class="slide level2">
 <h2>You Must Name T</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
 <div style="font-size: 60%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb7-1"><a href=""></a>List fitness<span class="op">;</span>          <span class="co">// which T?</span></span>
-<span id="cb7-2"><a href=""></a>fitness<span class="op">.</span>add<span class="op">(</span><span class="dv">12</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb11-1"><a href=""></a>List fitness<span class="op">;</span>          <span class="co">// which T?</span></span>
+<span id="cb11-2"><a href=""></a>fitness<span class="op">.</span>add<span class="op">(</span><span class="dv">12</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div style="font-size: 50%;">
 <pre><code>error: class template argument
@@ -530,7 +681,7 @@ parameter 'T'</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 10 -->
+<!-- Slide 12 -->
 </section>
 <section id="class-template-algorithm" class="slide level2">
 <h2>Class Template Algorithm</h2>
@@ -554,7 +705,86 @@ parameter 'T'</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 11 -->
+<!-- Slide 13 -->
+</section>
+<section id="more-than-one-type-parameter" class="slide level2">
+<h2>More Than One Type Parameter</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Class template</th>
+<th>Its parameters</th>
+<th>You’d write</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pair</code></td>
+<td>two types</td>
+<td><code>pair&lt;string, int&gt;</code>: a name and a score</td>
+</tr>
+<tr class="even">
+<td><code>map</code></td>
+<td>a key type and a value type</td>
+<td><code>map&lt;string, double&gt;</code>: a robot’s fitness, looked up by name</td>
+</tr>
+<tr class="odd">
+<td><code>array</code></td>
+<td>a type and a <strong>number</strong></td>
+<td><code>array&lt;int, 10&gt;</code>: our <code>List&lt;T&gt;</code> with <code>CAPACITY</code> built in</td>
+</tr>
+<tr class="even">
+<td><code>vector</code></td>
+<td>a type, plus a hidden second one</td>
+<td><code>vector&lt;int&gt;</code> is really <code>vector&lt;int, allocator&lt;int&gt;&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Two or more parameters are <strong>COMMON</strong> in the standard library. You’ll meet <code>map&lt;string, int&gt;</code> the first week you use the STL.</li>
+</ul>
+<aside class="notes">
+<p>All four are real standard library class templates. vector’s second parameter (the allocator, which decides how memory is obtained) has a default, so nobody writes it; the compiler treats vector<int> and vector&lt;int, allocator<int>&gt; as the same type. array’s second parameter is a value, not a type: a non-type template parameter.</int></int></p>
+<p>Checked with g++ 11.4: pair&lt;string, int&gt;, map&lt;string, double&gt;, array&lt;int, 10&gt;, and is_same&lt;vector<int>, vector&lt;int, allocator<int>&gt;&gt; all compile as described.</int></int></p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 14 -->
+</section>
+<section id="why-you-rarely-see-t-and-u" class="slide level2">
+<h2>Why You Rarely See T and U</h2>
+<ul>
+<li><strong>Class templates name parameters by job:</strong> <code>map</code> calls its key type <code>Key</code>, and <code>vector</code> calls its second one <code>Allocator</code>. In a class, you use those names all through the body, so a real name pays off.</li>
+<li><strong><code>T</code> and <code>U</code> show up mostly in function templates</strong>, like Tuesday’s <code>maxOf(T a, U b)</code>, where the two types do the same job.</li>
+<li><strong>For this course:</strong> you’ll write class templates with one <code>T</code>. Reading <code>map&lt;Key, T&gt;</code> or <code>pair&lt;T1, T2&gt;</code> is the skill for what comes next.</li>
+</ul>
+<aside class="notes">
+<p>The standard’s own parameter names: pair uses T1 and T2; map uses Key, T, Compare, and Allocator (the value type really is called T there); vector uses T and Allocator; array uses T and N.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 15 -->
 </section>
 <section id="point" class="slide level2">
 <h2>Point</h2>
@@ -575,23 +805,24 @@ parameter 'T'</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 12 -->
+<!-- Slide 16 -->
 <!-- Topic 2: One List, Every Type -->
-<!-- Slides 14–21 -->
+<!-- Slides 18–27 -->
 </section></section>
 <section>
 <section id="one-list-every-type" class="title-slide slide level1 center">
 <h1>One List, Every Type</h1>
-<!-- Slide 13 -->
+<!-- Slide 17 -->
 </section>
 <section id="big-idea-1" class="slide level2 smaller">
 <h2>Big Idea</h2>
 <ul>
-<li>A class template has a contract too, and the compiler checks it piece by piece.</li>
-<li>The storage: <strong>ALWAYS</strong>. Each member function: only when you <strong>USE</strong> it.</li>
+<li>A class template has a contract too: what <code>T</code> must be able to do.</li>
+<li>The array inside the class, <code>T items[CAPACITY]</code>, is built the moment you make a <code>List&lt;T&gt;</code>. So the compiler checks it <strong>EVERY</strong> time.</li>
+<li>Each member function is checked only when you <strong>CALL</strong> it.</li>
 </ul>
 <aside class="notes">
-<p>Slides 14–21</p>
+<p>Slides 18–27</p>
 <p>From here on, List<t> lives in a header (cpp/list.h), the way it would in the final project. Every program in this topic includes it.</t></p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -604,29 +835,29 @@ parameter 'T'</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 14 -->
+<!-- Slide 18 -->
 </section>
-<section id="why-did-slide-9-compile" class="slide level2">
-<h2>Why Did Slide 9 Compile?</h2>
+<section id="why-did-slide-10-compile" class="slide level2">
+<h2>Why Did Slide 10 Compile?</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
 <div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb9-1"><a href=""></a><span class="co">// inside List&lt;T&gt;</span></span>
-<span id="cb9-2"><a href=""></a><span class="dt">double</span> average<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
-<span id="cb9-3"><a href=""></a>    <span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb9-4"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb9-5"><a href=""></a>        total <span class="op">+=</span> items<span class="op">[</span>i<span class="op">];</span></span>
-<span id="cb9-6"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb9-7"><a href=""></a>    <span class="cf">return</span> total <span class="op">/</span> count<span class="op">;</span></span>
-<span id="cb9-8"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb13-1"><a href=""></a><span class="co">// inside List&lt;T&gt;</span></span>
+<span id="cb13-2"><a href=""></a><span class="dt">double</span> average<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb13-3"><a href=""></a>    <span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-4"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb13-5"><a href=""></a>        total <span class="op">+=</span> items<span class="op">[</span>i<span class="op">];</span></span>
+<span id="cb13-6"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb13-7"><a href=""></a>    <span class="cf">return</span> total <span class="op">/</span> count<span class="op">;</span></span>
+<span id="cb13-8"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb10-1"><a href=""></a><span class="co">// slide 9: compiled and ran</span></span>
-<span id="cb10-2"><a href=""></a>List<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span></span>
-<span id="cb10-3"><a href=""></a>moves<span class="op">.</span>add<span class="op">(</span><span class="st">"North"</span><span class="op">);</span></span>
-<span id="cb10-4"><a href=""></a>moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
-<span id="cb10-5"><a href=""></a>moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb14-1"><a href=""></a><span class="co">// slide 10: compiled and ran</span></span>
+<span id="cb14-2"><a href=""></a>List<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span></span>
+<span id="cb14-3"><a href=""></a>moves<span class="op">.</span>add<span class="op">(</span><span class="st">"North"</span><span class="op">);</span></span>
+<span id="cb14-4"><a href=""></a>moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
+<span id="cb14-5"><a href=""></a>moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div style="font-size: 85%;">
 <ul>
@@ -648,27 +879,59 @@ parameter 'T'</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 15 -->
+<!-- Slide 19 -->
 </section>
 <section id="call-it-and-see" class="slide level2">
 <h2>Call It and See</h2>
-<div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb11-1"><a href=""></a>List<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span></span>
-<span id="cb11-2"><a href=""></a>moves<span class="op">.</span>add<span class="op">(</span><span class="st">"North"</span><span class="op">);</span></span>
-<span id="cb11-3"><a href=""></a>moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
-<span id="cb11-4"><a href=""></a>cout <span class="op">&lt;&lt;</span> moves<span class="op">.</span>average<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>        <span class="co">// line 12</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="columns">
+<div class="column" style="width:52%;">
+<div style="font-size: 42%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb15-1"><a href=""></a><span class="co">// string_average.cpp -- List&lt;string&gt; is fine until average() (does not compile)</span></span>
+<span id="cb15-2"><a href=""></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb15-3"><a href=""></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb15-4"><a href=""></a><span class="pp">#include </span><span class="im">"list.h"</span></span>
+<span id="cb15-5"><a href=""></a><span class="kw">using</span> <span class="kw">namespace</span> std<span class="op">;</span></span>
+<span id="cb15-6"><a href=""></a></span>
+<span id="cb15-7"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-8"><a href=""></a>    List<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span></span>
+<span id="cb15-9"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"North"</span><span class="op">);</span></span>
+<span id="cb15-10"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
+<span id="cb15-11"><a href=""></a>    cout <span class="op">&lt;&lt;</span> moves<span class="op">.</span>get<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>           <span class="co">// fine</span></span>
+<span id="cb15-12"><a href=""></a>    cout <span class="op">&lt;&lt;</span> moves<span class="op">.</span>average<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>        <span class="co">// the average of "North" and "East"?</span></span>
+<span id="cb15-13"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-14"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div style="font-size: 45%;">
-<pre><code>list.h: In instantiation of 'double List&lt;T&gt;::average() const
-    [with T = std::__cxx11::basic_string&lt;char&gt;]':
+<div style="font-size: 42%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb16-1"><a href=""></a><span class="co">// list.h, lines 24-30, inside List&lt;T&gt;</span></span>
+<span id="cb16-2"><a href=""></a><span class="dv">24</span>    <span class="dt">double</span> average<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb16-3"><a href=""></a><span class="dv">25</span>        <span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-4"><a href=""></a><span class="dv">26</span>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-5"><a href=""></a><span class="dv">27</span>            total <span class="op">+=</span> items<span class="op">[</span>i<span class="op">];</span>          <span class="co">// list.h:27</span></span>
+<span id="cb16-6"><a href=""></a><span class="dv">28</span>        <span class="op">}</span></span>
+<span id="cb16-7"><a href=""></a><span class="dv">29</span>        <span class="cf">return</span> total <span class="op">/</span> count<span class="op">;</span></span>
+<span id="cb16-8"><a href=""></a><span class="dv">30</span>    <span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:48%;">
+<div class="fragment">
+<div style="font-size: 40%;">
+<pre><code>list.h: In instantiation of
+  'double List&lt;T&gt;::average() const
+  [with T = std::__cxx11::basic_string&lt;char&gt;]':
 string_average.cpp:12:26:   required from here
-list.h:27:19: error: no match for 'operator+=' (operand types are 'double'
-    and 'const std::__cxx11::basic_string&lt;char&gt;')</code></pre>
+list.h:27:19: error: no match for 'operator+='
+  (operand types are 'double' and
+  'const std::__cxx11::basic_string&lt;char&gt;')</code></pre>
 </div>
+<div style="font-size: 72%;">
 <ul>
-<li>The compiler writes a member function of a class template only when something <strong>CALLS</strong> it. Slide 9 never did.</li>
-<li><code>basic_string&lt;char&gt;</code> is <code>string</code>.</li>
+<li><code>required from here</code> points at line 12: <strong>YOUR</strong> call to <code>average()</code>.</li>
+<li><code>list.h:27</code> is where it broke: <code>total += items[i]</code> can’t add a <code>string</code> to a <code>double</code>.</li>
+<li>The compiler writes a member function of a class template only when something <strong>CALLS</strong> it. Slide 10 never did.</li>
+<li>And what is <code>basic_string&lt;char&gt;</code>? Next slide.</li>
 </ul>
+</div>
+</div>
+</div></div>
 <aside class="notes">
 <p>Real g++ 11 output, wrapped to fit. This is different from an ordinary class, where every member function is compiled whether you call it or not. Each member function of a class template has its own contract, checked only when it is used.</p>
 <p>Full program: cpp/string_average.cpp (it does not compile, on purpose)</p>
@@ -683,37 +946,147 @@ list.h:27:19: error: no match for 'operator+=' (operand types are 'double'
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 16 -->
+<!-- Slide 20 -->
+</section>
+<section id="where-did-basic_string-come-from" class="slide level2">
+<h2>Where Did basic_string Come From?</h2>
+<pre style="font-size: 48%; padding: 0.6em;"><code>list.h: In instantiation of 'double List&lt;T&gt;::average() const
+    [with T = std::__cxx11::<mark style="background: #ffe58a; font-weight: bold;">basic_string&lt;char&gt;</mark>]':</code></pre>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>The class template</th>
+<th>With its type filled in</th>
+<th>Its nickname</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>List&lt;T&gt;</code></td>
+<td><code>List&lt;int&gt;</code></td>
+<td>(none)</td>
+</tr>
+<tr class="even">
+<td><code>basic_string&lt;T&gt;</code></td>
+<td><code>basic_string&lt;char&gt;</code></td>
+<td><strong><code>string</code></strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>string</code> isn’t a class of its own. It’s the library’s class template <code>basic_string</code>, with <code>char</code> filled in.</li>
+<li><code>string</code> is to <code>basic_string&lt;char&gt;</code> what <code>List&lt;int&gt;</code> is to <code>List&lt;T&gt;</code>: one version of a class template.</li>
+<li>Error messages use the real name, not the nickname. You’ve been using a class template since Week 1.</li>
+</ul>
+<aside class="notes">
+<p>The standard library defines string roughly as:</p>
+<pre><code>typedef basic_string&lt;char&gt; string;</code></pre>
+<p>so string is only a nickname (an alias) for basic_string<char>, and the compiler reports the real type when it tells you what T is. The same template makes wstring (basic_string<wchar_t>) and u16string (basic_string<char16_t>). basic_string really has two more parameters, the character traits and the allocator, both with defaults, like vector’s allocator on slide 14.</char16_t></wchar_t></char></p>
+<p>The __cxx11 part is g++ bookkeeping: when C++11 changed the rules for strings, g++ moved its string into an internal namespace named __cxx11 so old and new compiled code wouldn’t mix. Clang and Visual Studio print the name differently. Tell students to read past it.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 21 -->
+</section>
+<section id="make-your-own-nickname" class="slide level2">
+<h2>Make Your Own Nickname</h2>
+<div class="columns">
+<div class="column" style="width:62%;">
+<div style="font-size: 45%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb19-1"><a href=""></a><span class="co">// nickname.cpp -- give a filled-in class template a shorter name</span></span>
+<span id="cb19-2"><a href=""></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb19-3"><a href=""></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb19-4"><a href=""></a><span class="pp">#include </span><span class="im">"list.h"</span></span>
+<span id="cb19-5"><a href=""></a><span class="kw">using</span> <span class="kw">namespace</span> std<span class="op">;</span></span>
+<span id="cb19-6"><a href=""></a></span>
+<span id="cb19-7"><a href=""></a><span class="kw">using</span> FitnessList <span class="op">=</span> List<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;;</span>       <span class="co">// FitnessList means List&lt;double&gt;</span></span>
+<span id="cb19-8"><a href=""></a><span class="kw">using</span> MoveList <span class="op">=</span> List<span class="op">&lt;</span>string<span class="op">&gt;;</span>          <span class="co">// MoveList means List&lt;string&gt;</span></span>
+<span id="cb19-9"><a href=""></a></span>
+<span id="cb19-10"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb19-11"><a href=""></a>    FitnessList generations<span class="op">;</span>            <span class="co">// same as List&lt;double&gt; generations;</span></span>
+<span id="cb19-12"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">21.5</span><span class="op">);</span></span>
+<span id="cb19-13"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">27.3</span><span class="op">);</span></span>
+<span id="cb19-14"><a href=""></a></span>
+<span id="cb19-15"><a href=""></a>    MoveList moves<span class="op">;</span>                     <span class="co">// same as List&lt;string&gt; moves;</span></span>
+<span id="cb19-16"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"North"</span><span class="op">);</span></span>
+<span id="cb19-17"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
+<span id="cb19-18"><a href=""></a></span>
+<span id="cb19-19"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Overall: "</span> <span class="op">&lt;&lt;</span> generations<span class="op">.</span>average<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb19-20"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"First move: "</span> <span class="op">&lt;&lt;</span> moves<span class="op">.</span>get<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb19-21"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-22"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:38%;">
+<div class="fragment">
+<div style="font-size: 55%;">
+<pre><code>Overall: 24.4
+First move: North</code></pre>
+</div>
+<div style="font-size: 75%;">
+<ul>
+<li><code>using Nickname = Template&lt;Type&gt;;</code></li>
+<li><code>FitnessList</code> <strong>IS</strong> <code>List&lt;double&gt;</code>. Nothing new is created; it’s a second name.</li>
+<li>The library did the same thing for <code>string</code>.</li>
+</ul>
+</div>
+</div>
+</div></div>
+<aside class="notes">
+<p>The older spelling is typedef List<double> FitnessList; (the form the library uses for string). Both mean the same thing; using reads left to right like an assignment, so it’s the one to teach.</double></p>
+<p>Students have seen this once before, without the explanation: 05.02’s RAII topic wrote using FileHandle = unique_ptr&lt;FILE, FileCloser&gt;; which is a nickname for a class template with two parameters.</p>
+<p>For the final project: using Population = List<robot>; reads better than repeating List<robot> everywhere.</robot></robot></p>
+<p>Beyond this course: an alias template keeps T open, for example template <typename t=""> using Grid = List&lt;List<t>&gt;;</t></typename></p>
+<p>Full program: cpp/nickname.cpp</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<!-- Slide 22 -->
 </section>
 <section id="should-average-even-be-in-list" class="slide level2">
 <h2>Should average() Even Be in List?</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
 <div style="font-size: 52%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb13-1"><a href=""></a><span class="co">// outside the class: an algorithm, not a member</span></span>
-<span id="cb13-2"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb13-3"><a href=""></a><span class="dt">double</span> average<span class="op">(</span><span class="at">const</span> List<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> list<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb13-4"><a href=""></a>    <span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb13-5"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> list<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb13-6"><a href=""></a>        total <span class="op">+=</span> list<span class="op">.</span>get<span class="op">(</span>i<span class="op">);</span></span>
-<span id="cb13-7"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb13-8"><a href=""></a>    <span class="cf">return</span> total <span class="op">/</span> list<span class="op">.</span>size<span class="op">();</span></span>
-<span id="cb13-9"><a href=""></a><span class="op">}</span></span>
-<span id="cb13-10"><a href=""></a></span>
-<span id="cb13-11"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb13-12"><a href=""></a>    List<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> generations<span class="op">;</span></span>
-<span id="cb13-13"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">21.5</span><span class="op">);</span></span>
-<span id="cb13-14"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">27.3</span><span class="op">);</span></span>
-<span id="cb13-15"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">34.8</span><span class="op">);</span></span>
-<span id="cb13-16"><a href=""></a></span>
-<span id="cb13-17"><a href=""></a>    List<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span>        <span class="co">// nothing inside to trip over</span></span>
-<span id="cb13-18"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"North"</span><span class="op">);</span></span>
-<span id="cb13-19"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
-<span id="cb13-20"><a href=""></a></span>
-<span id="cb13-21"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Overall: "</span> <span class="op">&lt;&lt;</span> average<span class="op">(</span>generations<span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb13-22"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Moves: "</span> <span class="op">&lt;&lt;</span> moves<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb13-23"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb13-24"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb21-1"><a href=""></a><span class="co">// outside the class: an algorithm, not a member</span></span>
+<span id="cb21-2"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb21-3"><a href=""></a><span class="dt">double</span> average<span class="op">(</span><span class="at">const</span> List<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> list<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-4"><a href=""></a>    <span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb21-5"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> list<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb21-6"><a href=""></a>        total <span class="op">+=</span> list<span class="op">.</span>get<span class="op">(</span>i<span class="op">);</span></span>
+<span id="cb21-7"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb21-8"><a href=""></a>    <span class="cf">return</span> total <span class="op">/</span> list<span class="op">.</span>size<span class="op">();</span></span>
+<span id="cb21-9"><a href=""></a><span class="op">}</span></span>
+<span id="cb21-10"><a href=""></a></span>
+<span id="cb21-11"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb21-12"><a href=""></a>    List<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> generations<span class="op">;</span></span>
+<span id="cb21-13"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">21.5</span><span class="op">);</span></span>
+<span id="cb21-14"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">27.3</span><span class="op">);</span></span>
+<span id="cb21-15"><a href=""></a>    generations<span class="op">.</span>add<span class="op">(</span><span class="fl">34.8</span><span class="op">);</span></span>
+<span id="cb21-16"><a href=""></a></span>
+<span id="cb21-17"><a href=""></a>    List<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span>        <span class="co">// nothing inside to trip over</span></span>
+<span id="cb21-18"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"North"</span><span class="op">);</span></span>
+<span id="cb21-19"><a href=""></a>    moves<span class="op">.</span>add<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
+<span id="cb21-20"><a href=""></a></span>
+<span id="cb21-21"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Overall: "</span> <span class="op">&lt;&lt;</span> average<span class="op">(</span>generations<span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb21-22"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Moves: "</span> <span class="op">&lt;&lt;</span> moves<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb21-23"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb21-24"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:42%;">
 <div style="font-size: 60%;">
@@ -742,24 +1115,24 @@ Moves: 2</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 17 -->
+<!-- Slide 23 -->
 </section>
 <section id="a-list-of-toys" class="slide level2">
 <h2>A List of Toys</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
 <div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb15-1"><a href=""></a><span class="kw">class</span> Toy <span class="op">{</span></span>
-<span id="cb15-2"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb15-3"><a href=""></a>    string name<span class="op">;</span></span>
-<span id="cb15-4"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb15-5"><a href=""></a>    Toy<span class="op">(</span><span class="at">const</span> string<span class="op">&amp;</span> n<span class="op">)</span> <span class="op">:</span> name<span class="op">(</span>n<span class="op">)</span> <span class="op">{</span> <span class="op">}</span>  <span class="co">// the only constructor</span></span>
-<span id="cb15-6"><a href=""></a><span class="op">};</span></span>
-<span id="cb15-7"><a href=""></a></span>
-<span id="cb15-8"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb15-9"><a href=""></a>    List<span class="op">&lt;</span>Toy<span class="op">&gt;</span> box<span class="op">;</span>                <span class="co">// nothing else, not even add</span></span>
-<span id="cb15-10"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb15-11"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb23-1"><a href=""></a><span class="kw">class</span> Toy <span class="op">{</span></span>
+<span id="cb23-2"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb23-3"><a href=""></a>    string name<span class="op">;</span></span>
+<span id="cb23-4"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb23-5"><a href=""></a>    Toy<span class="op">(</span><span class="at">const</span> string<span class="op">&amp;</span> n<span class="op">)</span> <span class="op">:</span> name<span class="op">(</span>n<span class="op">)</span> <span class="op">{</span> <span class="op">}</span>  <span class="co">// the only constructor</span></span>
+<span id="cb23-6"><a href=""></a><span class="op">};</span></span>
+<span id="cb23-7"><a href=""></a></span>
+<span id="cb23-8"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb23-9"><a href=""></a>    List<span class="op">&lt;</span>Toy<span class="op">&gt;</span> box<span class="op">;</span>                <span class="co">// nothing else, not even add</span></span>
+<span id="cb23-10"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb23-11"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:45%;">
 <div class="fragment">
@@ -790,7 +1163,7 @@ call to 'Toy::Toy()'</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 18 -->
+<!-- Slide 24 -->
 </section>
 <section id="the-list-contract" class="slide level2">
 <h2>The List Contract</h2>
@@ -846,24 +1219,24 @@ call to 'Toy::Toy()'</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 19 -->
+<!-- Slide 25 -->
 </section>
 <section id="can-we-copy-a-list" class="slide level2">
 <h2>Can We Copy a List?</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
 <div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb17-1"><a href=""></a>List<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> original<span class="op">;</span></span>
-<span id="cb17-2"><a href=""></a>original<span class="op">.</span>add<span class="op">(</span><span class="dv">12</span><span class="op">);</span></span>
-<span id="cb17-3"><a href=""></a>original<span class="op">.</span>add<span class="op">(</span><span class="dv">40</span><span class="op">);</span></span>
-<span id="cb17-4"><a href=""></a></span>
-<span id="cb17-5"><a href=""></a>List<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> backup <span class="op">=</span> original<span class="op">;</span>   <span class="co">// the compiler's copy</span></span>
-<span id="cb17-6"><a href=""></a>backup<span class="op">.</span>add<span class="op">(</span><span class="dv">99</span><span class="op">);</span></span>
-<span id="cb17-7"><a href=""></a></span>
-<span id="cb17-8"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"original: "</span> <span class="op">&lt;&lt;</span> original<span class="op">.</span>size<span class="op">()</span></span>
-<span id="cb17-9"><a href=""></a>     <span class="op">&lt;&lt;</span> <span class="st">" items"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb17-10"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"backup:   "</span> <span class="op">&lt;&lt;</span> backup<span class="op">.</span>size<span class="op">()</span></span>
-<span id="cb17-11"><a href=""></a>     <span class="op">&lt;&lt;</span> <span class="st">" items"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb25-1"><a href=""></a>List<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> original<span class="op">;</span></span>
+<span id="cb25-2"><a href=""></a>original<span class="op">.</span>add<span class="op">(</span><span class="dv">12</span><span class="op">);</span></span>
+<span id="cb25-3"><a href=""></a>original<span class="op">.</span>add<span class="op">(</span><span class="dv">40</span><span class="op">);</span></span>
+<span id="cb25-4"><a href=""></a></span>
+<span id="cb25-5"><a href=""></a>List<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> backup <span class="op">=</span> original<span class="op">;</span>   <span class="co">// the compiler's copy</span></span>
+<span id="cb25-6"><a href=""></a>backup<span class="op">.</span>add<span class="op">(</span><span class="dv">99</span><span class="op">);</span></span>
+<span id="cb25-7"><a href=""></a></span>
+<span id="cb25-8"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"original: "</span> <span class="op">&lt;&lt;</span> original<span class="op">.</span>size<span class="op">()</span></span>
+<span id="cb25-9"><a href=""></a>     <span class="op">&lt;&lt;</span> <span class="st">" items"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb25-10"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"backup:   "</span> <span class="op">&lt;&lt;</span> backup<span class="op">.</span>size<span class="op">()</span></span>
+<span id="cb25-11"><a href=""></a>     <span class="op">&lt;&lt;</span> <span class="st">" items"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:45%;">
 <div class="fragment">
@@ -892,12 +1265,12 @@ backup:   3 items</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 20 -->
+<!-- Slide 26 -->
 </section>
 <section id="point-1" class="slide level2">
 <h2>Point</h2>
 <ul>
-<li>Storage: always checked. Member functions: checked when used.</li>
+<li>Making a <code>List&lt;T&gt;</code> builds its array, so <code>T</code> is checked right then. Each member function is checked only when you call it.</li>
 </ul>
 <p><strong>Bottom Line: Before you write <code>List&lt;YourType&gt;</code>, check what the class asks of <code>YourType</code>.</strong></p>
 <aside class="notes">
@@ -913,14 +1286,14 @@ backup:   3 items</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 21 -->
+<!-- Slide 27 -->
 <!-- Topic 3: When the List Says No -->
-<!-- Slides 23–29 -->
+<!-- Slides 29–35 -->
 </section></section>
 <section>
 <section id="when-the-list-says-no" class="title-slide slide level1 center">
 <h1>When the List Says No</h1>
-<!-- Slide 22 -->
+<!-- Slide 28 -->
 </section>
 <section id="big-idea-2" class="slide level2 smaller">
 <h2>Big Idea</h2>
@@ -929,7 +1302,7 @@ backup:   3 items</code></pre>
 <li>And a template can’t know what “error” looks like for every <code>T</code>. It can always <strong>THROW</strong>.</li>
 </ul>
 <aside class="notes">
-<p>Slides 23–29</p>
+<p>Slides 29–35</p>
 <p>The first line is 14.02’s Big Idea, word for word on purpose. Topic 1 left two holes in List: get with a bad index, and add past CAPACITY. Today we fill them.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -942,23 +1315,23 @@ backup:   3 items</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 23 -->
+<!-- Slide 29 -->
 </section>
 <section id="what-does-get99-return" class="slide level2">
 <h2>What Does get(99) Return?</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
 <div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb19-1"><a href=""></a>List<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> generations<span class="op">;</span></span>
-<span id="cb19-2"><a href=""></a>generations<span class="op">.</span>add<span class="op">(</span><span class="fl">21.5</span><span class="op">);</span></span>
-<span id="cb19-3"><a href=""></a>generations<span class="op">.</span>add<span class="op">(</span><span class="fl">27.3</span><span class="op">);</span></span>
-<span id="cb19-4"><a href=""></a>generations<span class="op">.</span>add<span class="op">(</span><span class="fl">34.8</span><span class="op">);</span></span>
-<span id="cb19-5"><a href=""></a></span>
-<span id="cb19-6"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"Generation 1: "</span></span>
-<span id="cb19-7"><a href=""></a>     <span class="op">&lt;&lt;</span> generations<span class="op">.</span>get<span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb19-8"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"Generation 99: "</span></span>
-<span id="cb19-9"><a href=""></a>     <span class="op">&lt;&lt;</span> generations<span class="op">.</span>get<span class="op">(</span><span class="dv">99</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="co">// no such item</span></span>
-<span id="cb19-10"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"Still running"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb27-1"><a href=""></a>List<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> generations<span class="op">;</span></span>
+<span id="cb27-2"><a href=""></a>generations<span class="op">.</span>add<span class="op">(</span><span class="fl">21.5</span><span class="op">);</span></span>
+<span id="cb27-3"><a href=""></a>generations<span class="op">.</span>add<span class="op">(</span><span class="fl">27.3</span><span class="op">);</span></span>
+<span id="cb27-4"><a href=""></a>generations<span class="op">.</span>add<span class="op">(</span><span class="fl">34.8</span><span class="op">);</span></span>
+<span id="cb27-5"><a href=""></a></span>
+<span id="cb27-6"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"Generation 1: "</span></span>
+<span id="cb27-7"><a href=""></a>     <span class="op">&lt;&lt;</span> generations<span class="op">.</span>get<span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb27-8"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"Generation 99: "</span></span>
+<span id="cb27-9"><a href=""></a>     <span class="op">&lt;&lt;</span> generations<span class="op">.</span>get<span class="op">(</span><span class="dv">99</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span>  <span class="co">// no such item</span></span>
+<span id="cb27-10"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"Still running"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:42%;">
 <div class="fragment">
@@ -987,19 +1360,19 @@ Still running</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 24 -->
+<!-- Slide 30 -->
 </section>
 <section id="one-too-many" class="slide level2">
 <h2>One Too Many</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
 <div style="font-size: 55%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb21-1"><a href=""></a>List<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> fitness<span class="op">;</span></span>
-<span id="cb21-2"><a href=""></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">11</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>      <span class="co">// CAPACITY is 10</span></span>
-<span id="cb21-3"><a href=""></a>    fitness<span class="op">.</span>add<span class="op">(</span>i <span class="op">*</span> <span class="dv">10</span><span class="op">);</span></span>
-<span id="cb21-4"><a href=""></a><span class="op">}</span></span>
-<span id="cb21-5"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"Added "</span> <span class="op">&lt;&lt;</span> fitness<span class="op">.</span>size<span class="op">()</span></span>
-<span id="cb21-6"><a href=""></a>     <span class="op">&lt;&lt;</span> <span class="st">" scores"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb29-1"><a href=""></a>List<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> fitness<span class="op">;</span></span>
+<span id="cb29-2"><a href=""></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">11</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span>      <span class="co">// CAPACITY is 10</span></span>
+<span id="cb29-3"><a href=""></a>    fitness<span class="op">.</span>add<span class="op">(</span>i <span class="op">*</span> <span class="dv">10</span><span class="op">);</span></span>
+<span id="cb29-4"><a href=""></a><span class="op">}</span></span>
+<span id="cb29-5"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"Added "</span> <span class="op">&lt;&lt;</span> fitness<span class="op">.</span>size<span class="op">()</span></span>
+<span id="cb29-6"><a href=""></a>     <span class="op">&lt;&lt;</span> <span class="st">" scores"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:42%;">
 <div class="fragment">
@@ -1026,7 +1399,7 @@ Still running</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 25 -->
+<!-- Slide 31 -->
 </section>
 <section id="return-an-error-value" class="slide level2">
 <h2>Return an Error Value?</h2>
@@ -1050,43 +1423,43 @@ Still running</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 26 -->
+<!-- Slide 32 -->
 </section>
-<section id="throw-it" class="slide level2">
-<h2>Throw It</h2>
+<section id="throw-it-anyway" class="slide level2">
+<h2>Throw It Anyway</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
 <div style="font-size: 45%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb23-1"><a href=""></a><span class="co">// in a header: write std::, not using namespace std</span></span>
-<span id="cb23-2"><a href=""></a><span class="kw">class</span> ListFull <span class="op">:</span> <span class="kw">public</span> <span class="bu">std::</span>runtime_error <span class="op">{</span></span>
-<span id="cb23-3"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb23-4"><a href=""></a>    ListFull<span class="op">()</span> <span class="op">:</span> <span class="bu">std::</span>runtime_error<span class="op">(</span><span class="st">"list is full"</span><span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
-<span id="cb23-5"><a href=""></a><span class="op">};</span></span>
-<span id="cb23-6"><a href=""></a></span>
-<span id="cb23-7"><a href=""></a><span class="co">// inside List&lt;T&gt;</span></span>
-<span id="cb23-8"><a href=""></a><span class="dt">void</span> add<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> value<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb23-9"><a href=""></a>    <span class="cf">if</span> <span class="op">(</span>count <span class="op">==</span> CAPACITY<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb23-10"><a href=""></a>        <span class="cf">throw</span> ListFull<span class="op">();</span>                       <span class="co">// our own</span></span>
-<span id="cb23-11"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb23-12"><a href=""></a>    items<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
-<span id="cb23-13"><a href=""></a>    count<span class="op">++;</span></span>
-<span id="cb23-14"><a href=""></a><span class="op">}</span></span>
-<span id="cb23-15"><a href=""></a></span>
-<span id="cb23-16"><a href=""></a>T get<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
-<span id="cb23-17"><a href=""></a>    <span class="cf">if</span> <span class="op">(</span>i <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> i <span class="op">&gt;=</span> count<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb23-18"><a href=""></a>        <span class="cf">throw</span> <span class="bu">std::</span>out_of_range<span class="op">(</span><span class="st">"no item "</span> <span class="op">+</span> <span class="bu">std::</span>to_string<span class="op">(</span>i<span class="op">));</span></span>
-<span id="cb23-19"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb23-20"><a href=""></a>    <span class="cf">return</span> items<span class="op">[</span>i<span class="op">];</span></span>
-<span id="cb23-21"><a href=""></a><span class="op">}</span></span>
-<span id="cb23-22"><a href=""></a></span>
-<span id="cb23-23"><a href=""></a><span class="co">// outside the class</span></span>
-<span id="cb23-24"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb23-25"><a href=""></a><span class="dt">double</span> average<span class="op">(</span><span class="at">const</span> List<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> list<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb23-26"><a href=""></a>    <span class="cf">if</span> <span class="op">(</span>list<span class="op">.</span>size<span class="op">()</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb23-27"><a href=""></a>        <span class="cf">throw</span> <span class="bu">std::</span>runtime_error<span class="op">(</span><span class="st">"average of an empty list"</span><span class="op">);</span>  <span class="co">// not nan</span></span>
-<span id="cb23-28"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb23-29"><a href=""></a>    <span class="op">...</span></span>
-<span id="cb23-30"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb31-1"><a href=""></a><span class="co">// in a header: write std::, not using namespace std</span></span>
+<span id="cb31-2"><a href=""></a><span class="kw">class</span> ListFull <span class="op">:</span> <span class="kw">public</span> <span class="bu">std::</span>runtime_error <span class="op">{</span></span>
+<span id="cb31-3"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb31-4"><a href=""></a>    ListFull<span class="op">()</span> <span class="op">:</span> <span class="bu">std::</span>runtime_error<span class="op">(</span><span class="st">"list is full"</span><span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
+<span id="cb31-5"><a href=""></a><span class="op">};</span></span>
+<span id="cb31-6"><a href=""></a></span>
+<span id="cb31-7"><a href=""></a><span class="co">// inside List&lt;T&gt;</span></span>
+<span id="cb31-8"><a href=""></a><span class="dt">void</span> add<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb31-9"><a href=""></a>    <span class="cf">if</span> <span class="op">(</span>count <span class="op">==</span> CAPACITY<span class="op">)</span> <span class="op">{</span>                    <span class="co">// CHECK FIRST: is there room?</span></span>
+<span id="cb31-10"><a href=""></a>        <span class="cf">throw</span> ListFull<span class="op">();</span>                       <span class="co">// our own</span></span>
+<span id="cb31-11"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb31-12"><a href=""></a>    items<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span>                       <span class="co">// only then touch the array</span></span>
+<span id="cb31-13"><a href=""></a>    count<span class="op">++;</span></span>
+<span id="cb31-14"><a href=""></a><span class="op">}</span></span>
+<span id="cb31-15"><a href=""></a></span>
+<span id="cb31-16"><a href=""></a>T get<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb31-17"><a href=""></a>    <span class="cf">if</span> <span class="op">(</span>i <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> i <span class="op">&gt;=</span> count<span class="op">)</span> <span class="op">{</span>                  <span class="co">// CHECK FIRST: a real item?</span></span>
+<span id="cb31-18"><a href=""></a>        <span class="cf">throw</span> <span class="bu">std::</span>out_of_range<span class="op">(</span><span class="st">"no item "</span> <span class="op">+</span> <span class="bu">std::</span>to_string<span class="op">(</span>i<span class="op">));</span></span>
+<span id="cb31-19"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb31-20"><a href=""></a>    <span class="cf">return</span> items<span class="op">[</span>i<span class="op">];</span>                            <span class="co">// only then touch the array</span></span>
+<span id="cb31-21"><a href=""></a><span class="op">}</span></span>
+<span id="cb31-22"><a href=""></a></span>
+<span id="cb31-23"><a href=""></a><span class="co">// outside the class</span></span>
+<span id="cb31-24"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb31-25"><a href=""></a><span class="dt">double</span> average<span class="op">(</span><span class="at">const</span> List<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> list<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb31-26"><a href=""></a>    <span class="cf">if</span> <span class="op">(</span>list<span class="op">.</span>size<span class="op">()</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb31-27"><a href=""></a>        <span class="cf">throw</span> <span class="bu">std::</span>runtime_error<span class="op">(</span><span class="st">"average of an empty list"</span><span class="op">);</span>  <span class="co">// not nan</span></span>
+<span id="cb31-28"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb31-29"><a href=""></a>    <span class="op">...</span></span>
+<span id="cb31-30"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:42%;">
 <div style="font-size: 80%;">
@@ -1115,40 +1488,40 @@ Still running</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 27 -->
+<!-- Slide 33 -->
 </section>
 <section id="catch-it" class="slide level2">
 <h2>Catch It</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
 <div style="font-size: 45%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb24-1"><a href=""></a><span class="cf">try</span> <span class="op">{</span></span>
-<span id="cb24-2"><a href=""></a>    <span class="dt">double</span> g <span class="op">=</span> generations<span class="op">.</span>get<span class="op">(</span><span class="dv">99</span><span class="op">);</span>         <span class="co">// throws</span></span>
-<span id="cb24-3"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Generation 99: "</span> <span class="op">&lt;&lt;</span> g <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="co">// skipped</span></span>
-<span id="cb24-4"><a href=""></a><span class="op">}</span></span>
-<span id="cb24-5"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> out_of_range<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb24-6"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Refused: "</span> <span class="op">&lt;&lt;</span> e<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb24-7"><a href=""></a><span class="op">}</span></span>
-<span id="cb24-8"><a href=""></a></span>
-<span id="cb24-9"><a href=""></a>List<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> fitness<span class="op">;</span></span>
-<span id="cb24-10"><a href=""></a><span class="cf">try</span> <span class="op">{</span></span>
-<span id="cb24-11"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">11</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb24-12"><a href=""></a>        fitness<span class="op">.</span>add<span class="op">(</span>i <span class="op">*</span> <span class="dv">10</span><span class="op">);</span></span>
-<span id="cb24-13"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb24-14"><a href=""></a><span class="op">}</span></span>
-<span id="cb24-15"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> ListFull<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb24-16"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Refused: "</span> <span class="op">&lt;&lt;</span> e<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb24-17"><a href=""></a><span class="op">}</span></span>
-<span id="cb24-18"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"Kept "</span> <span class="op">&lt;&lt;</span> fitness<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">" scores"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb24-19"><a href=""></a></span>
-<span id="cb24-20"><a href=""></a>List<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> empty<span class="op">;</span></span>
-<span id="cb24-21"><a href=""></a><span class="cf">try</span> <span class="op">{</span></span>
-<span id="cb24-22"><a href=""></a>    <span class="dt">double</span> avg <span class="op">=</span> average<span class="op">(</span>empty<span class="op">);</span>            <span class="co">// throws</span></span>
-<span id="cb24-23"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Average: "</span> <span class="op">&lt;&lt;</span> avg <span class="op">&lt;&lt;</span> endl<span class="op">;</span>     <span class="co">// skipped</span></span>
-<span id="cb24-24"><a href=""></a><span class="op">}</span></span>
-<span id="cb24-25"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> runtime_error<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb24-26"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Refused: "</span> <span class="op">&lt;&lt;</span> e<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb24-27"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb32-1"><a href=""></a><span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb32-2"><a href=""></a>    <span class="dt">double</span> g <span class="op">=</span> generations<span class="op">.</span>get<span class="op">(</span><span class="dv">99</span><span class="op">);</span>         <span class="co">// throws</span></span>
+<span id="cb32-3"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Generation 99: "</span> <span class="op">&lt;&lt;</span> g <span class="op">&lt;&lt;</span> endl<span class="op">;</span> <span class="co">// skipped</span></span>
+<span id="cb32-4"><a href=""></a><span class="op">}</span></span>
+<span id="cb32-5"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> out_of_range<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb32-6"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Refused: "</span> <span class="op">&lt;&lt;</span> e<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb32-7"><a href=""></a><span class="op">}</span></span>
+<span id="cb32-8"><a href=""></a></span>
+<span id="cb32-9"><a href=""></a>List<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> fitness<span class="op">;</span></span>
+<span id="cb32-10"><a href=""></a><span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb32-11"><a href=""></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">11</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb32-12"><a href=""></a>        fitness<span class="op">.</span>add<span class="op">(</span>i <span class="op">*</span> <span class="dv">10</span><span class="op">);</span></span>
+<span id="cb32-13"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb32-14"><a href=""></a><span class="op">}</span></span>
+<span id="cb32-15"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> ListFull<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb32-16"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Refused: "</span> <span class="op">&lt;&lt;</span> e<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb32-17"><a href=""></a><span class="op">}</span></span>
+<span id="cb32-18"><a href=""></a>cout <span class="op">&lt;&lt;</span> <span class="st">"Kept "</span> <span class="op">&lt;&lt;</span> fitness<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">" scores"</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb32-19"><a href=""></a></span>
+<span id="cb32-20"><a href=""></a>List<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> empty<span class="op">;</span></span>
+<span id="cb32-21"><a href=""></a><span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb32-22"><a href=""></a>    <span class="dt">double</span> avg <span class="op">=</span> average<span class="op">(</span>empty<span class="op">);</span>            <span class="co">// throws</span></span>
+<span id="cb32-23"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Average: "</span> <span class="op">&lt;&lt;</span> avg <span class="op">&lt;&lt;</span> endl<span class="op">;</span>     <span class="co">// skipped</span></span>
+<span id="cb32-24"><a href=""></a><span class="op">}</span></span>
+<span id="cb32-25"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> runtime_error<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb32-26"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Refused: "</span> <span class="op">&lt;&lt;</span> e<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb32-27"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:42%;">
 <div class="fragment">
@@ -1179,7 +1552,7 @@ Refused: average of an empty list</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 28 -->
+<!-- Slide 34 -->
 </section>
 <section id="point-2" class="slide level2">
 <h2>Point</h2>
@@ -1200,14 +1573,14 @@ Refused: average of an empty list</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 29 -->
+<!-- Slide 35 -->
 <!-- Topic 3x: Template It: Stack Edition -->
-<!-- Slides 31–36 -->
+<!-- Slides 37–42 -->
 </section></section>
 <section>
 <section id="template-it-stack-edition" class="title-slide slide level1 center">
 <h1>Template It: Stack Edition</h1>
-<!-- Slide 30 -->
+<!-- Slide 36 -->
 </section>
 <section id="template-it-stack-edition-1" class="slide level2">
 <h2>Template It: Stack Edition</h2>
@@ -1218,7 +1591,7 @@ Refused: average of an empty list</code></pre>
 <li>Work in pairs. Follow the Class Template Algorithm.</li>
 </ul>
 <aside class="notes">
-<p>Slides 31–36</p>
+<p>Slides 37–42</p>
 <p>Starter file: cpp/stack_activity/stack_starter.cpp. The answer sheet is assets/stack_activity_instructor.md. Every answer was checked with g++ 11.4 and -Wall -Wextra.</p>
 <p>A stack is a list where you only touch the top: push puts an item on top, pop takes the top one off. Last in, first out, like a stack of plates. Undo in every program works this way.</p>
 <style type="text/css">
@@ -1232,39 +1605,39 @@ Refused: average of an empty list</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 31 -->
+<!-- Slide 37 -->
 </section>
 <section id="part-1-the-intstack" class="slide level2">
 <h2>Part 1: The IntStack</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
 <div style="font-size: 50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb26-1"><a href=""></a><span class="kw">class</span> IntStack <span class="op">{</span></span>
-<span id="cb26-2"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb26-3"><a href=""></a>    <span class="dt">int</span> items<span class="op">[</span>CAPACITY<span class="op">];</span></span>
-<span id="cb26-4"><a href=""></a>    <span class="dt">int</span> count<span class="op">;</span>              <span class="co">// the top is items[count - 1]</span></span>
-<span id="cb26-5"><a href=""></a></span>
-<span id="cb26-6"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb26-7"><a href=""></a>    IntStack<span class="op">()</span> <span class="op">:</span> count<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
-<span id="cb26-8"><a href=""></a></span>
-<span id="cb26-9"><a href=""></a>    <span class="dt">void</span> push<span class="op">(</span><span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb26-10"><a href=""></a>        <span class="cf">if</span> <span class="op">(</span>count <span class="op">==</span> CAPACITY<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb26-11"><a href=""></a>            <span class="cf">throw</span> StackFull<span class="op">();</span></span>
-<span id="cb26-12"><a href=""></a>        <span class="op">}</span></span>
-<span id="cb26-13"><a href=""></a>        items<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
-<span id="cb26-14"><a href=""></a>        count<span class="op">++;</span></span>
-<span id="cb26-15"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb26-16"><a href=""></a></span>
-<span id="cb26-17"><a href=""></a>    <span class="dt">int</span> pop<span class="op">()</span> <span class="op">{</span>             <span class="co">// remove and return the top item</span></span>
-<span id="cb26-18"><a href=""></a>        <span class="cf">if</span> <span class="op">(</span>count <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb26-19"><a href=""></a>            <span class="cf">throw</span> StackEmpty<span class="op">();</span></span>
-<span id="cb26-20"><a href=""></a>        <span class="op">}</span></span>
-<span id="cb26-21"><a href=""></a>        count<span class="op">--;</span></span>
-<span id="cb26-22"><a href=""></a>        <span class="cf">return</span> items<span class="op">[</span>count<span class="op">];</span></span>
-<span id="cb26-23"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb26-24"><a href=""></a></span>
-<span id="cb26-25"><a href=""></a>    <span class="dt">int</span> size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> count<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb26-26"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb34-1"><a href=""></a><span class="kw">class</span> IntStack <span class="op">{</span></span>
+<span id="cb34-2"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb34-3"><a href=""></a>    <span class="dt">int</span> items<span class="op">[</span>CAPACITY<span class="op">];</span></span>
+<span id="cb34-4"><a href=""></a>    <span class="dt">int</span> count<span class="op">;</span>              <span class="co">// the top is items[count - 1]</span></span>
+<span id="cb34-5"><a href=""></a></span>
+<span id="cb34-6"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb34-7"><a href=""></a>    IntStack<span class="op">()</span> <span class="op">:</span> count<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
+<span id="cb34-8"><a href=""></a></span>
+<span id="cb34-9"><a href=""></a>    <span class="dt">void</span> push<span class="op">(</span><span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb34-10"><a href=""></a>        <span class="cf">if</span> <span class="op">(</span>count <span class="op">==</span> CAPACITY<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb34-11"><a href=""></a>            <span class="cf">throw</span> StackFull<span class="op">();</span></span>
+<span id="cb34-12"><a href=""></a>        <span class="op">}</span></span>
+<span id="cb34-13"><a href=""></a>        items<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb34-14"><a href=""></a>        count<span class="op">++;</span></span>
+<span id="cb34-15"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb34-16"><a href=""></a></span>
+<span id="cb34-17"><a href=""></a>    <span class="dt">int</span> pop<span class="op">()</span> <span class="op">{</span>             <span class="co">// remove and return the top item</span></span>
+<span id="cb34-18"><a href=""></a>        <span class="cf">if</span> <span class="op">(</span>count <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb34-19"><a href=""></a>            <span class="cf">throw</span> StackEmpty<span class="op">();</span></span>
+<span id="cb34-20"><a href=""></a>        <span class="op">}</span></span>
+<span id="cb34-21"><a href=""></a>        count<span class="op">--;</span></span>
+<span id="cb34-22"><a href=""></a>        <span class="cf">return</span> items<span class="op">[</span>count<span class="op">];</span></span>
+<span id="cb34-23"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb34-24"><a href=""></a></span>
+<span id="cb34-25"><a href=""></a>    <span class="dt">int</span> size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> count<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb34-26"><a href=""></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:42%;">
 <div style="font-size: 80%;">
@@ -1289,36 +1662,36 @@ Refused: average of an empty list</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 32 -->
+<!-- Slide 38 -->
 </section>
 <section id="part-1-answer" class="slide level2">
 <h2>Part 1: Answer</h2>
 <div class="columns">
 <div class="column" style="width:58%;">
 <div style="font-size: 50%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb27-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb27-2"><a href=""></a><span class="kw">class</span> Stack <span class="op">{</span></span>
-<span id="cb27-3"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb27-4"><a href=""></a>    T items<span class="op">[</span>CAPACITY<span class="op">];</span>              <span class="co">// was: int</span></span>
-<span id="cb27-5"><a href=""></a>    <span class="dt">int</span> count<span class="op">;</span>                      <span class="co">// stays int</span></span>
-<span id="cb27-6"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb27-7"><a href=""></a>    Stack<span class="op">()</span> <span class="op">:</span> count<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
-<span id="cb27-8"><a href=""></a>    <span class="dt">void</span> push<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> value<span class="op">)</span> <span class="op">{</span> <span class="op">...</span> <span class="op">}</span>   <span class="co">// was: int value</span></span>
-<span id="cb27-9"><a href=""></a>    T pop<span class="op">()</span> <span class="op">{</span> <span class="op">...</span> <span class="op">}</span>                     <span class="co">// was: int pop()</span></span>
-<span id="cb27-10"><a href=""></a>    <span class="dt">int</span> size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> count<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb27-11"><a href=""></a><span class="op">};</span></span>
-<span id="cb27-12"><a href=""></a></span>
-<span id="cb27-13"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb27-14"><a href=""></a>    Stack<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span></span>
-<span id="cb27-15"><a href=""></a>    moves<span class="op">.</span>push<span class="op">(</span><span class="st">"North"</span><span class="op">);</span></span>
-<span id="cb27-16"><a href=""></a>    moves<span class="op">.</span>push<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
-<span id="cb27-17"><a href=""></a>    moves<span class="op">.</span>push<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
-<span id="cb27-18"><a href=""></a>    <span class="cf">while</span> <span class="op">(</span>moves<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span>      <span class="co">// check, don't crash</span></span>
-<span id="cb27-19"><a href=""></a>        string last <span class="op">=</span> moves<span class="op">.</span>pop<span class="op">();</span></span>
-<span id="cb27-20"><a href=""></a>        cout <span class="op">&lt;&lt;</span> <span class="st">"Undo "</span> <span class="op">&lt;&lt;</span> last <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb27-21"><a href=""></a>    <span class="op">}</span></span>
-<span id="cb27-22"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb27-23"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb35-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb35-2"><a href=""></a><span class="kw">class</span> Stack <span class="op">{</span></span>
+<span id="cb35-3"><a href=""></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb35-4"><a href=""></a>    T items<span class="op">[</span>CAPACITY<span class="op">];</span>              <span class="co">// was: int</span></span>
+<span id="cb35-5"><a href=""></a>    <span class="dt">int</span> count<span class="op">;</span>                      <span class="co">// stays int</span></span>
+<span id="cb35-6"><a href=""></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb35-7"><a href=""></a>    Stack<span class="op">()</span> <span class="op">:</span> count<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="op">}</span></span>
+<span id="cb35-8"><a href=""></a>    <span class="dt">void</span> push<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> value<span class="op">)</span> <span class="op">{</span> <span class="op">...</span> <span class="op">}</span>   <span class="co">// was: int value</span></span>
+<span id="cb35-9"><a href=""></a>    T pop<span class="op">()</span> <span class="op">{</span> <span class="op">...</span> <span class="op">}</span>                     <span class="co">// was: int pop()</span></span>
+<span id="cb35-10"><a href=""></a>    <span class="dt">int</span> size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> count<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb35-11"><a href=""></a><span class="op">};</span></span>
+<span id="cb35-12"><a href=""></a></span>
+<span id="cb35-13"><a href=""></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb35-14"><a href=""></a>    Stack<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span></span>
+<span id="cb35-15"><a href=""></a>    moves<span class="op">.</span>push<span class="op">(</span><span class="st">"North"</span><span class="op">);</span></span>
+<span id="cb35-16"><a href=""></a>    moves<span class="op">.</span>push<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
+<span id="cb35-17"><a href=""></a>    moves<span class="op">.</span>push<span class="op">(</span><span class="st">"East"</span><span class="op">);</span></span>
+<span id="cb35-18"><a href=""></a>    <span class="cf">while</span> <span class="op">(</span>moves<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span>      <span class="co">// check, don't crash</span></span>
+<span id="cb35-19"><a href=""></a>        string last <span class="op">=</span> moves<span class="op">.</span>pop<span class="op">();</span></span>
+<span id="cb35-20"><a href=""></a>        cout <span class="op">&lt;&lt;</span> <span class="st">"Undo "</span> <span class="op">&lt;&lt;</span> last <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb35-21"><a href=""></a>    <span class="op">}</span></span>
+<span id="cb35-22"><a href=""></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb35-23"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:42%;">
 <div class="fragment">
@@ -1347,38 +1720,38 @@ Undo North</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 33 -->
+<!-- Slide 39 -->
 </section>
 <section id="part-2-will-it-compile" class="slide level2">
 <h2>Part 2: Will It Compile?</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
 <div style="font-size: 60%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb29-1"><a href=""></a><span class="co">// 1</span></span>
-<span id="cb29-2"><a href=""></a>Stack s<span class="op">;</span></span>
-<span id="cb29-3"><a href=""></a>s<span class="op">.</span>push<span class="op">(</span><span class="dv">80</span><span class="op">);</span></span>
-<span id="cb29-4"><a href=""></a></span>
-<span id="cb29-5"><a href=""></a><span class="co">// 2</span></span>
-<span id="cb29-6"><a href=""></a>Stack<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span></span>
-<span id="cb29-7"><a href=""></a>moves<span class="op">.</span>push<span class="op">(</span><span class="dv">80</span><span class="op">);</span></span>
-<span id="cb29-8"><a href=""></a></span>
-<span id="cb29-9"><a href=""></a><span class="co">// 3</span></span>
-<span id="cb29-10"><a href=""></a>Stack<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> today<span class="op">;</span></span>
-<span id="cb29-11"><a href=""></a>today<span class="op">.</span>push<span class="op">(</span><span class="dv">80</span><span class="op">);</span></span>
-<span id="cb29-12"><a href=""></a>Stack<span class="op">&lt;</span>Stack<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> history<span class="op">;</span></span>
-<span id="cb29-13"><a href=""></a>history<span class="op">.</span>push<span class="op">(</span>today<span class="op">);</span></span>
-<span id="cb29-14"><a href=""></a>cout <span class="op">&lt;&lt;</span> history<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb37-1"><a href=""></a><span class="co">// 1</span></span>
+<span id="cb37-2"><a href=""></a>Stack s<span class="op">;</span></span>
+<span id="cb37-3"><a href=""></a>s<span class="op">.</span>push<span class="op">(</span><span class="dv">80</span><span class="op">);</span></span>
+<span id="cb37-4"><a href=""></a></span>
+<span id="cb37-5"><a href=""></a><span class="co">// 2</span></span>
+<span id="cb37-6"><a href=""></a>Stack<span class="op">&lt;</span>string<span class="op">&gt;</span> moves<span class="op">;</span></span>
+<span id="cb37-7"><a href=""></a>moves<span class="op">.</span>push<span class="op">(</span><span class="dv">80</span><span class="op">);</span></span>
+<span id="cb37-8"><a href=""></a></span>
+<span id="cb37-9"><a href=""></a><span class="co">// 3</span></span>
+<span id="cb37-10"><a href=""></a>Stack<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> today<span class="op">;</span></span>
+<span id="cb37-11"><a href=""></a>today<span class="op">.</span>push<span class="op">(</span><span class="dv">80</span><span class="op">);</span></span>
+<span id="cb37-12"><a href=""></a>Stack<span class="op">&lt;</span>Stack<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;</span> history<span class="op">;</span></span>
+<span id="cb37-13"><a href=""></a>history<span class="op">.</span>push<span class="op">(</span>today<span class="op">);</span></span>
+<span id="cb37-14"><a href=""></a>cout <span class="op">&lt;&lt;</span> history<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:50%;">
 <div style="font-size: 60%;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb30-1"><a href=""></a><span class="co">// 4</span></span>
-<span id="cb30-2"><a href=""></a>Stack<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> energy<span class="op">;</span></span>
-<span id="cb30-3"><a href=""></a>cout <span class="op">&lt;&lt;</span> energy<span class="op">.</span>pop<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb30-4"><a href=""></a></span>
-<span id="cb30-5"><a href=""></a><span class="co">// 5</span></span>
-<span id="cb30-6"><a href=""></a>Stack<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> a<span class="op">;</span></span>
-<span id="cb30-7"><a href=""></a>a<span class="op">.</span>push<span class="op">(</span><span class="dv">80</span><span class="op">);</span></span>
-<span id="cb30-8"><a href=""></a>Stack<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> b <span class="op">=</span> a<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb38-1"><a href=""></a><span class="co">// 4</span></span>
+<span id="cb38-2"><a href=""></a>Stack<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> energy<span class="op">;</span></span>
+<span id="cb38-3"><a href=""></a>cout <span class="op">&lt;&lt;</span> energy<span class="op">.</span>pop<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb38-4"><a href=""></a></span>
+<span id="cb38-5"><a href=""></a><span class="co">// 5</span></span>
+<span id="cb38-6"><a href=""></a>Stack<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> a<span class="op">;</span></span>
+<span id="cb38-7"><a href=""></a>a<span class="op">.</span>push<span class="op">(</span><span class="dv">80</span><span class="op">);</span></span>
+<span id="cb38-8"><a href=""></a>Stack<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> b <span class="op">=</span> a<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div></div>
 <aside class="notes">
@@ -1394,7 +1767,7 @@ Undo North</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 34 -->
+<!-- Slide 40 -->
 </section>
 <section id="part-2-answers-13" class="slide level2">
 <h2>Part 2: Answers 1–3</h2>
@@ -1444,7 +1817,7 @@ Undo North</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 35 -->
+<!-- Slide 41 -->
 </section>
 <section id="part-2-answers-45" class="slide level2">
 <h2>Part 2: Answers 4–5</h2>
@@ -1492,14 +1865,14 @@ Undo North</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 36 -->
+<!-- Slide 42 -->
 <!-- Topic 4: The Semester and What's Next -->
-<!-- Slides 38–43 -->
+<!-- Slides 44–49 -->
 </section></section>
 <section>
 <section id="the-semester-and-whats-next" class="title-slide slide level1 center">
 <h1>The Semester and What’s Next</h1>
-<!-- Slide 37 -->
+<!-- Slide 43 -->
 </section>
 <section id="big-idea-3" class="slide level2 smaller">
 <h2>Big Idea</h2>
@@ -1508,7 +1881,7 @@ Undo North</code></pre>
 <li>Today you built a container for <strong>EVERY</strong> type.</li>
 </ul>
 <aside class="notes">
-<p>Slides 38–43</p>
+<p>Slides 44–49</p>
 <p>The last topic of the last class meeting. Keep it short: one picture of the semester, where the STL fits, and the final project.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -1521,7 +1894,7 @@ Undo North</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 38 -->
+<!-- Slide 44 -->
 </section>
 <section id="the-semester-in-one-picture" class="slide level2">
 <h2>The Semester in One Picture</h2>
@@ -1578,7 +1951,7 @@ Undo North</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 39 -->
+<!-- Slide 45 -->
 </section>
 <section id="whats-next-the-stl" class="slide level2">
 <h2>What’s Next: The STL</h2>
@@ -1635,7 +2008,7 @@ Undo North</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 40 -->
+<!-- Slide 46 -->
 </section>
 <section id="the-final-project" class="slide level2">
 <h2>The Final Project</h2>
@@ -1660,7 +2033,7 @@ Undo North</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 41 -->
+<!-- Slide 47 -->
 </section>
 <section id="point-3" class="slide level2">
 <h2>Point</h2>
@@ -1681,7 +2054,7 @@ Undo North</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 42 -->
+<!-- Slide 48 -->
 </section>
 <section id="questions" class="slide level2">
 <h2>Questions?</h2>
@@ -1701,7 +2074,7 @@ Undo North</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-<!-- Slide 43 -->
+<!-- Slide 49 -->
 </section>
 <section class="slide level2">
 
@@ -1711,12 +2084,12 @@ Undo North</code></pre>
 <h1>Key Takeaways</h1>
 <ul>
 <li>A class template is a whole class written once; you name the type when you use it: <code>List&lt;int&gt;</code>.</li>
-<li>The storage is checked for every <code>T</code>; each member function only when it’s called.</li>
+<li>Making a <code>List&lt;T&gt;</code> checks that <code>T</code> works in its array; each member function is checked only when it’s called.</li>
 <li>Keep algorithms like <code>average</code> outside the container, as function templates.</li>
 <li>A template can’t pick an error value for every <code>T</code>, so check first and throw.</li>
 <li>For the final project, build your own. After December 17, reach for the STL.</li>
 </ul>
-<!-- Slide 44 -->
+<!-- Slide 50 -->
 </section>
 <section class="slide level2">
 
@@ -1724,7 +2097,7 @@ Undo North</code></pre>
 <section>
 <section id="appendix" class="title-slide slide level1 center">
 <h1>Appendix</h1>
-<!-- Slide 45 -->
+<!-- Slide 51 -->
 </section>
 <section id="from-function-templates-to-class-templates-good-practices" class="slide level2">
 <h2>From Function Templates to Class Templates: Good Practices</h2>
@@ -1733,7 +2106,7 @@ Undo North</code></pre>
 <li>Change a type to <code>T</code> only where a value is stored, passed in, or returned.</li>
 <li>Pass <code>T</code> by <code>const T&amp;</code>; a <code>T</code> might be big.</li>
 </ul>
-<!-- Slide 46 -->
+<!-- Slide 52 -->
 </section>
 <section id="from-function-templates-to-class-templates-common-mistakes" class="slide level2">
 <h2>From Function Templates to Class Templates: Common Mistakes</h2>
@@ -1742,25 +2115,25 @@ Undo North</code></pre>
 <li>Declaring <code>List fitness;</code> without <code>&lt;int&gt;</code>.</li>
 <li>Splitting a class template into a <code>.h</code> and a <code>.cpp</code> like an ordinary class.</li>
 </ul>
-<!-- Slide 47 -->
+<!-- Slide 53 -->
 </section>
 <section id="from-function-templates-to-class-templates-more-examples" class="slide level2">
 <h2>From Function Templates to Class Templates: More Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb31-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb31-2"><a href=""></a><span class="kw">class</span> List <span class="op">{</span></span>
-<span id="cb31-3"><a href=""></a>    <span class="op">...</span></span>
-<span id="cb31-4"><a href=""></a>    <span class="dt">void</span> add<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> value<span class="op">);</span>           <span class="co">// declared inside</span></span>
-<span id="cb31-5"><a href=""></a><span class="op">};</span></span>
-<span id="cb31-6"><a href=""></a></span>
-<span id="cb31-7"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span>                   <span class="co">// defined outside: say it again</span></span>
-<span id="cb31-8"><a href=""></a><span class="dt">void</span> List<span class="op">&lt;</span>T<span class="op">&gt;::</span>add<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> value<span class="op">)</span> <span class="op">{</span>     <span class="co">// and name the class as List&lt;T&gt;</span></span>
-<span id="cb31-9"><a href=""></a>    items<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
-<span id="cb31-10"><a href=""></a>    count<span class="op">++;</span></span>
-<span id="cb31-11"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb39-1"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb39-2"><a href=""></a><span class="kw">class</span> List <span class="op">{</span></span>
+<span id="cb39-3"><a href=""></a>    <span class="op">...</span></span>
+<span id="cb39-4"><a href=""></a>    <span class="dt">void</span> add<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> value<span class="op">);</span>           <span class="co">// declared inside</span></span>
+<span id="cb39-5"><a href=""></a><span class="op">};</span></span>
+<span id="cb39-6"><a href=""></a></span>
+<span id="cb39-7"><a href=""></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span>                   <span class="co">// defined outside: say it again</span></span>
+<span id="cb39-8"><a href=""></a><span class="dt">void</span> List<span class="op">&lt;</span>T<span class="op">&gt;::</span>add<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> value<span class="op">)</span> <span class="op">{</span>     <span class="co">// and name the class as List&lt;T&gt;</span></span>
+<span id="cb39-9"><a href=""></a>    items<span class="op">[</span>count<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb39-10"><a href=""></a>    count<span class="op">++;</span></span>
+<span id="cb39-11"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Member functions can be defined outside the class, but each needs its own <code>template &lt;typename T&gt;</code> and <code>List&lt;T&gt;::</code>. Keep it in the header.</li>
 </ul>
-<!-- Slide 48 -->
+<!-- Slide 54 -->
 </section>
 <section id="from-function-templates-to-class-templates-practice-problems" class="slide level2">
 <h2>From Function Templates to Class Templates: Practice Problems</h2>
@@ -1769,7 +2142,7 @@ Undo North</code></pre>
 <li>Make a <code>List&lt;char&gt;</code> of a robot’s last five moves, as <code>'N'</code>, <code>'E'</code>, <code>'S'</code>, <code>'W'</code>.</li>
 <li>Rewrite <code>size()</code> and <code>get()</code> outside the class.</li>
 </ol>
-<!-- Slide 49 -->
+<!-- Slide 55 -->
 </section>
 <section id="from-function-templates-to-class-templates-ai-search-terms" class="slide level2">
 <h2>From Function Templates to Class Templates: AI Search Terms</h2>
@@ -1779,7 +2152,7 @@ Undo North</code></pre>
 <li>C++ class template argument deduction</li>
 <li>C++ templates in header files</li>
 </ul>
-<!-- Slide 50 -->
+<!-- Slide 56 -->
 </section>
 <section id="from-function-templates-to-class-templates-questions-for-reflection" class="slide level2">
 <h2>From Function Templates to Class Templates: Questions for Reflection</h2>
@@ -1787,7 +2160,7 @@ Undo North</code></pre>
 <li>Why must <code>List</code> be told its type when <code>maxOf</code> didn’t have to be?</li>
 <li>Why do class templates live entirely in header files?</li>
 </ul>
-<!-- Slide 51 -->
+<!-- Slide 57 -->
 </section>
 <section id="one-list-every-type-good-practices" class="slide level2">
 <h2>One List, Every Type: Good Practices</h2>
@@ -1796,7 +2169,7 @@ Undo North</code></pre>
 <li>Give classes you’ll store a default constructor, or store pointers.</li>
 <li>Keep algorithms that only some types support outside the class.</li>
 </ul>
-<!-- Slide 52 -->
+<!-- Slide 58 -->
 </section>
 <section id="one-list-every-type-common-mistakes" class="slide level2">
 <h2>One List, Every Type: Common Mistakes</h2>
@@ -1805,23 +2178,23 @@ Undo North</code></pre>
 <li>Storing a type with no default constructor in an array-based list.</li>
 <li>Switching to <code>new T[capacity]</code> and forgetting the copy problem.</li>
 </ul>
-<!-- Slide 53 -->
+<!-- Slide 59 -->
 </section>
 <section id="one-list-every-type-more-examples" class="slide level2">
 <h2>One List, Every Type: More Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb32-1"><a href=""></a>List<span class="op">&lt;</span>Toy<span class="op">*&gt;</span> box<span class="op">;</span>                     <span class="co">// a pointer has a default: fine</span></span>
-<span id="cb32-2"><a href=""></a>box<span class="op">.</span>add<span class="op">(</span><span class="kw">new</span> Toy<span class="op">(</span><span class="st">"Slinky"</span><span class="op">));</span></span>
-<span id="cb32-3"><a href=""></a>box<span class="op">.</span>add<span class="op">(</span><span class="kw">new</span> Toy<span class="op">(</span><span class="st">"Yo-yo"</span><span class="op">));</span></span>
-<span id="cb32-4"><a href=""></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> box<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb32-5"><a href=""></a>    cout <span class="op">&lt;&lt;</span> box<span class="op">.</span>get<span class="op">(</span>i<span class="op">)-&gt;</span>getName<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb32-6"><a href=""></a><span class="op">}</span></span>
-<span id="cb32-7"><a href=""></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> box<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb32-8"><a href=""></a>    <span class="kw">delete</span> box<span class="op">.</span>get<span class="op">(</span>i<span class="op">);</span>              <span class="co">// the List doesn't own them; we do</span></span>
-<span id="cb32-9"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb40-1"><a href=""></a>List<span class="op">&lt;</span>Toy<span class="op">*&gt;</span> box<span class="op">;</span>                     <span class="co">// a pointer has a default: fine</span></span>
+<span id="cb40-2"><a href=""></a>box<span class="op">.</span>add<span class="op">(</span><span class="kw">new</span> Toy<span class="op">(</span><span class="st">"Slinky"</span><span class="op">));</span></span>
+<span id="cb40-3"><a href=""></a>box<span class="op">.</span>add<span class="op">(</span><span class="kw">new</span> Toy<span class="op">(</span><span class="st">"Yo-yo"</span><span class="op">));</span></span>
+<span id="cb40-4"><a href=""></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> box<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb40-5"><a href=""></a>    cout <span class="op">&lt;&lt;</span> box<span class="op">.</span>get<span class="op">(</span>i<span class="op">)-&gt;</span>getName<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb40-6"><a href=""></a><span class="op">}</span></span>
+<span id="cb40-7"><a href=""></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> box<span class="op">.</span>size<span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb40-8"><a href=""></a>    <span class="kw">delete</span> box<span class="op">.</span>get<span class="op">(</span>i<span class="op">);</span>              <span class="co">// the List doesn't own them; we do</span></span>
+<span id="cb40-9"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Toy has no default constructor, but <code>Toy*</code> does. The cost: deleting them is your job, as in 14.01.</li>
 </ul>
-<!-- Slide 54 -->
+<!-- Slide 60 -->
 </section>
 <section id="one-list-every-type-practice-problems" class="slide level2">
 <h2>One List, Every Type: Practice Problems</h2>
@@ -1830,7 +2203,7 @@ Undo North</code></pre>
 <li>Write <code>template &lt;typename T&gt; T largest(const List&lt;T&gt;&amp; list)</code>.</li>
 <li>Which types can use <code>largest</code>? Write the contract.</li>
 </ol>
-<!-- Slide 55 -->
+<!-- Slide 61 -->
 </section>
 <section id="one-list-every-type-ai-search-terms" class="slide level2">
 <h2>One List, Every Type: AI Search Terms</h2>
@@ -1840,7 +2213,7 @@ Undo North</code></pre>
 <li>C++ default constructible</li>
 <li>C++ separate algorithms from containers</li>
 </ul>
-<!-- Slide 56 -->
+<!-- Slide 62 -->
 </section>
 <section id="one-list-every-type-questions-for-reflection" class="slide level2">
 <h2>One List, Every Type: Questions for Reflection</h2>
@@ -1848,7 +2221,7 @@ Undo North</code></pre>
 <li>Why did <code>List&lt;string&gt;</code> compile until <code>average()</code> was called?</li>
 <li>Why is copying a <code>List</code> safe when copying a HashList wasn’t?</li>
 </ul>
-<!-- Slide 57 -->
+<!-- Slide 63 -->
 </section>
 <section id="when-the-list-says-no-good-practices" class="slide level2">
 <h2>When the List Says No: Good Practices</h2>
@@ -1857,7 +2230,7 @@ Undo North</code></pre>
 <li>Use a standard exception when one says what you mean; otherwise write your own.</li>
 <li>In a header, write <code>std::</code> instead of <code>using namespace std</code>.</li>
 </ul>
-<!-- Slide 58 -->
+<!-- Slide 64 -->
 </section>
 <section id="when-the-list-says-no-common-mistakes" class="slide level2">
 <h2>When the List Says No: Common Mistakes</h2>
@@ -1866,22 +2239,22 @@ Undo North</code></pre>
 <li>Letting a check happen after the array has changed.</li>
 <li>Using exceptions to end an ordinary loop.</li>
 </ul>
-<!-- Slide 59 -->
+<!-- Slide 65 -->
 </section>
 <section id="when-the-list-says-no-more-examples" class="slide level2">
 <h2>When the List Says No: More Examples</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb33-1"><a href=""></a>List<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> scores<span class="op">;</span></span>
-<span id="cb33-2"><a href=""></a><span class="cf">try</span> <span class="op">{</span></span>
-<span id="cb33-3"><a href=""></a>    scores<span class="op">.</span>add<span class="op">(</span><span class="dv">12</span><span class="op">);</span></span>
-<span id="cb33-4"><a href=""></a>    cout <span class="op">&lt;&lt;</span> scores<span class="op">.</span>get<span class="op">(</span><span class="dv">5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb33-5"><a href=""></a><span class="op">}</span></span>
-<span id="cb33-6"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> exception<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span>        <span class="co">// ListFull and out_of_range alike</span></span>
-<span id="cb33-7"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Refused: "</span> <span class="op">&lt;&lt;</span> e<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
-<span id="cb33-8"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode numberSource cpp number-lines code-with-copy"><code class="sourceCode cpp"><span id="cb41-1"><a href=""></a>List<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> scores<span class="op">;</span></span>
+<span id="cb41-2"><a href=""></a><span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb41-3"><a href=""></a>    scores<span class="op">.</span>add<span class="op">(</span><span class="dv">12</span><span class="op">);</span></span>
+<span id="cb41-4"><a href=""></a>    cout <span class="op">&lt;&lt;</span> scores<span class="op">.</span>get<span class="op">(</span><span class="dv">5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb41-5"><a href=""></a><span class="op">}</span></span>
+<span id="cb41-6"><a href=""></a><span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> exception<span class="op">&amp;</span> e<span class="op">)</span> <span class="op">{</span>        <span class="co">// ListFull and out_of_range alike</span></span>
+<span id="cb41-7"><a href=""></a>    cout <span class="op">&lt;&lt;</span> <span class="st">"Refused: "</span> <span class="op">&lt;&lt;</span> e<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> endl<span class="op">;</span></span>
+<span id="cb41-8"><a href=""></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>Output: <code>Refused: no item 5</code>. Both of <code>List</code>’s exceptions are children of <code>exception</code> (14.02).</li>
 </ul>
-<!-- Slide 60 -->
+<!-- Slide 66 -->
 </section>
 <section id="when-the-list-says-no-practice-problems" class="slide level2">
 <h2>When the List Says No: Practice Problems</h2>
@@ -1890,7 +2263,7 @@ Undo North</code></pre>
 <li>Add a <code>remove()</code> that throws when the list is empty.</li>
 <li>Use <code>List&lt;T&gt;</code> with one exception path in your final project.</li>
 </ol>
-<!-- Slide 61 -->
+<!-- Slide 67 -->
 </section>
 <section id="when-the-list-says-no-ai-search-terms" class="slide level2">
 <h2>When the List Says No: AI Search Terms</h2>
@@ -1900,7 +2273,7 @@ Undo North</code></pre>
 <li>C++ undefined behavior array out of bounds</li>
 <li>C++ using namespace std in header files</li>
 </ul>
-<!-- Slide 62 -->
+<!-- Slide 68 -->
 </section>
 <section id="when-the-list-says-no-questions-for-reflection" class="slide level2">
 <h2>When the List Says No: Questions for Reflection</h2>
@@ -1908,7 +2281,7 @@ Undo North</code></pre>
 <li>Why can’t a template return an error value?</li>
 <li>Why did the 11th <code>add</code> print 101 on our machine?</li>
 </ul>
-<!-- Slide 63 -->
+<!-- Slide 69 -->
 
 </section></section>
     </div>
@@ -1946,7 +2319,7 @@ Undo North</code></pre>
 'autoAnimateDuration': 1,
 'autoAnimateUnmatched': true,
 'jumpToSlide': true,
-'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true,"numbers":true},
 'smaller': false,
  
         // Display controls in the bottom right corner

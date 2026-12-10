@@ -43,18 +43,18 @@ The final project is due Thursday, December 17, the last day of the semester.
 # Key Takeaways
 
 - A class template is a whole class written once; you name the type when you use it: `List<int>`.
-- The storage is checked for every `T`; each member function only when it's called.
+- Making a `List<T>` checks that `T` works in its array; each member function is checked only when it's called.
 - Keep algorithms like `average` outside the container, as function templates.
 - A template can't pick an error value for every `T`, so check first and throw.
 - For the final project, build your own. After December 17, reach for the STL.
 
-<!-- Slide 44 -->
+<!-- Slide 50 -->
 
 ---
 
 # Appendix
 
-<!-- Slide 45 -->
+<!-- Slide 51 -->
 
 ## From Function Templates to Class Templates: Good Practices
 
@@ -62,7 +62,7 @@ The final project is due Thursday, December 17, the last day of the semester.
 - Change a type to `T` only where a value is stored, passed in, or returned.
 - Pass `T` by `const T&`; a `T` might be big.
 
-<!-- Slide 46 -->
+<!-- Slide 52 -->
 
 ---
 
@@ -72,7 +72,7 @@ The final project is due Thursday, December 17, the last day of the semester.
 - Declaring `List fitness;` without `<int>`.
 - Splitting a class template into a `.h` and a `.cpp` like an ordinary class.
 
-<!-- Slide 47 -->
+<!-- Slide 53 -->
 
 ---
 
@@ -94,7 +94,7 @@ void List<T>::add(const T& value) {     // and name the class as List<T>
 
 - Member functions can be defined outside the class, but each needs its own `template <typename T>` and `List<T>::`. Keep it in the header.
 
-<!-- Slide 48 -->
+<!-- Slide 54 -->
 
 ---
 
@@ -104,7 +104,7 @@ void List<T>::add(const T& value) {     // and name the class as List<T>
 2. Make a `List<char>` of a robot's last five moves, as `'N'`, `'E'`, `'S'`, `'W'`.
 3. Rewrite `size()` and `get()` outside the class.
 
-<!-- Slide 49 -->
+<!-- Slide 55 -->
 
 ---
 
@@ -115,7 +115,7 @@ void List<T>::add(const T& value) {     // and name the class as List<T>
 - C++ class template argument deduction
 - C++ templates in header files
 
-<!-- Slide 50 -->
+<!-- Slide 56 -->
 
 ---
 
@@ -124,7 +124,7 @@ void List<T>::add(const T& value) {     // and name the class as List<T>
 - Why must `List` be told its type when `maxOf` didn't have to be?
 - Why do class templates live entirely in header files?
 
-<!-- Slide 51 -->
+<!-- Slide 57 -->
 
 ---
 
@@ -134,7 +134,7 @@ void List<T>::add(const T& value) {     // and name the class as List<T>
 - Give classes you'll store a default constructor, or store pointers.
 - Keep algorithms that only some types support outside the class.
 
-<!-- Slide 52 -->
+<!-- Slide 58 -->
 
 ---
 
@@ -144,7 +144,7 @@ void List<T>::add(const T& value) {     // and name the class as List<T>
 - Storing a type with no default constructor in an array-based list.
 - Switching to `new T[capacity]` and forgetting the copy problem.
 
-<!-- Slide 53 -->
+<!-- Slide 59 -->
 
 ---
 
@@ -164,7 +164,7 @@ for (int i = 0; i < box.size(); i++) {
 
 - Toy has no default constructor, but `Toy*` does. The cost: deleting them is your job, as in 14.01.
 
-<!-- Slide 54 -->
+<!-- Slide 60 -->
 
 ---
 
@@ -174,7 +174,7 @@ for (int i = 0; i < box.size(); i++) {
 2. Write `template <typename T> T largest(const List<T>& list)`.
 3. Which types can use `largest`? Write the contract.
 
-<!-- Slide 55 -->
+<!-- Slide 61 -->
 
 ---
 
@@ -185,7 +185,7 @@ for (int i = 0; i < box.size(); i++) {
 - C++ default constructible
 - C++ separate algorithms from containers
 
-<!-- Slide 56 -->
+<!-- Slide 62 -->
 
 ---
 
@@ -194,7 +194,7 @@ for (int i = 0; i < box.size(); i++) {
 - Why did `List<string>` compile until `average()` was called?
 - Why is copying a `List` safe when copying a HashList wasn't?
 
-<!-- Slide 57 -->
+<!-- Slide 63 -->
 
 ---
 
@@ -204,7 +204,7 @@ for (int i = 0; i < box.size(); i++) {
 - Use a standard exception when one says what you mean; otherwise write your own.
 - In a header, write `std::` instead of `using namespace std`.
 
-<!-- Slide 58 -->
+<!-- Slide 64 -->
 
 ---
 
@@ -214,7 +214,7 @@ for (int i = 0; i < box.size(); i++) {
 - Letting a check happen after the array has changed.
 - Using exceptions to end an ordinary loop.
 
-<!-- Slide 59 -->
+<!-- Slide 65 -->
 
 ---
 
@@ -233,7 +233,7 @@ catch (const exception& e) {        // ListFull and out_of_range alike
 
 - Output: `Refused: no item 5`. Both of `List`'s exceptions are children of `exception` (14.02).
 
-<!-- Slide 60 -->
+<!-- Slide 66 -->
 
 ---
 
@@ -243,7 +243,7 @@ catch (const exception& e) {        // ListFull and out_of_range alike
 2. Add a `remove()` that throws when the list is empty.
 3. Use `List<T>` with one exception path in your final project.
 
-<!-- Slide 61 -->
+<!-- Slide 67 -->
 
 ---
 
@@ -254,7 +254,7 @@ catch (const exception& e) {        // ListFull and out_of_range alike
 - C++ undefined behavior array out of bounds
 - C++ using namespace std in header files
 
-<!-- Slide 62 -->
+<!-- Slide 68 -->
 
 ---
 
@@ -263,4 +263,4 @@ catch (const exception& e) {        // ListFull and out_of_range alike
 - Why can't a template return an error value?
 - Why did the 11th `add` print 101 on our machine?
 
-<!-- Slide 63 -->
+<!-- Slide 69 -->

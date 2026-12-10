@@ -30,13 +30,14 @@ public:
 };
 
 int main() {
-    IntList fitness;            // one score for each robot
+    IntList fitness;        // one score for each robot
     fitness.add(12);
     fitness.add(40);
     fitness.add(31);
 
     for (int i = 0; i < fitness.size(); i++) {
-        cout << "Robot " << i << ": " << fitness.get(i) << endl;
+        cout << "Robot " << i << ": "
+             << fitness.get(i) << endl;
     }
     cout << "Average: " << fitness.average() << endl;
     return 0;
